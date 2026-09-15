@@ -43,11 +43,24 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - `npm run ci` — Full CI check (typecheck + lint + test)
 
 ### Deployment
-- Target: Hostinger Node.js with `output: 'standalone'`
-- Frontend: `apps/web` on Hostinger
-- Supabase Edge Functions: `supabase/functions/`
-- Database: Supabase Cloud
-- DNS/SSL/WAF: Cloudflare
+- **Target**: Cloudflare Workers via `@opennextjs/cloudflare` (OpenNext)
+- **Domain**: `cos.nilelink.app` (Cloudflare DNS/WAF/SSL)
+- **Runtime**: Node.js (`compatibility_flags = ["nodejs_compat"]`)
+- **Build**: `npm run build:cloudflare` in `apps/web`
+- **Deploy**: `npx wrangler deploy --env production`
+- **Frontend**: `apps/web` on Cloudflare Workers
+- **Supabase**: Cloud (PostgreSQL, Auth, Storage, Realtime, Edge Functions)
+- **DNS/SSL/WAF**: Cloudflare
+
+### Migration Notes (2026-09-15)
+- Migrated from Hostinger Node.js (`output: 'standalone'`) to Cloudflare Workers
+- Removed `output: 'standalone'` from `apps/web/next.config.ts`
+- Added `@opennextjs/cloudflare ^1.20.6` and `wrangler ^4.131.2` to devDependencies
+- All API routes confirmed with `export const runtime = 'nodejs'`
+- Rate limiter updated to support Cloudflare Workers state bindings
+- CORS fixed to use `ALLOWED_ORIGIN` env var instead of wildcard
+- PII leaks fixed in 4 routes
+- `wrangler.toml` created with worker name `cos-web` and route `cos.nilelink.app/*`
 
 ### Critical Security Notes
 - `.env.local` and `.env.example` contain placeholder values only — must be filled with real credentials before deployment
@@ -62,14 +75,23 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - 7 tests in `@cos/admin`
 - All tests pass with `npm run test`
 - Typecheck: 7/7 pass
-- Lint: 0 errors, 9 warnings (all non-blocking)
+- Lint: 0 errors, 11 warnings (all non-blocking)
+
+### Cloudflare-Specific
+- All API routes must have `export const runtime = 'nodejs'`
+- `@opennextjs/cloudflare` requires `next >= 15.5.24 <16 || >=16.3.3`
+- Rate limiting uses `globalThis.Cloudflare.state` (Workers bindings) with process-local fallback
+- `wrangler.toml` at repo root with `compatibility_flags = ["nodejs_compat"]`
+- Secrets managed via `wrangler secret put <name>`
 
 ### Verification Documents
 - `docs/VERIFIED_P0_REPAIR_REGISTER.md` — P0-A verification register
 - `docs/P0_B_LIVE_SECURITY_VERIFICATION.md` — Full security assessment
 - `docs/P0_B_TEST_MATRIX.md` — 100-test matrix
 - `docs/P0_B_REMAINING_RISKS.md` — 19 risks classified
-- `docs/DEPLOYMENT_ARCHITECTURE_DECISION.md` — Hostinger deployment decision
+- `docs/DEPLOYMENT_ARCHITECTURE_DECISION.md` — Deployment decision (Cloudflare)
 - `docs/DEPLOYMENT_GUIDE.md` — Deployment instructions
-- `docs/FINAL_RELEASE_REPORT.md` — Final release report
-- `docs/FINAL_GO_LIVE_CHECKLIST.md` — Go-live checklist
+- `docs/CLOUDFLARE_DEPLOYMENT_GUIDE.md` — Cloudflare deployment guide
+- `docs/PRODUCTION_ENVIRONMENT.md` — Production environment config
+- `docs/CLOUDFLARE_GO_LIVE_CHECKLIST.md` — Cloudflare go-live checklist
+- `docs/FINAL_CLOUDFLARE_GO_LIVE_REPORT.md` — Final go-live report
