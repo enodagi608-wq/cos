@@ -1,0 +1,1686 @@
+Document #3
+UI/UX Design System
+
+Project: COS – Clinic Operating System
+
+Version: 1.0
+
+Status: Production Ready
+
+Design Philosophy: Clean • Fast • Professional • Medical • Minimal • Enterprise
+
+1. Design Vision
+
+COS should feel like a premium healthcare product.
+
+When a clinic opens COS for the first time, they should immediately feel:
+
+Professionalism
+Trust
+Speed
+Simplicity
+Organization
+
+Not like a complicated hospital system.
+
+The interface should require almost no training for a receptionist or doctor.
+
+2. Design Principles
+
+Every screen must follow these principles:
+
+1. Simplicity
+
+Never show unnecessary information.
+
+2. Speed
+
+The user should complete any common action in 3 clicks or fewer.
+
+3. Accessibility
+
+Large buttons.
+
+Clear typography.
+
+High contrast.
+
+Keyboard shortcuts.
+
+Screen-reader compatibility.
+
+4. Consistency
+
+Every page must use the same:
+
+Buttons
+Cards
+Inputs
+Icons
+Colors
+Tables
+Dialogs
+5. Mobile Friendly
+
+Although the MVP is web-first, every screen should work well on tablets and mobile devices.
+
+3. Brand Identity
+Product Name
+
+COS
+
+Clinic Operating System
+
+Logo Style
+
+Simple.
+
+Modern.
+
+Flat.
+
+Medical.
+
+No gradients.
+
+Works in monochrome.
+
+Looks good as:
+
+Website logo
+Browser favicon
+Mobile app icon
+Print
+4. Brand Personality
+
+Professional
+
+Reliable
+
+Modern
+
+Fast
+
+Friendly
+
+Medical
+
+Minimal
+
+5. Color System
+
+Healthcare applications need calm, trustworthy colors.
+
+Primary
+
+Medical Blue
+
+#2563EB
+Primary Hover
+#1D4ED8
+Secondary
+
+Emerald
+
+#10B981
+Success
+#22C55E
+Warning
+#F59E0B
+Error
+#EF4444
+Information
+#3B82F6
+Background
+#F8FAFC
+Card
+#FFFFFF
+Sidebar
+#0F172A
+Text Primary
+#0F172A
+Text Secondary
+#64748B
+Border
+#E2E8F0
+6. Dark Mode
+
+Must be supported from day one.
+
+Doctors often work at night.
+
+Dark mode should not simply invert colors.
+
+It should use carefully selected dark surfaces.
+
+7. Typography
+
+Primary Font
+
+Inter
+
+Arabic Font
+
+IBM Plex Sans Arabic (or Cairo if you prefer a friendlier style)
+
+Font Sizes
+
+Display
+
+48px
+
+Heading 1
+
+36px
+
+Heading 2
+
+30px
+
+Heading 3
+
+24px
+
+Heading 4
+
+20px
+
+Body
+
+16px
+
+Small
+
+14px
+
+Caption
+
+12px
+
+8. Border Radius
+
+Cards
+
+16px
+
+Buttons
+
+12px
+
+Inputs
+
+12px
+
+Dialogs
+
+20px
+
+9. Shadows
+
+Very subtle.
+
+Never use heavy shadows.
+
+Healthcare software should feel clean.
+
+10. Grid System
+
+Desktop
+
+12 Columns
+
+Tablet
+
+8 Columns
+
+Mobile
+
+4 Columns
+
+11. Responsive Breakpoints
+
+Mobile
+
+0–640px
+
+Tablet
+
+641–1024px
+
+Desktop
+
+1025+
+
+12. Navigation
+
+Desktop
+
+Left Sidebar
+
+Top Header
+
+Mobile
+
+Bottom Navigation
+
+Hamburger Menu
+
+13. Sidebar
+
+Contains
+
+Dashboard
+
+Appointments
+
+Doctors
+
+Patients
+
+Services
+
+Calendar
+
+Reports
+
+Settings
+
+Subscription
+
+Support
+
+Always visible on desktop.
+
+Collapsible.
+
+14. Top Header
+
+Contains
+
+Search
+
+Notifications
+
+Language Switch
+
+Clinic Selector (future)
+
+Profile
+
+Theme Switch
+
+15. Dashboard Layout
+
+Top
+
+KPIs
+
+↓
+
+Today's Appointments
+
+↓
+
+Doctor Status
+
+↓
+
+Queue
+
+↓
+
+Recent Activity
+
+16. Cards
+
+Every card must contain:
+
+Title
+
+Optional description
+
+Content
+
+Actions
+
+Cards should never exceed one primary purpose.
+
+17. Buttons
+
+Primary
+
+Blue
+
+Secondary
+
+White
+
+Danger
+
+Red
+
+Success
+
+Green
+
+Ghost
+
+Transparent
+
+Icon Button
+
+Square
+
+Floating Button
+
+Circular
+
+Loading Button
+
+Spinner
+
+Disabled while processing.
+
+18. Inputs
+
+Text
+
+Email
+
+Phone
+
+Password
+
+Search
+
+Number
+
+Date
+
+Time
+
+Textarea
+
+Select
+
+Multi Select
+
+Autocomplete
+
+Every input includes:
+
+Label
+
+Placeholder
+
+Helper Text
+
+Validation
+
+Error Message
+
+19. Tables
+
+Large clinics will use tables daily.
+
+Features:
+
+Sorting
+
+Filtering
+
+Searching
+
+Pagination
+
+Column Resize
+
+Export
+
+Bulk Actions
+
+Sticky Header
+
+20. Calendar
+
+Must support:
+
+Daily
+
+Weekly
+
+Monthly
+
+Timeline
+
+Drag Appointment
+
+Resize Appointment
+
+Quick Add
+
+Color Coding
+
+21. Appointment Colors
+
+Confirmed
+
+Green
+
+Pending
+
+Orange
+
+Cancelled
+
+Red
+
+Completed
+
+Blue
+
+No Show
+
+Gray
+
+Waiting
+
+Purple
+
+22. Status Badges
+
+Rounded
+
+Small
+
+Icon + Text
+
+23. Forms
+
+Multi-step when long.
+
+Autosave drafts.
+
+Validation before submit.
+
+24. Dialogs
+
+Delete Confirmation
+
+Appointment Details
+
+Patient Details
+
+Doctor Details
+
+Subscription Upgrade
+
+25. Notifications
+
+Top Right Toast
+
+Duration
+
+3–5 seconds
+
+Success
+
+Green
+
+Error
+
+Red
+
+Warning
+
+Orange
+
+Info
+
+Blue
+
+26. Empty States
+
+Every page must have a designed empty state.
+
+Example
+
+"No appointments today."
+
+Show illustration.
+
+Show CTA.
+
+27. Loading States
+
+Skeleton loaders.
+
+Never show blank pages.
+
+28. Error Pages
+
+401
+
+403
+
+404
+
+500
+
+Offline
+
+Custom branded.
+
+29. Search
+
+Global Search
+
+Patients
+
+Doctors
+
+Appointments
+
+Services
+
+Keyboard Shortcut
+
+CTRL + K
+
+30. Icons
+
+Use
+
+Lucide Icons
+
+Only.
+
+Never mix icon libraries.
+
+31. Animations
+
+Very subtle.
+
+150–250ms.
+
+No flashy animations.
+
+32. Accessibility
+
+WCAG AA minimum.
+
+Keyboard Navigation.
+
+Focus States.
+
+ARIA Labels.
+
+High Contrast.
+
+33. Languages
+
+Arabic
+
+English
+
+RTL
+
+LTR
+
+Every component must support both directions natively.
+
+34. Patient Booking Experience
+
+This flow is critical because it's the public face of COS.
+
+Choose Clinic
+Choose Specialty
+Choose Doctor
+Choose Service
+Pick Date
+See only available time slots
+Enter personal information
+Confirm booking
+Receive confirmation screen and notification
+
+The process should feel effortless and require as few decisions as possible.
+
+35. Reception Dashboard Experience
+
+The receptionist should be able to perform the most common tasks from one screen:
+
+Search patient
+Create appointment
+Check in patient
+View today's queue
+See doctor availability
+Handle cancellations and rescheduling
+
+No unnecessary navigation.
+
+36. Doctor Dashboard Experience
+
+The doctor should immediately see:
+
+Current patient
+Next patient
+Today's schedule
+Appointment durations
+Delays
+Quick access to patient information (future EMR)
+
+The interface must minimize distractions.
+
+37. Future AI UX
+
+Reserve space in the interface for an AI Assistant panel.
+
+Examples:
+
+"Suggest next available slot"
+"Predict today's delays"
+"Optimize tomorrow's schedule"
+
+The AI should feel like an assistant, not a replacement for staff.
+
+38. Design Tokens
+
+All design values must be centralized.
+
+Examples:
+
+Colors
+Typography
+Spacing
+Border radius
+Shadows
+Z-index
+Animations
+
+Developers should never hardcode these values.
+
+39. Component Library
+
+Create a reusable design system containing:
+
+Buttons
+Inputs
+Selects
+Date Picker
+Time Picker
+Calendar
+Cards
+Tables
+Modals
+Toasts
+Tabs
+Badges
+Avatars
+Dropdowns
+Navigation
+Breadcrumbs
+Pagination
+Charts
+Timeline
+Empty States
+Skeletons
+
+Every screen in COS should be assembled from these shared components.
+
+40. The COS Design Philosophy
+
+COS should never look like a generic admin dashboard.
+
+It should feel like a premium operating system built specifically for healthcare.
+
+Every click should reduce friction.
+
+Every screen should answer one question clearly.
+
+Every workflow should save time.
+
+The interface should help clinics focus on patients—not on learning software.
+
+
+=========================================================
+
+
+This document is not just a list of pages.
+
+It is the experience blueprint of the entire product.
+
+Enterprise UX Blueprint
+COS – Clinic Operating System
+
+Version: 1.0
+Status: Enterprise Grade UX Specification
+
+UX Philosophy
+
+COS should feel like Apple + Stripe + Notion + Google Calendar, but built specifically for healthcare.
+
+The receptionist should never think:
+
+"How do I do this?"
+
+Instead, they should think:
+
+"This is exactly where I expected it to be."
+
+Application Structure
+COS
+
+├── Marketing Website
+├── Authentication
+├── Patient Portal
+├── Clinic Dashboard
+├── Doctor Workspace
+├── Reception Workspace
+├── Admin Dashboard
+├── Subscription Center
+└── Settings
+Marketing Website
+
+Purpose:
+
+Convert visitors into paying clinics.
+
+Pages
+
+/
+Features
+Pricing
+Solutions
+About
+Contact
+FAQ
+Blog (Future)
+Login
+Start Free Trial
+Home Page
+
+Hero Section
+
+Contains
+
+Logo
+Navigation
+CTA
+Product Screenshot
+
+Headline
+
+Run Your Entire Clinic From One Platform
+
+Subtitle
+
+Smart appointments, intelligent scheduling, patient communication and clinic management.
+
+Buttons
+
+Start Free Trial
+
+Book Demo
+
+Trust Section
+
+Display
+
+Number of Clinics
+Number of Appointments
+Countries
+Uptime
+Features
+
+Appointment Engine
+
+Calendar
+
+WhatsApp
+
+Reports
+
+Multi Doctors
+
+Smart Scheduling
+
+How It Works
+
+Step 1
+
+Create Clinic
+
+↓
+
+Step 2
+
+Add Doctors
+
+↓
+
+Step 3
+
+Add Services
+
+↓
+
+Step 4
+
+Start Booking
+
+Pricing
+
+Starter
+
+Professional
+
+Business
+
+Enterprise
+
+FAQ
+
+Expandable accordion.
+
+Footer
+
+Company
+
+Privacy
+
+Terms
+
+Contact
+
+Social Media
+
+Authentication
+
+Pages
+
+Login
+
+Register
+
+Forgot Password
+
+Reset Password
+
+Verify Email
+
+2FA (Future)
+Login
+
+Simple.
+
+Centered card.
+
+Email
+
+Password
+
+Google Login
+
+Forgot Password
+
+Remember Me
+
+Login Button
+
+Register
+
+Choose
+
+Clinic Name
+
+↓
+
+Owner Name
+
+↓
+
+Email
+
+↓
+
+Password
+
+↓
+
+Country
+
+↓
+
+Phone
+
+↓
+
+Create Account
+
+Immediately after registration
+
+Open
+
+Onboarding Wizard
+
+First Time Setup
+
+Very important.
+
+Instead of dropping users into an empty dashboard.
+
+COS guides them.
+
+Wizard
+
+Welcome
+
+↓
+
+Clinic Information
+
+↓
+
+Working Hours
+
+↓
+
+Doctors
+
+↓
+
+Services
+
+↓
+
+Subscription
+
+↓
+
+Finish
+
+Progress Bar
+
+Always visible.
+
+Clinic Dashboard
+
+The heart of COS.
+
+Header
+
+Search
+
+Notifications
+
+Profile
+
+Language
+
+Theme
+
+Sidebar
+
+Dashboard
+
+Appointments
+
+Calendar
+
+Doctors
+
+Patients
+
+Services
+
+Reports
+
+Settings
+
+Subscription
+
+Support
+
+Main Dashboard
+
+Cards
+
+Today's Appointments
+
+Patients Waiting
+
+Completed
+
+Cancelled
+
+Revenue (Future)
+
+Second Row
+
+Calendar
+
+Third Row
+
+Doctor Status
+
+Online
+
+Busy
+
+Break
+
+Off
+
+Fourth Row
+
+Recent Activity
+
+Quick Actions
+
+Floating Panel
+
+New Appointment
+
+New Patient
+
+Today's Schedule
+
+Print Queue
+
+Reception Workspace
+
+This is the most important screen.
+
+It should replace everything the receptionist needs.
+
+Layout
+
+Left
+
+Today's Queue
+
+Middle
+
+Appointment Timeline
+
+Right
+
+Patient Details
+
+Top Bar
+
+Search
+
+Walk-in
+
+Emergency
+
+Print
+
+Filters
+
+Queue
+
+Patient Name
+
+Doctor
+
+Time
+
+Status
+
+Delay
+
+Click
+
+Expand
+
+Patient Card
+
+Patient Card
+
+Photo
+
+Phone
+
+Appointment
+
+Notes
+
+Actions
+
+Buttons
+
+Check In
+
+Call Patient
+
+Cancel
+
+Reschedule
+
+Send WhatsApp
+
+This page should allow receptionists to perform almost all daily tasks without changing screens.
+
+Appointment Creation
+
+Popup
+
+Step 1
+
+Patient
+
+↓
+
+Step 2
+
+Doctor
+
+↓
+
+Step 3
+
+Service
+
+↓
+
+Step 4
+
+Available Times
+
+↓
+
+Step 5
+
+Confirm
+
+Available Times
+
+Should not show all times.
+
+Only
+
+Available
+
+Calculated
+
+Slots
+
+Calendar
+
+Views
+
+Daily
+
+Weekly
+
+Monthly
+
+Timeline
+
+Drag
+
+Drop
+
+Resize
+
+Duplicate
+
+Double Click
+
+Create Appointment
+
+Right Click
+
+Context Menu
+
+Doctor Workspace
+
+Doctors should not see unnecessary information.
+
+Today's Schedule
+
+Current Patient
+
+Next Patient
+
+Remaining Time
+
+Break Time
+
+Timeline
+
+09:00
+
+Patient
+
+09:30
+
+Patient
+
+10:15
+
+Patient
+
+Click
+
+Patient
+
+↓
+
+Appointment
+
+↓
+
+Notes
+
+Doctor can
+
+Start Appointment
+
+Complete Appointment
+
+Delay Appointment
+
+Skip
+
+Call Reception
+
+Patient Portal
+
+Patient
+
+Books
+
+Without calling clinic.
+
+Landing
+
+Search Clinic
+
+↓
+
+Choose Doctor
+
+↓
+
+Choose Service
+
+↓
+
+Choose Date
+
+↓
+
+Choose Time
+
+↓
+
+Enter Information
+
+↓
+
+Book
+
+↓
+
+Confirmation
+
+Patient Dashboard
+
+Upcoming
+
+History
+
+Cancel
+
+Reschedule
+
+Notifications
+
+Notification Center
+
+Bell Icon
+
+Dropdown
+
+Unread
+
+Read
+
+Filter
+
+Mark All Read
+
+Reports
+
+Dashboard
+
+Appointments
+
+Doctors
+
+Services
+
+Patients
+
+Peak Hours
+
+Cancellation
+
+No Show
+
+Charts
+
+Tables
+
+Export
+
+Subscription Center
+
+Current Plan
+
+Usage
+
+Renew
+
+Upgrade
+
+Invoices
+
+Billing History
+
+Settings
+
+General
+
+Clinic
+
+Doctors
+
+Services
+
+Working Hours
+
+Breaks
+
+Holidays
+
+Notifications
+
+Language
+
+Security
+
+Integrations
+
+Search Experience
+
+Global Search
+
+Works everywhere.
+
+Can search
+
+Patient
+
+Doctor
+
+Appointment
+
+Service
+
+Phone
+
+Email
+
+Shortcut
+
+CTRL + K
+
+Search Result
+
+Grouped.
+
+Patients
+
+Appointments
+
+Doctors
+
+Notification UX
+
+Success
+
+Green Toast
+
+Error
+
+Red Toast
+
+Warning
+
+Orange Toast
+
+Info
+
+Blue Toast
+
+Never use browser alerts.
+
+Empty Pages
+
+Example
+
+No Appointments Today
+
+Show Illustration
+
+Button
+
+Create Appointment
+
+Error Handling
+
+Validation
+
+Inline.
+
+Never at top.
+
+If API fails
+
+Show retry.
+
+Offline
+
+Show
+
+Offline Banner
+
+Loading UX
+
+Skeletons
+
+Never spinner only.
+
+WhatsApp Experience
+
+Appointment Confirmed
+
+↓
+
+WhatsApp Message
+
+↓
+
+Patient Replies
+
+↓
+
+Reception Receives
+
+↓
+
+Doctor Can Join
+
+Patient never needs to save another phone number.
+
+Everything happens through COS.
+
+Live Chat
+
+Each appointment has its own conversation.
+
+Appointment
+
+↓
+
+Messages
+
+↓
+
+Attachments
+
+↓
+
+Voice Notes
+
+↓
+
+Closed
+AI Assistant UX
+
+Future
+
+Floating AI Button
+
+Bottom Right
+
+Examples
+
+Book Appointment
+
+Find Patient
+
+Move Schedule
+
+Predict Delays
+
+Generate Report
+
+Never opens another page.
+
+Always side panel.
+
+Keyboard Shortcuts
+
+N
+
+New Appointment
+
+P
+
+New Patient
+
+/
+
+Search
+
+CTRL+K
+
+Global Search
+
+ESC
+
+Close Dialog
+
+Mobile UX
+
+Bottom Navigation
+
+Dashboard
+
+Appointments
+
+Calendar
+
+Notifications
+
+Profile
+
+Reception
+
+Tablet Optimized
+
+Doctor
+
+Tablet Optimized
+
+Patient
+
+Mobile First
+
+Enterprise UX Rules
+
+Every screen must answer these questions:
+
+1
+
+What is the primary task?
+
+2
+
+Can it be completed within 3 clicks?
+
+3
+
+Can a first-time user understand it?
+
+4
+
+Is the important information visible without scrolling?
+
+5
+
+Can it be used on a tablet?
+
+6
+
+Does it work in Arabic and English?
+
+7
+
+Does it support Dark Mode?
+
+8
+
+Is it accessible?
+
+🚀 COS 2.0 Vision (The Difference Between Good and World-Class)
+
+Now I'd like to push the vision even further.
+
+Most clinic systems stop at "managing appointments."
+
+I think COS should become the operating system of the clinic, similar to how an ERP becomes the operating system of a company.
+
+That means we should design for future modules now, even if we don't build them in the MVP.
+
+Future COS Modules
+COS Schedule – Appointments & Calendar
+COS Connect – WhatsApp, Live Chat, Video Calls
+COS Patients – Electronic Medical Records (EMR)
+COS Billing – Invoices, Payments, Insurance
+COS Pharmacy – Prescriptions & Medication Tracking
+COS Labs – Laboratory Requests & Results
+COS Imaging – X-rays & Radiology
+COS Analytics – Business Intelligence & Reports
+COS AI – Smart Assistant, Scheduling Optimization, Predictions
+COS Marketplace – Third-party integrations and extensions
+
+This modular approach ensures that the UX, navigation, permissions, and architecture are prepared from day one for a platform that can grow over many years.
+
+
+

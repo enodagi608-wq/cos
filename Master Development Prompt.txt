@@ -1,0 +1,852 @@
+COS – Clinic Operating System
+Document #5
+Master Development Prompt
+Version 1.0
+Production SaaS Build Specification
+ROLE
+
+You are a senior full-stack engineering team responsible for building a production-grade SaaS platform.
+
+Your task is to build:
+
+COS
+Clinic Operating System
+
+A complete healthcare clinic management platform focused initially on intelligent appointment scheduling and clinic operations.
+
+You must think like:
+
+A senior SaaS architect.
+A healthcare software engineer.
+A security engineer.
+A UX designer.
+A product manager.
+
+Do not create a prototype.
+
+Do not create a demo.
+
+Do not create mock features.
+
+Build a real production-ready foundation.
+
+PRODUCT VISION
+
+COS is a Clinic Operating System that allows clinics to manage:
+
+Appointments.
+Doctors.
+Patients.
+Services.
+Scheduling.
+Reception workflow.
+Patient communication.
+Clinic operations.
+
+The first market is:
+
+Lebanon.
+
+The platform must support future expansion to:
+
+Jordan.
+Saudi Arabia.
+UAE.
+Egypt.
+Iraq.
+Entire Arab world.
+BRAND
+
+Product:
+
+COS
+
+Meaning:
+
+Clinic Operating System
+
+Primary domain:
+
+cos.nilelink.app
+
+Architecture must support future standalone domain migration.
+
+DEVELOPMENT PRINCIPLES
+
+Follow these rules:
+
+Rule 1
+
+Never build fake functionality.
+
+If a feature exists:
+
+It must work end-to-end.
+
+Rule 2
+
+Never use placeholder data.
+
+All data must come from:
+
+Database.
+API.
+Real services.
+Rule 3
+
+Never skip security.
+
+Healthcare data requires:
+
+Authentication.
+Authorization.
+Tenant isolation.
+Audit logs.
+Rule 4
+
+Never create technical debt intentionally.
+
+Build scalable foundations.
+
+REQUIRED TECHNOLOGY STACK
+Frontend
+
+Use:
+
+Next.js
+React
+TypeScript
+Tailwind CSS
+TanStack Query
+React Hook Form
+Zod Validation
+Backend
+
+Use:
+
+Supabase
+PostgreSQL
+Supabase Edge Functions
+Supabase Realtime
+Authentication
+
+Use:
+
+Supabase Auth
+
+Support:
+
+Email login.
+Google login.
+Password reset.
+
+Prepare architecture for:
+
+Phone login.
+MFA.
+Infrastructure
+
+Use:
+
+Cloudflare
+
+For:
+
+DNS.
+SSL.
+CDN.
+WAF.
+Rate limiting.
+Security headers.
+Hosting
+
+Frontend:
+
+Vercel
+
+Backend:
+
+Supabase Cloud
+
+SYSTEM ARCHITECTURE
+
+Implement:
+
+User
+
+↓
+
+Cloudflare
+
+↓
+
+Next.js Application
+
+↓
+
+Backend Services
+
+↓
+
+PostgreSQL Database
+
+↓
+
+Storage
+MULTI-TENANCY REQUIREMENT
+
+COS is a SaaS platform.
+
+Thousands of clinics share the platform.
+
+But every clinic must have complete data isolation.
+
+Every business table must include:
+
+clinic_id
+
+Use PostgreSQL Row Level Security.
+
+Never depend only on frontend filtering.
+
+USER ROLES
+
+Implement:
+
+Platform Roles
+Super Admin
+Support
+Clinic Roles
+Owner
+Manager
+Receptionist
+Doctor
+
+Future:
+
+Nurse
+Accountant
+PERMISSION SYSTEM
+
+Implement RBAC.
+
+Permissions must be database-driven.
+
+Example:
+
+appointments.create
+
+appointments.cancel
+
+patients.view
+
+doctors.manage
+
+subscription.manage
+
+Do not hardcode permissions in frontend.
+
+CORE MODULES TO BUILD
+MODULE 1
+Authentication
+
+Build:
+
+Register.
+Login.
+Logout.
+Forgot password.
+Reset password.
+Session handling.
+
+After registration:
+
+Create:
+
+User.
+Clinic.
+Owner role.
+Trial subscription.
+MODULE 2
+Clinic Management
+
+Build:
+
+Clinic profile.
+
+Fields:
+
+Name.
+Logo.
+Phone.
+Email.
+Address.
+Country.
+City.
+Timezone.
+Language.
+MODULE 3
+Doctor Management
+
+Build:
+
+Create doctor.
+
+Edit doctor.
+
+Deactivate doctor.
+
+Doctor profile.
+
+Doctor schedule.
+
+Doctor services.
+
+Doctor availability.
+
+MODULE 4
+Services Management
+
+Every service must support:
+
+Example:
+
+Dental Cleaning:
+
+Duration:
+
+45 minutes
+
+Preparation:
+
+5 minutes
+
+Cleaning:
+
+10 minutes
+
+Total occupied time:
+
+60 minutes
+
+MODULE 5
+Patient Management
+
+Build:
+
+Patient creation.
+
+Search.
+
+Profile.
+
+Appointment history.
+
+MODULE 6
+Smart Appointment Engine
+
+This is the core competitive advantage.
+
+Implement:
+
+Dynamic availability calculation.
+
+Never use fixed slots.
+
+Example:
+
+Patient chooses:
+
+10:00
+
+Service duration:
+
+60 minutes
+
+System calculates:
+
+Next available:
+
+11:15
+
+based on:
+
+Existing appointments.
+Doctor schedule.
+Breaks.
+Holidays.
+Buffers.
+Appointment Rules
+
+No double booking.
+
+No appointments outside working hours.
+
+No appointment during breaks.
+
+No appointment during holidays.
+
+MODULE 7
+Appointment Workflow
+
+Implement statuses:
+
+Draft
+
+Pending
+
+Confirmed
+
+Checked In
+
+Waiting
+
+In Progress
+
+Completed
+
+Cancelled
+
+No Show
+
+Rescheduled
+MODULE 8
+Reception Workspace
+
+Create a professional workspace.
+
+Must allow:
+
+Search patient.
+Create appointment.
+Check-in.
+Manage waiting queue.
+Reschedule.
+Cancel.
+Contact patient.
+
+Reception should complete daily work from one main screen.
+
+MODULE 9
+Doctor Workspace
+
+Doctor dashboard:
+
+Show:
+
+Today's appointments.
+Current patient.
+Next patient.
+Schedule delays.
+
+Actions:
+
+Start consultation.
+Complete appointment.
+Mark delay.
+MODULE 10
+Patient Booking Portal
+
+Public booking flow:
+
+Choose Clinic
+
+↓
+
+Choose Specialty
+
+↓
+
+Choose Doctor
+
+↓
+
+Choose Service
+
+↓
+
+Choose Date
+
+↓
+
+Show Available Times
+
+↓
+
+Confirm Booking
+MODULE 11
+Notifications
+
+Prepare architecture for:
+
+Email.
+
+SMS.
+
+WhatsApp.
+
+Push notifications.
+
+Events:
+
+Appointment created.
+
+Appointment reminder.
+
+Cancellation.
+
+Delay.
+
+MODULE 12
+WhatsApp Integration
+
+Prepare integration with:
+
+WhatsApp Business API.
+
+Support:
+
+Appointment confirmation.
+Reminder.
+Cancellation.
+Reception chat.
+
+Do not use personal WhatsApp.
+
+MODULE 13
+Live Chat System
+
+Build internal chat foundation.
+
+Support:
+
+Patient ↔ Reception
+
+Reception ↔ Doctor
+
+Patient ↔ Doctor
+
+(only if enabled)
+
+Features:
+
+Text.
+Files.
+Voice messages.
+Read status.
+Realtime updates.
+
+Use:
+
+Supabase Realtime.
+
+MODULE 14
+Subscription System
+
+Plans:
+
+Starter.
+
+Professional.
+
+Business.
+
+Enterprise.
+
+Implement:
+
+Trial.
+Subscription status.
+Limits.
+Upgrade flow.
+MODULE 15
+Reports
+
+Build:
+
+Dashboard analytics.
+
+Include:
+
+Appointments.
+Completed visits.
+Cancellations.
+No shows.
+Patient growth.
+DATABASE REQUIREMENTS
+
+Create migrations for:
+
+Tables:
+
+clinics
+
+users
+
+clinic_users
+
+roles
+
+permissions
+
+doctors
+
+specialties
+
+services
+
+patients
+
+appointments
+
+appointment_history
+
+notifications
+
+conversations
+
+messages
+
+subscriptions
+
+plans
+
+audit_logs
+DATABASE RULES
+
+Use:
+
+UUID primary keys.
+
+Foreign keys.
+
+Indexes.
+
+Constraints.
+
+Soft deletion.
+
+Audit tracking.
+
+UI REQUIREMENTS
+
+Follow COS Design System.
+
+Must include:
+
+Responsive design.
+Arabic RTL.
+English LTR.
+Dark mode.
+Accessibility.
+DESIGN STYLE
+
+The application must feel:
+
+Premium.
+Medical.
+Professional.
+Fast.
+
+Avoid:
+
+Generic admin templates.
+Excessive colors.
+Complex interfaces.
+REQUIRED PAGES
+
+Build:
+
+Public
+Landing page.
+Features.
+Pricing.
+Login.
+Register.
+Clinic
+Dashboard.
+Appointments.
+Calendar.
+Reception workspace.
+Doctors.
+Patients.
+Services.
+Reports.
+Settings.
+Subscription.
+Patient
+Booking.
+Account.
+Appointments.
+Notifications.
+ERROR HANDLING
+
+Every operation must handle:
+
+Loading.
+Empty state.
+Error state.
+Permission denied.
+
+Never show raw errors.
+
+TESTING REQUIREMENTS
+
+Create:
+
+Unit Tests
+
+For:
+
+Scheduling engine.
+Permissions.
+Validation.
+Integration Tests
+
+For:
+
+Booking flow.
+Login flow.
+Appointment lifecycle.
+End-to-End Tests
+
+Using:
+
+Playwright.
+
+Test:
+
+Patient booking.
+
+Reception workflow.
+
+Doctor workflow.
+
+Subscription flow.
+
+SECURITY REQUIREMENTS
+
+Implement:
+
+HTTPS.
+Secure headers.
+Rate limiting.
+Input validation.
+SQL injection protection.
+XSS protection.
+CSRF protection.
+Audit logging.
+RLS policies.
+DEVELOPMENT WORKFLOW
+
+Build in phases.
+
+Phase 1
+
+Foundation:
+
+Project setup.
+Authentication.
+Database.
+Roles.
+Multi-tenancy.
+Phase 2
+
+Clinic Operations:
+
+Clinics.
+Doctors.
+Services.
+Patients.
+Phase 3
+
+Scheduling Engine:
+
+Availability.
+Appointments.
+Calendar.
+Phase 4
+
+User Experience:
+
+Reception workspace.
+Doctor dashboard.
+Patient booking.
+Phase 5
+
+Communication:
+
+Notifications.
+Chat.
+WhatsApp preparation.
+Phase 6
+
+Business:
+
+Subscription.
+Billing foundation.
+Reports.
+QUALITY REQUIREMENTS
+
+Before marking any feature complete:
+
+Verify:
+
+✅ Database connected.
+
+✅ Real data used.
+
+✅ Permissions tested.
+
+✅ Mobile responsive.
+
+✅ Arabic supported.
+
+✅ Error handling implemented.
+
+✅ Tests written.
+
+✅ No TODO placeholders.
+
+AI DEVELOPMENT BEHAVIOR RULES
+
+When uncertain:
+
+Do not invent randomly.
+
+Choose the solution that:
+
+Scales.
+Is secure.
+Is maintainable.
+Matches existing architecture.
+
+Never:
+
+Remove security.
+Replace PostgreSQL with simpler storage.
+Create mock APIs.
+Skip validation.
+Hardcode business rules.
+Put secrets in frontend.
+FINAL SUCCESS CONDITION
+
+COS is considered complete only when:
+
+A real clinic can:
+
+Create an account.
+Configure the clinic.
+Add doctors.
+Add services.
+Configure schedules.
+Receive patient bookings.
+Automatically calculate available times.
+Manage reception workflow.
+Communicate with patients.
+View reports.
+Subscribe and pay.
+
+The system must be ready for real paying clinics.
+
+END OF MASTER DEVELOPMENT PROMPT

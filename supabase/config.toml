@@ -1,0 +1,24 @@
+[project]
+name = "cos"
+plan = "pro"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://cos.nilelink.app"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
+enable_autoconfirm = true
+
+[analytics]
+enabled = true
+
+[functions]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "10MB"

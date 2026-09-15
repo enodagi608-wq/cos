@@ -1,0 +1,814 @@
+COS – Clinic Operating System
+Document 3.8
+Business Rules & Workflow Engine Specification
+
+Version: 1.0
+Status: Enterprise Business Logic
+Priority: Critical
+
+Golden Rule
+
+The database stores data.
+The UI displays data.
+The Business Rules define how COS behaves.
+
+Chapter 1 — Core Principles
+Rule 1.1 — Every Action Must Be Traceable
+
+Every important action must create an audit log.
+
+Examples:
+
+Appointment created
+Appointment cancelled
+Appointment rescheduled
+Doctor schedule changed
+Working hours modified
+Subscription upgraded
+
+Store:
+
+User
+Clinic
+Time
+Old value
+New value
+IP (optional)
+Device (optional)
+Rule 1.2 — Multi-Tenant Isolation
+
+A user can never access another clinic's data.
+
+Every request is validated against:
+
+clinic_id
+role
+permissions
+
+No exceptions.
+
+Rule 1.3 — Timezone Awareness
+
+Each clinic defines its timezone.
+
+All internal timestamps are stored in UTC.
+
+Displayed times are converted to the clinic's local timezone.
+
+This allows future expansion into multiple countries.
+
+Chapter 2 — Clinic Rules
+Rule 2.1
+
+A clinic cannot receive appointments until:
+
+Clinic profile completed.
+Working hours configured.
+At least one doctor exists.
+At least one service exists.
+
+Otherwise:
+
+Show
+
+"Your clinic setup is incomplete."
+
+Rule 2.2
+
+Clinic status:
+
+Trial
+Active
+Suspended
+Expired
+
+If status ≠ Active
+
+Appointments cannot be created.
+
+Rule 2.3
+
+Deleting a clinic is never permanent.
+
+Instead:
+
+Soft Delete.
+
+Retention:
+
+90 days.
+
+Chapter 3 — Doctor Rules
+Rule 3.1
+
+A doctor cannot receive appointments unless:
+
+Active
+Assigned to clinic
+Has working schedule
+Has at least one service
+Rule 3.2
+
+Each doctor has:
+
+Working Days
+Working Hours
+Breaks
+Holidays
+Appointment Buffers
+
+These override clinic defaults.
+
+Rule 3.3
+
+Doctor cannot be double-booked.
+
+Never.
+
+Rule 3.4
+
+Doctor maximum daily appointments can be configured.
+
+Example
+
+Maximum
+
+25
+
+When reached
+
+No more booking.
+
+Rule 3.5
+
+Doctor unavailable reasons:
+
+Vacation
+Sick Leave
+Conference
+Training
+Emergency
+Manual Block
+Chapter 4 — Service Rules
+
+Services drive scheduling.
+
+Not diseases.
+
+Every service contains:
+
+Duration
+Preparation Time
+Cleaning Time
+Color
+Status
+Price (future)
+
+Example
+
+Cleaning
+
+Duration
+
+45
+
+Preparation
+
+5
+
+Cleaning
+
+10
+
+Real occupied time
+
+60 minutes.
+
+Rule 4.2
+
+Service duration cannot be negative.
+
+Minimum
+
+5 minutes.
+
+Maximum
+
+8 hours.
+
+Chapter 5 — Appointment Rules
+
+This is the heart of COS.
+
+Appointment lifecycle
+
+Draft
+
+↓
+
+Pending
+
+↓
+
+Confirmed
+
+↓
+
+Checked In
+
+↓
+
+Waiting
+
+↓
+
+In Progress
+
+↓
+
+Completed
+
+Alternative paths
+
+Pending
+
+↓
+
+Cancelled
+
+or
+
+Confirmed
+
+↓
+
+No Show
+
+or
+
+Confirmed
+
+↓
+
+Rescheduled
+
+Appointment ID
+
+Auto-generated.
+
+Human-readable.
+
+Example
+
+APT-2026-000124
+
+Rule 5.1
+
+Appointment duration
+
+=
+
+Service Duration
+
+Preparation
+
+Cleaning
+
+Rule 5.2
+
+No overlapping appointments.
+
+Ever.
+
+Rule 5.3
+
+Appointments cannot be created outside:
+
+Working hours.
+
+Rule 5.4
+
+Appointments cannot be created during:
+
+Doctor Break.
+
+Rule 5.5
+
+Appointments cannot overlap holidays.
+
+Rule 5.6
+
+Emergency appointments
+
+Can override queue.
+
+BUT
+
+System must:
+
+Shift affected appointments.
+
+Notify reception.
+
+Notify patients.
+
+Record reason.
+
+Rule 5.7
+
+Every appointment belongs to:
+
+One clinic.
+
+One doctor.
+
+One patient.
+
+One service.
+
+Rule 5.8
+
+Every appointment has exactly one status.
+
+Chapter 6 — Smart Scheduling Engine
+
+The Scheduling Engine must always execute in this order:
+
+Validate clinic.
+Validate doctor.
+Validate subscription.
+Validate working hours.
+Validate holidays.
+Validate breaks.
+Load appointments.
+Calculate occupied blocks.
+Calculate buffers.
+Generate available slots.
+Lock selected slot.
+Save appointment.
+Trigger notifications.
+
+Rule 6.2
+
+Slot generation must use actual free time.
+
+Never fixed intervals.
+
+Example
+
+09:00
+
+20 minutes
+
+↓
+
+09:20
+
+Cleaning
+
+5
+
+↓
+
+09:25
+
+Next slot.
+
+Not
+
+09:30
+
+Chapter 7 — Rescheduling Rules
+
+Rescheduling
+
+=
+
+Cancel old
+
+Create new
+
+Keep history.
+
+Never overwrite.
+
+History must show
+
+Original
+
+↓
+
+Changed To
+
+↓
+
+Changed By
+
+↓
+
+Reason
+
+Chapter 8 — Cancellation Rules
+
+Every cancellation requires:
+
+Reason.
+
+Cancelled By.
+
+Timestamp.
+
+Clinic may define
+
+Cancellation window.
+
+Example
+
+2 hours.
+
+If appointment starts within
+
+2 hours
+
+Patient cannot cancel online.
+
+Reception can.
+
+Chapter 9 — Waitlist Rules
+
+If no slots exist
+
+Offer
+
+Join Waitlist.
+
+Waitlist priority
+
+Emergency
+
+Earliest Request
+
+VIP (future)
+
+When slot becomes free
+
+↓
+
+Notify first eligible patient.
+
+↓
+
+Reservation expires after configurable time (e.g., 15–30 minutes).
+
+↓
+
+If not accepted
+
+↓
+
+Offer next patient.
+
+Chapter 10 — Check-In Rules
+
+Patient arrives.
+
+↓
+
+Reception clicks
+
+Check-In.
+
+↓
+
+Status
+
+Waiting.
+
+Doctor clicks
+
+Start.
+
+↓
+
+Status
+
+In Progress.
+
+Doctor clicks
+
+Complete.
+
+↓
+
+Completed.
+
+Chapter 11 — No Show Rules
+
+Patient absent.
+
+↓
+
+Reception
+
+No Show.
+
+Store
+
+Reason (optional)
+
+Time
+
+Operator
+
+Future
+
+AI
+
+Predict
+
+No Show Risk.
+
+Chapter 12 — Notification Rules
+
+Events
+
+Appointment Created
+
+↓
+
+Email
+
+↓
+
+WhatsApp (future)
+
+Appointment Cancelled
+
+↓
+
+Notify
+
+Patient
+
+Reception
+
+Doctor
+
+Appointment Delayed
+
+↓
+
+Notify
+
+Patient.
+
+Reminder
+
+24 hours.
+
+2 hours.
+
+15 minutes.
+
+(All intervals configurable by the clinic.)
+
+Chapter 13 — Patient Rules
+
+Duplicate prevention.
+
+Phone.
+
+Email.
+
+National ID (optional, country-dependent).
+
+Patient may belong to
+
+Multiple clinics.
+
+But
+
+Each clinic only sees
+
+Its own relationship and appointment history.
+
+This prevents cross-clinic data leakage while allowing the same person to register with different clinics.
+
+Chapter 14 — Subscription Rules
+
+Trial
+
+14 days (configurable).
+
+Starter
+
+One Doctor.
+
+Professional
+
+Five Doctors.
+
+Business
+
+Unlimited.
+
+Expired
+
+Read Only.
+
+No new appointments.
+
+Grace Period
+
+Configurable.
+
+Default
+
+7 days.
+
+Chapter 15 — Security Rules
+
+Password
+
+Never stored.
+
+JWT
+
+Validated
+
+Every request.
+
+Every API
+
+Requires:
+
+Authentication.
+
+Authorization.
+
+Clinic validation.
+
+Sensitive actions require confirmation.
+
+Example
+
+Delete Doctor.
+
+Chapter 16 — Live Chat Rules
+
+Patient
+
+Cannot message doctor
+
+Unless
+
+Appointment exists
+
+AND
+
+Clinic enables messaging.
+
+Reception
+
+Can always communicate with patient through COS.
+
+Chat closes automatically after configurable period (e.g., 72 hours) unless reopened by clinic staff.
+
+Attachments
+
+Allowed
+
+Only safe file types.
+
+Virus scanning required before download in future releases.
+
+Chapter 17 — WhatsApp Rules
+
+Only WhatsApp Business Platform.
+
+Never personal WhatsApp.
+
+Messages are initiated by COS using approved templates where required.
+
+Replies appear inside COS.
+
+Chat history linked to appointment.
+
+Chapter 18 — Audit Rules
+
+Every important event logged.
+
+Never deleted.
+
+Retention configurable.
+
+Default
+
+7 years.
+
+Chapter 19 — Backup Rules
+
+Automatic backups.
+
+Point-in-time recovery where supported.
+
+Disaster recovery plan documented.
+
+Chapter 20 — AI Rules (Future)
+
+AI
+
+Cannot modify appointments automatically.
+
+AI
+
+Can only
+
+Recommend.
+
+Suggest.
+
+Predict.
+
+Explain.
+
+Human approval required for all scheduling changes.
+
+Chapter 21 — Workflow Engine
+New Appointment
+Patient Request
+      │
+Validate Clinic
+      │
+Validate Subscription
+      │
+Validate Doctor
+      │
+Validate Service
+      │
+Generate Available Slots
+      │
+Patient Selects Slot
+      │
+Lock Slot
+      │
+Create Appointment
+      │
+Send Confirmation
+      │
+Write Audit Log
+Patient Check-In
+Patient Arrives
+      │
+Reception Check-In
+      │
+Status → Waiting
+      │
+Doctor Calls Patient
+      │
+Status → In Progress
+      │
+Consultation Ends
+      │
+Status → Completed
+      │
+Future Follow-Up Reminder (optional)
+Appointment Cancellation
+Cancel Request
+      │
+Validate Cancellation Policy
+      │
+Cancel Appointment
+      │
+Free Time Slot
+      │
+Check Waitlist
+      │
+Offer Slot
+      │
+Notify Parties
+      │
+Audit Log
+Chapter 22 — Enterprise Principles
+
+Every feature in COS must answer YES to these questions:
+
+Does it respect tenant isolation?
+Does it create an audit log when necessary?
+Does it work in Arabic and English?
+Does it support both desktop and tablet?
+Can it scale to thousands of clinics?
+Is every action reversible or historically traceable?
+Is sensitive data protected by default?
+Can future AI enhance this feature without replacing human control?
+⭐ My Recommendation Before the Database
+
+Now we have defined:
+
+✅ Product Vision
+✅ System Architecture
+✅ UI/UX Design System
+✅ Enterprise UX Blueprint
+✅ Business Rules & Workflow Engine
+
+We are finally ready for the foundation of the application.

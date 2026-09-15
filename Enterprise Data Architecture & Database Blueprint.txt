@@ -1,0 +1,875 @@
+COS – Clinic Operating System
+Document #4
+Enterprise Data Architecture & Database Blueprint
+
+Version: 1.0
+Status: Production Ready
+Database: PostgreSQL
+
+1. Database Design Principles
+
+The database must be:
+
+Multi-tenant
+Relational
+Secure
+Highly indexed
+Auditable
+Scalable
+Easy to maintain
+
+Every table follows the same conventions.
+
+Every table contains:
+
+id (UUID)
+created_at
+updated_at
+created_by
+updated_by
+deleted_at (Soft Delete)
+
+Never use incremental IDs as the primary identifier.
+
+Always use UUID v7 (or UUID v4 if v7 is unavailable).
+
+2. Database Layers
+
+Instead of thinking in tables, think in domains.
+
+Authentication Layer
+
+↓
+
+Organization Layer
+
+↓
+
+Medical Layer
+
+↓
+
+Scheduling Layer
+
+↓
+
+Communication Layer
+
+↓
+
+Subscription Layer
+
+↓
+
+Analytics Layer
+
+↓
+
+Audit Layer
+3. High-Level ERD
+Platform
+│
+├── Clinics
+│
+├── Users
+│
+├── Roles
+│
+├── Doctors
+│
+├── Patients
+│
+├── Services
+│
+├── Appointments
+│
+├── Notifications
+│
+├── Chat
+│
+├── Billing
+│
+└── Audit Logs
+4. Multi-Tenant Model
+
+Every business table contains:
+
+clinic_id
+
+Example
+
+Appointments
+
+appointment_id
+
+clinic_id
+
+doctor_id
+
+patient_id
+
+The application NEVER queries appointments without filtering by clinic_id.
+
+Row-Level Security (RLS) enforces this even if a developer makes a mistake.
+
+5. Core Tables
+clinics
+
+Purpose
+
+Stores clinic information.
+
+Columns
+
+id
+
+name
+
+slug
+
+logo_url
+
+email
+
+phone
+
+country
+
+city
+
+address
+
+timezone
+
+currency
+
+language
+
+status
+
+subscription_id
+
+created_at
+
+updated_at
+
+deleted_at
+users
+
+Purpose
+
+Every authenticated person.
+
+Contains
+
+id
+
+firebase_uid OR auth_uid
+
+email
+
+phone
+
+display_name
+
+avatar
+
+status
+
+last_login
+
+created_at
+
+A user may belong to multiple clinics in the future.
+
+clinic_users
+
+Purpose
+
+Many-to-many relationship.
+
+clinic_id
+
+user_id
+
+role_id
+
+is_owner
+
+status
+roles
+
+Contains
+
+Owner
+
+Manager
+
+Receptionist
+
+Doctor
+
+Support
+
+Admin
+
+Future
+
+Nurse
+
+Cashier
+
+permissions
+
+Granular permissions.
+
+Example
+
+appointments.create
+
+appointments.delete
+
+patients.view
+
+patients.export
+
+subscription.manage
+role_permissions
+
+Bridge table.
+
+Doctor Domain
+doctors
+id
+
+clinic_id
+
+user_id
+
+specialty_id
+
+license_number
+
+bio
+
+status
+
+color
+
+working_hours_profile
+specialties
+
+General
+
+Dental
+
+Pediatrics
+
+Dermatology
+
+Gynecology
+
+Laboratory
+
+Future
+
+Unlimited.
+
+doctor_services
+
+Many doctors
+
+Many services.
+
+Bridge table.
+
+doctor_working_hours
+
+Monday
+
+Tuesday
+
+Wednesday
+
+...
+
+Stores
+
+Start
+
+End
+
+doctor_breaks
+
+Lunch
+
+Prayer
+
+Meeting
+
+Coffee
+
+Emergency
+
+doctor_holidays
+
+Vacation
+
+Conference
+
+Training
+
+Sick Leave
+
+Patient Domain
+patients
+id
+
+clinic_id
+
+first_name
+
+last_name
+
+phone
+
+email
+
+gender
+
+date_of_birth
+
+national_id
+
+notes
+
+status
+patient_contacts
+
+Emergency contacts.
+
+patient_tags
+
+VIP
+
+Returning
+
+Insurance
+
+Child
+
+High Priority
+
+Services
+services
+clinic_id
+
+name
+
+description
+
+duration_minutes
+
+preparation_minutes
+
+cleaning_minutes
+
+color
+
+active
+service_categories
+
+Consultation
+
+Procedure
+
+Laboratory
+
+Vaccination
+
+Dental
+
+Scheduling Domain
+
+This is the heart.
+
+appointments
+id
+
+clinic_id
+
+doctor_id
+
+patient_id
+
+service_id
+
+status
+
+start_time
+
+end_time
+
+buffer_start
+
+buffer_end
+
+notes
+
+source
+
+created_by
+
+Source
+
+Reception
+
+Online
+
+API
+
+Walk-In
+
+AI (Future)
+
+appointment_status_history
+
+Every status change.
+
+Never overwrite.
+
+appointment_reschedule_history
+
+Original
+
+↓
+
+New
+
+↓
+
+Reason
+
+↓
+
+User
+
+↓
+
+Date
+
+waitlist
+
+Patient
+
+Doctor
+
+Requested Date
+
+Priority
+
+Created
+
+Status
+
+Calendar
+working_hours
+
+Clinic default.
+
+holidays
+
+Clinic holidays.
+
+recurring_rules
+
+Future
+
+Every Monday
+
+Every First Friday
+
+Etc.
+
+Communication Domain
+notifications
+
+Email
+
+SMS
+
+WhatsApp
+
+Push
+
+Status
+
+Pending
+
+Sent
+
+Delivered
+
+Failed
+
+notification_templates
+
+Appointment Reminder
+
+Cancellation
+
+Delay
+
+Welcome
+
+conversations
+
+One conversation
+
+Per appointment.
+
+messages
+
+Sender
+
+Receiver
+
+Text
+
+Attachment
+
+Voice
+
+Seen
+
+Created
+
+Subscription Domain
+plans
+
+Starter
+
+Professional
+
+Business
+
+Enterprise
+
+subscriptions
+
+Clinic
+
+↓
+
+Plan
+
+↓
+
+Status
+
+↓
+
+Renewal
+
+↓
+
+Trial
+
+↓
+
+Grace Period
+
+invoices
+
+Future
+
+payments
+
+Future
+
+Analytics Domain
+analytics_daily
+
+Appointments
+
+Completed
+
+Cancelled
+
+Revenue
+
+New Patients
+
+analytics_monthly
+
+Aggregated.
+
+Audit Domain
+audit_logs
+
+Stores
+
+Every important action.
+
+Fields
+
+user
+
+clinic
+
+action
+
+entity
+
+old_value
+
+new_value
+
+timestamp
+
+ip
+
+device
+File Storage
+files
+
+Clinic Logo
+
+Doctor Photo
+
+Future
+
+Patient Documents
+
+Store
+
+URL
+
+Never binary.
+
+Settings
+clinic_settings
+
+Language
+
+Timezone
+
+Working Days
+
+Reminder Settings
+
+Brand Colors
+
+Logo
+
+user_preferences
+
+Theme
+
+Language
+
+Notifications
+
+Security
+api_keys
+
+Future
+
+Public APIs.
+
+sessions
+
+Active Login Sessions.
+
+login_history
+
+Every login.
+
+Index Strategy
+
+Every frequently searched field gets an index.
+
+Example
+
+Appointments
+
+doctor_id
+
+patient_id
+
+clinic_id
+
+status
+
+date
+
+start_time
+
+Composite indexes
+
+clinic_id + start_time
+
+doctor_id + start_time
+
+patient_id + created_at
+Constraints
+
+No overlapping appointments.
+
+Valid email.
+
+Unique clinic slug.
+
+Unique appointment number.
+
+Unique subscription.
+
+Foreign key integrity.
+
+Soft Delete Strategy
+
+Never delete:
+
+Patients
+
+Appointments
+
+Doctors
+
+Clinics
+
+Instead
+
+deleted_at
+
+Only Super Admin can permanently purge data through controlled maintenance tools.
+
+Naming Convention
+
+Tables
+
+Plural
+
+Example
+
+appointments
+
+patients
+
+doctors
+
+Columns
+
+snake_case
+
+Example
+
+created_at
+
+updated_at
+
+doctor_id
+Row-Level Security (RLS)
+
+Every business table:
+
+clinic_id = current user's clinic_id
+
+Enforced by PostgreSQL.
+
+Never by frontend.
+
+Database Growth Strategy
+
+Phase 1
+
+10 Clinics
+
+↓
+
+100 Clinics
+
+↓
+
+1,000 Clinics
+
+↓
+
+10,000 Clinics
+
+↓
+
+100,000 Clinics
+
+No redesign required.
+
+Future optimization:
+
+Table partitioning for appointments and audit logs.
+Read replicas for analytics.
+Archiving historical data.
+Background jobs for maintenance.
+Backup Strategy
+Automated daily backups.
+Point-in-Time Recovery (PITR).
+Encrypted backups.
+Regular restore testing.
+Disaster recovery plan with defined RPO/RTO.
+Seed Data
+
+Default records should be created automatically:
+
+Roles
+Owner
+Manager
+Receptionist
+Doctor
+Support
+Specialties
+General Practice
+Dentistry
+Pediatrics
+Dermatology
+Gynecology
+Laboratory
+Appointment Statuses
+Draft
+Pending
+Confirmed
+Checked In
+Waiting
+In Progress
+Completed
+Cancelled
+No Show
+Rescheduled
+Subscription Plans
+Starter
+Professional
+Business
+Enterprise
+Enterprise Database Standards
+
+Every new table added in the future must answer YES to all of these questions:
+
+Does it belong to a clearly defined domain?
+Is it isolated by clinic_id where appropriate?
+Does it use UUID primary keys?
+Does it support soft deletion if the data is business-critical?
+Are foreign keys enforced?
+Are indexes defined for expected query patterns?
+Is the data auditable?
+Can it scale to millions of records?
+
+If the answer is "No" to any of these, the table should be redesigned before implementation.
+
+🚀 Before We Generate the Master Development Prompt
+
+At this point, we have the foundation of an enterprise-grade product:
+
+✅ Product Requirements (PRD)
+✅ System Architecture
+✅ UI/UX Design System
+✅ Enterprise UX Blueprint
+✅ Business Rules & Workflow Engine
+✅ Enterprise Database Blueprint

@@ -1,0 +1,735 @@
+COS – Clinic Operating System
+Document 4.5
+Enterprise API & Module Specification
+
+Version: 1.0
+Status: Production Architecture
+Architecture Style: API-First + Event Driven
+Backend: Supabase + PostgreSQL + Edge Functions
+Frontend: Next.js + TypeScript
+
+1. API Design Principles
+
+All COS APIs must follow these rules:
+
+REST Standard
+
+Use:
+
+GET
+POST
+PUT
+PATCH
+DELETE
+JSON Only
+
+All requests and responses use:
+
+application/json
+Authentication
+
+Every private API requires:
+
+Authorization: Bearer <token>
+Response Format
+
+All successful responses:
+
+{
+  "success": true,
+  "data": {},
+  "message": "Operation completed"
+}
+
+Errors:
+
+{
+  "success": false,
+  "error": {
+    "code": "APPOINTMENT_CONFLICT",
+    "message": "Selected time is not available"
+  }
+}
+2. API Versioning
+
+All APIs start with:
+
+/api/v1/
+
+Example:
+
+GET /api/v1/appointments
+
+Future:
+
+/api/v2/
+3. Authentication Module
+AUTH-001
+Login
+POST
+
+/api/v1/auth/login
+
+Request:
+
+{
+"email":"",
+"password":""
+}
+
+Response:
+
+{
+"user":{},
+"token":"",
+"role":"",
+"clinic_id":""
+}
+AUTH-002
+Register
+POST
+
+/api/v1/auth/register
+
+Creates:
+
+User
+Clinic
+Owner role
+Trial subscription
+AUTH-003
+Current User
+GET
+
+/api/v1/auth/me
+
+Returns:
+
+User profile
+Permissions
+Clinic access
+AUTH-004
+Logout
+POST
+
+/api/v1/auth/logout
+4. Clinic Module
+
+Responsible for clinic management.
+
+CLINIC-001
+Create Clinic
+POST
+
+/api/v1/clinics
+
+Data:
+
+{
+"name":"",
+"phone":"",
+"country":"",
+"city":"",
+"timezone":""
+}
+CLINIC-002
+Get Clinic
+GET
+
+/api/v1/clinics/:id
+CLINIC-003
+Update Clinic
+PATCH
+
+/api/v1/clinics/:id
+
+Permission:
+
+Owner
+
+Manager
+
+CLINIC-004
+Clinic Settings
+GET
+
+/api/v1/clinics/settings
+PATCH
+
+/api/v1/clinics/settings
+5. User & Permission Module
+USERS-001
+
+List Clinic Users
+
+GET
+
+/api/v1/users
+USERS-002
+
+Invite User
+
+POST
+
+/api/v1/users/invite
+
+Example:
+
+Invite receptionist.
+
+USERS-003
+
+Change Role
+
+PATCH
+
+/api/v1/users/:id/role
+USERS-004
+
+Deactivate User
+
+PATCH
+
+/api/v1/users/:id/status
+6. Doctor Module
+DOCTOR-001
+
+Create Doctor
+
+POST
+
+/api/v1/doctors
+
+Required:
+
+Name
+Specialty
+Working hours
+DOCTOR-002
+
+List Doctors
+
+GET
+
+/api/v1/doctors
+
+Filters:
+
+specialty
+status
+available
+DOCTOR-003
+
+Doctor Profile
+
+GET
+
+/api/v1/doctors/:id
+DOCTOR-004
+
+Doctor Schedule
+
+GET
+
+/api/v1/doctors/:id/calendar
+7. Service Module
+SERVICE-001
+
+Create Service
+
+POST
+
+/api/v1/services
+
+Example:
+
+Dental Cleaning
+
+Duration:
+45 minutes
+
+Preparation:
+5 minutes
+
+Cleaning:
+10 minutes
+SERVICE-002
+
+Update Service
+
+PATCH
+
+/api/v1/services/:id
+SERVICE-003
+
+Assign Service To Doctor
+
+POST
+
+/api/v1/doctors/:id/services
+8. Patient Module
+PATIENT-001
+
+Create Patient
+
+POST
+
+/api/v1/patients
+PATIENT-002
+
+Search Patient
+
+GET
+
+/api/v1/patients/search
+
+Search:
+
+Name
+Phone
+Email
+PATIENT-003
+
+Patient Profile
+
+GET
+
+/api/v1/patients/:id
+PATIENT-004
+
+Patient Appointments
+
+GET
+
+/api/v1/patients/:id/appointments
+9. Appointment Module
+
+The most important module.
+
+APPOINTMENT-001
+Generate Available Slots
+
+Before booking.
+
+GET
+
+/api/v1/appointments/availability
+
+Parameters:
+
+doctor_id
+
+service_id
+
+date
+
+Response:
+
+{
+"available_slots":[
+"10:00",
+"11:15",
+"12:00"
+]
+}
+APPOINTMENT-002
+Create Appointment
+POST
+
+/api/v1/appointments
+
+Request:
+
+{
+"patient_id":"",
+"doctor_id":"",
+"service_id":"",
+"start_time":""
+}
+
+System checks:
+
+Doctor availability
+Existing bookings
+Service duration
+Buffers
+Holidays
+Subscription limits
+APPOINTMENT-003
+Appointment Details
+GET
+
+/api/v1/appointments/:id
+APPOINTMENT-004
+Update Appointment
+PATCH
+
+/api/v1/appointments/:id
+APPOINTMENT-005
+Confirm
+PATCH
+
+/api/v1/appointments/:id/confirm
+APPOINTMENT-006
+Check In
+PATCH
+
+/api/v1/appointments/:id/check-in
+APPOINTMENT-007
+Start Consultation
+PATCH
+
+/api/v1/appointments/:id/start
+APPOINTMENT-008
+Complete
+PATCH
+
+/api/v1/appointments/:id/complete
+APPOINTMENT-009
+Cancel
+PATCH
+
+/api/v1/appointments/:id/cancel
+
+Requires:
+
+Reason.
+
+APPOINTMENT-010
+Reschedule
+PATCH
+
+/api/v1/appointments/:id/reschedule
+
+Creates history record.
+
+10. Calendar Module
+CALENDAR-001
+
+Daily View
+
+GET
+
+/api/v1/calendar/day
+CALENDAR-002
+
+Weekly View
+
+GET
+
+/api/v1/calendar/week
+CALENDAR-003
+
+Timeline
+
+GET
+
+/api/v1/calendar/timeline
+11. Queue Module
+
+For reception.
+
+QUEUE-001
+
+Today's Queue
+
+GET
+
+/api/v1/queue/today
+QUEUE-002
+
+Move Patient Priority
+
+PATCH
+
+/api/v1/queue/:id
+12. Notification Module
+NOTIFY-001
+
+Create Notification
+
+Internal only.
+
+POST
+
+/api/v1/notifications
+
+Events:
+
+Appointment created
+Appointment cancelled
+Reminder
+Delay
+NOTIFY-002
+
+User Notifications
+
+GET
+
+/api/v1/notifications
+13. Chat Module
+CHAT-001
+
+Create Conversation
+
+POST
+
+/api/v1/conversations
+CHAT-002
+
+Send Message
+
+POST
+
+/api/v1/messages
+
+Message Types:
+
+TEXT
+
+IMAGE
+
+FILE
+
+VOICE
+CHAT-003
+
+Realtime Messages
+
+Using:
+
+Supabase Realtime
+
+14. WhatsApp Integration Module
+WHATSAPP-001
+
+Send Template Message
+
+POST
+
+/api/v1/whatsapp/send
+
+Templates:
+
+Appointment Confirmation
+
+Reminder
+
+Cancellation
+
+Delay
+
+15. Subscription Module
+SUB-001
+
+Get Plans
+
+GET
+
+/api/v1/plans
+SUB-002
+
+Subscribe
+
+POST
+
+/api/v1/subscriptions
+SUB-003
+
+Current Subscription
+
+GET
+
+/api/v1/subscription/current
+16. Reports Module
+REPORT-001
+
+Dashboard Analytics
+
+GET
+
+/api/v1/reports/dashboard
+
+Returns:
+
+Appointments
+Patients
+Cancellation
+No Show
+Growth
+REPORT-002
+
+Export
+
+POST
+
+/api/v1/reports/export
+
+Formats:
+
+CSV
+
+PDF
+
+17. File Module
+FILE-001
+
+Upload
+
+POST
+
+/api/v1/files/upload
+
+Allowed:
+
+PNG
+
+JPG
+
+PDF
+
+DOC
+
+Maximum size configurable.
+
+18. Event System
+
+COS should use internal events.
+
+Example:
+
+Appointment Created
+
+fires:
+
+appointment.created
+
+Subscribers:
+
+Notification service
+WhatsApp service
+Analytics service
+Audit service
+
+Events:
+
+clinic.created
+
+doctor.created
+
+patient.created
+
+appointment.created
+
+appointment.cancelled
+
+appointment.completed
+
+subscription.updated
+
+message.sent
+19. Background Jobs
+
+Some tasks should never block the user.
+
+Use background workers.
+
+Jobs:
+
+Reminder Job
+
+Runs every minute.
+
+Checks upcoming appointments.
+
+Analytics Job
+
+Daily.
+
+Calculates statistics.
+
+Cleanup Job
+
+Deletes expired sessions.
+
+Notification Retry Job
+
+Retries failed messages.
+
+20. Permission Matrix
+
+Example:
+
+Action	Owner	Manager	Reception	Doctor
+Create Appointment	✓	✓	✓	✗
+Cancel Appointment	✓	✓	✓	Limited
+Manage Doctors	✓	✓	✗	✗
+View Patients	✓	✓	✓	Assigned
+Change Subscription	✓	✗	✗	✗
+21. API Security Requirements
+
+Every endpoint must:
+
+Check authentication.
+
+↓
+
+Check role.
+
+↓
+
+Check clinic access.
+
+↓
+
+Validate input.
+
+↓
+
+Execute action.
+
+↓
+
+Create audit log.
+
+22. Future API Modules
+
+Prepared but not built:
+
+Medical Records
+/medical-records
+Prescriptions
+/prescriptions
+Billing
+/billing
+Insurance
+/insurance
+AI Assistant
+/ai
+Video Consultation
+/video
+23. API Development Rules For AI Developer
+
+The AI developer must:
+
+Never create endpoints without documentation.
+Never bypass permission checks.
+Never put business logic inside React components.
+Never access database directly from frontend.
+Always validate input.
+Always handle errors.
+Always create reusable services.
+Always write tests for critical workflows.
+Final Architecture Status Before Master Prompt
+
+Now COS has:
+
+✅ Product Requirements Document
+✅ System Architecture Document
+✅ UI/UX Design System
+✅ Enterprise UX Blueprint
+✅ Business Rules & Workflow Engine
+✅ Database Blueprint
+✅ API & Module Specification
+
+We now have enough information to create the final document:

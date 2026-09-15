@@ -1,0 +1,557 @@
+Document #2
+System Architecture Document (SAD)
+
+Project: COS – Clinic Operating System
+Version: 1.0
+Status: Production Architecture
+Target: Enterprise SaaS (Multi-Tenant)
+
+1. System Overview
+
+COS is a cloud-native SaaS platform that allows thousands of independent clinics to use the same application while keeping their data completely isolated and secure.
+
+The architecture is designed to support:
+
+Thousands of clinics.
+Millions of appointments.
+Multiple countries.
+Arabic & English.
+High availability.
+High security.
+Future AI features.
+Future mobile applications.
+2. High-Level Architecture
+                    Internet
+                        │
+                Cloudflare DNS
+                        │
+            Cloudflare WAF + CDN
+                        │
+          ----------------------------
+          |                          |
+     Next.js Web App           API Gateway
+          |                          |
+          -----------Backend---------
+                     │
+             Authentication Service
+                     │
+            Business Logic Layer
+                     │
+      -------------------------------
+      │       │        │            │
+ Scheduling  Patients  Clinics  Notifications
+      │       │        │            │
+      --------Database Layer---------
+                     │
+               PostgreSQL
+                     │
+        Object Storage (Files/Images)
+3. Technology Stack
+Frontend
+Next.js 15
+React
+TypeScript
+TailwindCSS
+TanStack Query
+React Hook Form
+Zod
+Full PWA support
+Backend
+Supabase
+PostgreSQL
+Edge Functions
+Realtime
+Authentication
+
+Firebase Authentication
+
+Supported methods:
+
+Email
+Google
+Apple (later)
+Phone Number (later)
+
+Firebase will only authenticate the user.
+
+User profiles, permissions, subscriptions, and clinic information will remain inside PostgreSQL.
+
+Database
+
+PostgreSQL
+
+Reason:
+
+Scheduling requires:
+
+JOIN
+Transactions
+Foreign Keys
+Constraints
+Complex filtering
+
+Firestore is not ideal for this workload.
+
+Storage
+
+Supabase Storage
+
+Used for:
+
+Clinic logo
+Doctor photos
+Documents
+Images
+Hosting
+
+Frontend
+
+Vercel
+
+Backend
+
+Supabase Cloud
+
+DNS
+
+Cloudflare
+
+CDN
+
+Cloudflare
+
+SSL
+
+Cloudflare
+
+Firewall
+
+Cloudflare WAF
+
+DDoS Protection
+
+Cloudflare
+
+Analytics
+
+Plausible (privacy-friendly) or Google Analytics (optional)
+
+4. Multi-Tenant Architecture
+
+This is the heart of the system.
+
+Every clinic is isolated.
+
+Example:
+
+COS
+
+├── Clinic A
+│      ├── Doctors
+│      ├── Patients
+│      └── Appointments
+│
+├── Clinic B
+│      ├── Doctors
+│      ├── Patients
+│      └── Appointments
+│
+└── Clinic C
+
+No clinic can ever access another clinic's data.
+
+Every record contains:
+
+clinic_id
+
+Every database query is automatically filtered by clinic_id using Row-Level Security (RLS).
+
+5. Authentication Flow
+User
+
+↓
+
+Firebase Login
+
+↓
+
+Firebase ID Token
+
+↓
+
+Backend Verification
+
+↓
+
+Load User Profile
+
+↓
+
+Determine Role
+
+↓
+
+Load Clinic
+
+↓
+
+Open Dashboard
+6. User Roles
+
+Global Roles:
+
+Super Admin
+Support
+
+Clinic Roles:
+
+Owner
+Manager
+Receptionist
+Doctor
+Nurse (future)
+Accountant (future)
+
+Public:
+
+Patient
+7. Permission Model (RBAC)
+
+Every request checks:
+
+User identity.
+Clinic membership.
+User role.
+Resource ownership.
+
+Example:
+
+Receptionist
+
+✅ Create appointment
+
+❌ Delete clinic
+
+Doctor
+
+✅ View today's appointments
+
+❌ Manage subscriptions
+
+8. Modules
+Authentication
+
+Login
+
+Register
+
+Password Reset
+
+MFA (future)
+
+Clinic Module
+
+Clinic profile
+
+Working hours
+
+Settings
+
+Logo
+
+Timezone
+
+Doctor Module
+
+Doctors
+
+Schedule
+
+Working days
+
+Breaks
+
+Services
+
+Patient Module
+
+Patients
+
+Search
+
+History (future)
+
+Appointment Module
+
+Create
+
+Update
+
+Cancel
+
+Reschedule
+
+Queue
+
+Calendar
+
+Scheduling Engine
+
+Smart availability
+
+Conflict detection
+
+Buffer calculation
+
+Automatic slot generation
+
+Notification Module
+
+Email
+
+WhatsApp (future)
+
+SMS (future)
+
+Push (future)
+
+Subscription Module
+
+Plans
+
+Billing
+
+Invoices
+
+Trials
+
+Renewals
+
+Administration Module
+
+Platform analytics
+
+Clinics
+
+Revenue
+
+Support
+
+9. Scheduling Engine Architecture
+
+This is the most valuable part of COS.
+
+When someone books an appointment, the engine performs these steps:
+
+Validate clinic hours.
+Validate doctor's availability.
+Check holidays.
+Check break times.
+Check existing appointments.
+Calculate service duration.
+Add setup/cleaning buffer.
+Generate available slots.
+Prevent overlapping bookings.
+Save the appointment atomically.
+
+This engine should be implemented as a dedicated service so it can evolve independently.
+
+10. API Architecture
+
+All APIs follow REST conventions in the MVP.
+
+Example endpoints:
+
+Authentication
+POST   /api/auth/login
+POST   /api/auth/logout
+GET    /api/auth/me
+Clinics
+GET    /api/clinics
+GET    /api/clinics/:id
+PUT    /api/clinics/:id
+Doctors
+GET
+POST
+PUT
+DELETE
+Patients
+GET
+POST
+PUT
+DELETE
+Services
+GET
+POST
+PUT
+DELETE
+Appointments
+GET
+POST
+PUT
+DELETE
+PATCH /cancel
+PATCH /confirm
+PATCH /check-in
+PATCH /complete
+PATCH /reschedule
+11. Realtime Architecture
+
+Supabase Realtime will synchronize:
+
+Appointment changes.
+Queue updates.
+Doctor status.
+Reception dashboard.
+Waiting room displays.
+
+Updates should appear instantly without refreshing the page.
+
+12. Notification Architecture
+
+Every event publishes to a notification service.
+
+Example:
+
+Appointment Created
+
+↓
+
+Notification Queue
+
+↓
+
+Email
+
+↓
+
+(WhatsApp later)
+
+↓
+
+(SMS later)
+
+↓
+
+Push Notification (future)
+
+This event-driven design makes it easy to add new notification channels.
+
+13. WhatsApp Integration
+
+Do not connect a personal WhatsApp account.
+
+Use the WhatsApp Business Platform.
+
+Capabilities:
+
+Appointment confirmations.
+Reminders.
+Rescheduling.
+Reception chat.
+Doctor chat (optional and configurable by the clinic).
+
+The clinic should be able to enable or disable doctor-patient messaging.
+
+14. Live Chat Architecture
+
+There will be three conversation types:
+
+Patient ↔ Reception
+Reception ↔ Doctor (internal)
+Patient ↔ Doctor (only after a confirmed appointment and if enabled)
+
+Every conversation is tied to:
+
+clinic_id
+appointment_id (optional)
+patient_id
+doctor_id
+
+Messages are stored in the database with full audit history.
+
+15. File Architecture
+
+Supported uploads:
+
+Clinic logos
+Doctor profile photos
+Patient attachments (future)
+
+Files should never be stored directly in the database—only secure references (URLs/paths) should be stored.
+
+16. Security Architecture
+HTTPS everywhere.
+Cloudflare WAF.
+Rate limiting.
+CSRF protection.
+XSS protection.
+SQL injection protection.
+Content Security Policy (CSP).
+Secure HTTP headers.
+JWT verification on every request.
+Role-Based Access Control (RBAC).
+Row-Level Security (RLS) on all tenant data.
+Audit logging for critical actions.
+17. Scalability Strategy
+
+The architecture must support horizontal scaling.
+
+Design principles:
+
+Stateless frontend.
+Stateless API layer.
+Managed PostgreSQL.
+Independent services for scheduling, notifications, and billing.
+Background job processing for long-running tasks.
+
+This allows the platform to grow from one clinic to thousands without redesigning the core.
+
+18. Future Integrations
+
+The architecture should expose integration points for:
+
+Google Calendar
+Apple Calendar
+Outlook Calendar
+Payment gateways (Stripe, local providers)
+WhatsApp Business Platform
+Email providers
+SMS providers
+AI services
+Video consultation providers
+Electronic Medical Record (EMR) systems
+Laboratory Information Systems (LIS)
+
+Each integration should be implemented through adapters to avoid coupling the core system to any specific vendor.
+
+19. Monitoring & Operations
+
+Production monitoring should include:
+
+Error tracking (e.g., Sentry)
+Performance metrics
+API latency
+Database health
+Uptime monitoring
+Audit logs
+Backup verification
+Security alerts
+20. Architecture Principles
+
+Every engineering decision for COS should follow these principles:
+
+Security by Design – Healthcare data must be protected from the start.
+Multi-Tenant First – Every feature must respect clinic isolation.
+API-First – All functionality should be accessible through well-designed APIs.
+Cloud-Native – Built to run reliably in modern cloud environments.
+Scalable – No feature should require a rewrite as the customer base grows.
+Modular – Each module (appointments, notifications, subscriptions, chat) can evolve independently.
+Offline-Friendly (Future) – The architecture should allow limited offline capabilities in later versions.
+AI-Ready – Future AI features should plug into existing modules without major restructuring.
+Notes Before Moving to the Next Document
+
+There are two architectural decisions I recommend making before any code is written because they affect every part of the system:
+
+Choose Supabase Auth or Firebase Auth. While Firebase Auth is excellent, using Supabase Auth together with PostgreSQL simplifies the stack, reduces operational complexity, and avoids maintaining two identity systems. If Google login is required, Supabase Auth already supports it.
+Build the Scheduling Engine as an independent core service. It is the competitive advantage of COS. Treat it as the "brain" of the platform, not as ordinary appointment CRUD logic.
