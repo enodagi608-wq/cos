@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServiceClient } from '@/lib/supabase/service';
 import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 
+export const runtime = 'nodejs';
+
 const WEBHOOK_VERIFY_TOKEN = process.env.META_WHATSAPP_WEBHOOK_VERIFY_TOKEN;
 const WEBHOOK_SECRET = process.env.META_WHATSAPP_WEBHOOK_SECRET;
 

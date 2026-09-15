@@ -1,0 +1,27 @@
+name = "cos-web"
+main = "apps/web/.next/worker-entry.js"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[env.production]
+  route = "cos.nilelink.app/*"
+
+[env.production.vars]
+  NODE_ENV = "production"
+  ALLOWED_ORIGIN = "https://cos.nilelink.app"
+
+[env.production.bindings]
+  [env.production.bindings.CLOUDFLARE]
+    [env.production.bindings.CLOUDFLARE.state]
+      # Cloudflare Workers state (KV namespace for rate limiting)
+      binding = "CF_STATE"
+
+[build]
+  command = "npm run build:cloudflare"
+  publish_dir = "apps/web/.next"
+
+[opennext]
+  outdir = "apps/web/.next"
+
+[observability]
+  enabled = true

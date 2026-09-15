@@ -5,7 +5,6 @@ const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
 const config: NextConfig = {
   reactStrictMode: true,
-  output: 'standalone',
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
   },
