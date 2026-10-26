@@ -64,14 +64,18 @@ export interface PaymentAttempt {
 export type UsageCounterType =
   | 'doctors'
   | 'receptionists'
+  | 'staff_users'
   | 'patients'
   | 'appointments'
+  | 'appointments_per_month'
   | 'storage_bytes'
   | 'whatsapp_messages'
   | 'sms_messages'
   | 'emails'
   | 'api_requests'
-  | 'ai_credits';
+  | 'ai_credits'
+  | 'branches'
+  | 'custom_roles';
 
 export interface UsageCounter {
   id: string;

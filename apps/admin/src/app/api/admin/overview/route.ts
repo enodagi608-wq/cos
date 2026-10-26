@@ -15,7 +15,7 @@ export async function GET() {
         .from('invoices')
         .select('id, amount, status, paid_at, created_at')
         .gte('created_at', new Date(Date.now() - 183 * 24 * 60 * 60 * 1000).toISOString()),
-      supabase.from('platform_events').select('*').order('created_at', { ascending: false }).limit(10),
+      supabase.rpc('list_platform_event_metadata', { p_limit: 10 }),
     ]);
 
     const plans = plansResult.data ?? [];

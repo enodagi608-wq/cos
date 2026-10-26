@@ -1,6 +1,5 @@
 [project]
 name = "cos"
-plan = "pro"
 
 [auth]
 enabled = true
@@ -16,8 +15,6 @@ enable_autoconfirm = true
 [analytics]
 enabled = true
 
-[functions]
-enabled = true
 
 [storage]
 enabled = true

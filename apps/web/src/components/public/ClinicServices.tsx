@@ -32,23 +32,23 @@ export function ClinicServices({ clinicSlug, services }: { clinicSlug: string; s
         <Link
           key={service.id}
           href={`/clinic/${clinicSlug}/book?service=${encodeURIComponent(service.id)}`}
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-[#E2E8F0] p-4 transition-colors hover:border-[#2563EB]/40 hover:bg-[#F8FAFC]"
+          className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700 dark:hover:bg-slate-800/60"
         >
           <div className="min-w-0">
-            <h3 className="font-medium text-[#0F172A]">{service.name}</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">{service.name}</h3>
             {service.description && (
-              <p className="mt-0.5 line-clamp-1 text-sm text-[#64748B]">{service.description}</p>
+              <p className="mt-0.5 line-clamp-1 text-sm text-slate-500 dark:text-slate-400">{service.description}</p>
             )}
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-[#94A3B8]">
+            <p className="mt-1.5 flex items-center gap-1 text-xs text-slate-400 dark:text-slate-500">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {t('durationMinutes', { minutes: service.duration_minutes })}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {formatPrice(service.price) && (
-              <span className="text-sm font-semibold text-[#0F172A]">{formatPrice(service.price)}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{formatPrice(service.price)}</span>
             )}
-            <ArrowRight className="h-4 w-4 text-[#94A3B8] transition-colors group-hover:text-[#2563EB] rtl:rotate-180" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-colors group-hover:text-blue-600 dark:text-slate-500 dark:group-hover:text-blue-400 rtl:rotate-180" aria-hidden="true" />
           </div>
         </Link>
       ))}

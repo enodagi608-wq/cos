@@ -51,7 +51,7 @@ export default function AddDoctorsPage() {
   };
 
   return (
-    <Card title={t('onboarding.addDoctors.title')} description={t('onboarding.addDoctors.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.addDoctors.title')} description={t('onboarding.addDoctors.description')}>
       <form onSubmit={handleSubmit} className="space-y-6">
         {doctors.map((doctor, index) => (
           <div key={index} className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">

@@ -22,7 +22,7 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - `supabase/` — Migrations, Edge Functions, config
 
 ### Database
-- 20 migrations in `supabase/migrations/`
+- 33 migrations in `supabase/migrations/` (00001–00033 verified from zero)
 - RLS enforced on all business tables
 - UUID primary keys, soft delete, immutable audit logs
 
@@ -64,15 +64,17 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 
 ### Critical Security Notes
 - `.env.local` and `.env.example` contain placeholder values only — must be filled with real credentials before deployment
-- Edge Functions stubs exist for `process-job` and `send-notification` — need implementation
-- `supabase/functions/webhooks/stripe/` is empty — Stripe webhooks handled by Next.js API route instead
-- `supabase/functions/scheduling-engine/` is empty — scheduling is client-side
+- Edge Functions for `process-job` and `send-notification` are fully implemented with authorization, idempotency, and retries
+- Payment webhooks handled by Next.js API route (`/api/webhooks/payments`) with HMAC signature verification
+- Scheduling engine is handled with PostgreSQL exclusion constraints preventing double-booking
 - CORS in Edge Functions uses configurable origin via `ALLOWED_ORIGIN` env var
 - All API routes use `requireClinicAccess()` or `requireAuth()` for tenant isolation
 
 ### Testing
-- 400+ tests in `@cos/web`
+- 425 tests in `@cos/web` (including 7 webhook security tests)
 - 7 tests in `@cos/admin`
+- Total 432 unit/integration tests passing (100% PASS)
+- 16 pgTAP database tests passing (100% PASS across 00032 and 00033)
 - All tests pass with `npm run test`
 - Typecheck: 7/7 pass
 - Lint: 0 errors, 11 warnings (all non-blocking)
@@ -105,3 +107,14 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - `docs/CLOUDFLARE_GO_LIVE_CHECKLIST.md` — Cloudflare go-live checklist
 - `docs/FINAL_CLOUDFLARE_GO_LIVE_REPORT.md` — Final go-live report
 - `docs/E2E_TESTING_REPORT.md` — E2E testing & scalability review
+
+<!-- BEGIN:turborepo-agent-rules -->
+
+# This is NOT the Turborepo you know
+
+Turborepo configuration, task behavior, and CLI commands can vary between installed versions and may differ from your training data. Resolve the `turbo` package from this file's directory or relevant workspace; in monorepos, it may not be visible from the repository root. For example, run `node -p "require.resolve('turbo/package.json')"` from a workspace that depends on `turbo`.
+
+Read `docs/README.md` inside that installed package first, then read the relevant pages from its `docs/` directory before changing Turborepo configuration or commands. Heed deprecation notices. These bundled docs match the installed package version and are available without network access.
+
+This block is written and re-added by `turbo` before repository-scoped commands when an AI agent is detected. In the Turborepo source repository, its template is defined in `crates/turborepo-cli/src/cli/agent_guidance.rs`. Removing the managed block while updates are enabled means a later qualifying invocation will add it again. Set `"agentGuidance": false` in the root `turbo.json` or `turbo.jsonc` to opt out; this does not remove an existing block. Keep the block committed with your work to avoid an uncommitted change on the next agent invocation.
+<!-- END:turborepo-agent-rules -->

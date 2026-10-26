@@ -8,3 +8,7 @@ export { Modal } from './Modal';
 export { Toast } from './Toast';
 export { Skeleton, CardSkeleton, TableSkeleton } from './Skeleton';
 export { EmptyState } from './EmptyState';
+
+export { ThemeProvider } from './ThemeProvider';
+
+export { Textarea } from './Textarea';

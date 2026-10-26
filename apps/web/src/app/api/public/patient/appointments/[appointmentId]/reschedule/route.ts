@@ -90,14 +90,6 @@ export async function POST(
 
     if (updateError) return internalError(updateError.message);
 
-    await supabase.from('appointment_reschedule_history').insert({
-      appointment_id: appointmentId,
-      old_start_time: appointment.start_time,
-      new_start_time: start.toISOString(),
-      reason: 'Patient rescheduled via portal',
-      changed_by: user.id,
-    });
-
     return NextResponse.json({
       data: {
         rescheduled: true,

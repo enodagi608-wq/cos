@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "login": "Login",
+    "register": "Start Free Trial"
+  },
+  "hero": {
+    "title": "Run Your Entire Clinic From One Platform",
+    "subtitle": "Smart appointments, intelligent scheduling, patient communication and clinic management.",
+    "ctaPrimary": "Start Free Trial",
+    "ctaSecondary": "Book Demo"
+  },
+  "features": {
+    "title": "Everything your clinic needs",
+    "subtitle": "From patient booking to clinical workflows, COS handles the details."
+  },
+  "pricing": {
+    "title": "Simple, transparent pricing",
+    "subtitle": "Choose the plan that fits your clinic. Cancel anytime.",
+    "starter": "Starter",
+    "growth": "Growth",
+    "scale": "Scale",
+    "cta": "Start Free Trial"
+  },
+  "contact": {
+    "title": "Contact us",
+    "email": "hello@cos.example"
+  },
+  "login": {
+    "title": "Welcome back",
+    "email": "Email",
+    "password": "Password",
+    "cta": "Sign in",
+    "noAccount": "Need an account?",
+    "create": "Create one"
+  },
+  "register": {
+    "title": "Create your clinic",
+    "cta": "Create account",
+    "haveAccount": "Already have an account?",
+    "login": "Login"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "cta": "Back to home"
+  },
+  "common": {
+    "language": "Language",
+    "en": "English",
+    "ar": "العربية"
+  }
+}

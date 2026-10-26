@@ -1,5 +1,7 @@
 # COS Cloudflare Go-Live Report
 
+> **Historical deployment report, superseded 2026-10-05.** It records the 2026-09-15 Cloudflare migration, not current staging/production verification. Current COS status is **BLOCKED** in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 ## Date: 2026-09-15
 
 ## Migration Summary

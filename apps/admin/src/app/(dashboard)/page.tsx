@@ -43,7 +43,7 @@ interface OverviewData {
     id: string;
     event_type: string;
     severity: string;
-    message: string;
+    clinic_id: string | null;
     created_at: string;
   }[];
 }
@@ -140,7 +140,7 @@ export default function OverviewPage() {
               <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
                 <th className="pb-2 pr-4">Type</th>
                 <th className="pb-2 pr-4">Severity</th>
-                <th className="pb-2 pr-4">Message</th>
+                <th className="pb-2 pr-4">Clinic ID</th>
                 <th className="pb-2">When</th>
               </tr>
             </thead>
@@ -151,7 +151,7 @@ export default function OverviewPage() {
                   <td className="py-2 pr-4">
                     <Badge variant={severityVariant(event.severity)}>{event.severity}</Badge>
                   </td>
-                  <td className="py-2 pr-4 text-[#E2E8F0]">{event.message}</td>
+                  <td className="py-2 pr-4 font-mono text-xs text-[#94A3B8]">{event.clinic_id ?? '—'}</td>
                   <td className="py-2 text-xs text-[#64748B]">{formatDate(event.created_at)}</td>
                 </tr>
               ))}

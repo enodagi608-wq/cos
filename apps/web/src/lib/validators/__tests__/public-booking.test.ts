@@ -57,6 +57,8 @@ describe('publicPatientInfoSchema', () => {
       last_name: 'Ali',
       phone: '+966501234567',
       email: '',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
     });
     expect(result.success).toBe(true);
   });
@@ -67,6 +69,8 @@ describe('publicPatientInfoSchema', () => {
       last_name: 'Ali',
       phone: '+966501234567',
       email: 'sara@example.com',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
     });
     expect(result.success).toBe(true);
   });
@@ -77,6 +81,8 @@ describe('publicPatientInfoSchema', () => {
       last_name: 'Ali',
       phone: '+966501234567',
       email: 'not-an-email',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
     });
     expect(result.success).toBe(false);
   });
@@ -87,6 +93,8 @@ describe('publicPatientInfoSchema', () => {
       last_name: 'Ali',
       phone: 'abc',
       email: '',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
     });
     expect(result.success).toBe(false);
   });
@@ -97,6 +105,20 @@ describe('publicPatientInfoSchema', () => {
       last_name: 'Ali',
       phone: '+966501234567',
       email: '',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('requires explicit treatment and data-processing consent', () => {
+    const result = publicPatientInfoSchema.safeParse({
+      first_name: 'Sara',
+      last_name: 'Ali',
+      phone: '+966501234567',
+      email: '',
+      consent_for_treatment: false,
+      consent_for_data_processing: false,
     });
     expect(result.success).toBe(false);
   });
@@ -109,7 +131,7 @@ describe('publicBookingSchema', () => {
     service_id: UUID2,
     date: '2026-08-10',
     start_time: '2026-08-10T09:00:00.000Z',
-    patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '' },
+    patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '', consent_for_treatment: true, consent_for_data_processing: true },
     idempotency_key: UUID3,
     source: 'online_booking',
   };
@@ -148,7 +170,7 @@ describe('publicWaitlistSchema', () => {
       doctor_id: UUID,
       service_id: UUID2,
       requested_date: '2026-08-10',
-      patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '' },
+      patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '', consent_for_treatment: true, consent_for_data_processing: true },
       idempotency_key: UUID3,
     });
     expect(result.success).toBe(true);
@@ -160,7 +182,7 @@ describe('publicWaitlistSchema', () => {
       doctor_id: UUID,
       service_id: UUID2,
       requested_date: '2026-08-10',
-      patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '' },
+      patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '', consent_for_treatment: true, consent_for_data_processing: true },
       idempotency_key: UUID3,
       source: 'x',
     });
@@ -244,6 +266,10 @@ describe('patientSignupSchema', () => {
       phone: '+966501234567',
     });
     expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.consent_for_treatment).toBe(false);
+      expect(result.data.consent_for_data_processing).toBe(false);
+    }
   });
 
   it('rejects short password', () => {

@@ -1,0 +1,55 @@
+{
+  "nav": {
+    "features": "المميزات",
+    "pricing": "الأسعار",
+    "contact": "اتصال",
+    "login": "دخول",
+    "register": "ابدأ تجربة مجانية"
+  },
+  "hero": {
+    "title": "Run your entire clinic from one platform",
+    "subtitle": "مواعيد ذكية، جدولة ذكية، تواصل مع المpacients وإدارة العيادات.",
+    "ctaPrimary": "ابدأ تجربة مجانية",
+    "ctaSecondary": "حجز عرض توضيحي"
+  },
+  "features": {
+    "title": "كل ما ت Needed لعيادتك",
+    "subtitle": "من حجز المpacients إلى التدفقات عملية، COS يHandle التفاصيل."
+  },
+  "pricing": {
+    "title": "أسعار بسيطة وشفافة",
+    "subtitle": "اختر الخطة التي تناسب عيادتك.",
+    "starter": "ابدأ",
+    "growth": "نمو",
+    "scale": "موسع",
+    "cta": "ابدأ تجربة مجانية"
+  },
+  "contact": {
+    "title": "اتصال بنا",
+    "email": "hello@cos.example"
+  },
+  "login": {
+    "title": "مرحباً بعودتك",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "cta": "دخول",
+    "noAccount": "لا تمتلك حساباً؟",
+    "create": "raqem حساباً"
+  },
+  "register": {
+    "title": "raqem عيادتك",
+    "cta": "raqem حساباً",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "login": "دخول"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة أو تم نقلها.",
+    "cta": "العوده للصفحة الرئيسية"
+  },
+  "common": {
+    "language": "اللغة",
+    "en": "English",
+    "ar": "العربية"
+  }
+}

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +11,6 @@ import { validatePassword } from '@/lib/utils/password';
 
 export default function RegisterPage() {
   const t = useTranslations();
-  const router = useRouter();
   const supabase = createClient();
 
   const [orgName, setOrgName] = useState('');
@@ -20,6 +18,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
 
   const validate = (): string | null => {
@@ -45,45 +44,44 @@ export default function RegisterPage() {
 
     setLoading(true);
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          organization_name: orgName,
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            role: 'owner',
+            organization_name: orgName,
+          },
         },
-      },
-    });
+      });
 
-    if (authError || !authData.user) {
+      if (authError || !authData.user) {
+        setError(t('auth.registerError'));
+        return;
+      }
+
+      if (!authData.session) {
+        setNotice(t('auth.confirmationEmailSent'));
+        return;
+      }
+
+      window.location.assign('/onboarding/clinic-info');
+    } catch {
       setError(t('auth.registerError'));
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const { error: profileError } = await supabase.from('users').insert({
-      auth_uid: authData.user.id,
-      email: email,
-      display_name: orgName,
-    });
-
-    if (profileError) {
-      setError(t('auth.registerError'));
-      setLoading(false);
-      return;
-    }
-
-    router.push('/onboarding/clinic-info');
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-md space-y-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('auth.createAccountTitle')}</h1>
-        <p className="mt-1 text-sm text-[#64748B]">{t('auth.createAccountSubtitle')}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('auth.createAccountTitle')}</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('auth.createAccountSubtitle')}</p>
       </div>
 
-      <Card>
+      <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
         <form onSubmit={handleRegister} className="space-y-4">
           <Input
             label={t('auth.organizationName')}
@@ -115,9 +113,9 @@ export default function RegisterPage() {
               autoComplete="new-password"
             />
             {pwCheck && !pwCheck.valid && (
-              <ul className="space-y-0.5">
+              <ul className="space-y-0.5 pt-1">
                 {pwCheck.errors.map((err, i) => (
-                  <li key={i} className="text-xs text-[#EF4444]">{err}</li>
+                  <li key={i} className="text-xs text-red-500 dark:text-red-400 dark:text-red-400">{err}</li>
                 ))}
               </ul>
             )}
@@ -133,17 +131,26 @@ export default function RegisterPage() {
             autoComplete="new-password"
           />
 
-          {error && <p className="text-sm text-[#EF4444]" role="alert">{error}</p>}
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400" role="alert">
+              {error}
+            </div>
+          )}
+          {notice && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300" role="status">
+              {notice}
+            </div>
+          )}
 
-          <Button type="submit" loading={loading} className="w-full">
+          <Button type="submit" loading={loading} className="w-full shadow-sm">
             {loading ? t('auth.creatingAccount') : t('auth.register')}
           </Button>
         </form>
       </Card>
 
-      <p className="text-center text-sm text-[#64748B]">
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
         {t('auth.hasAccount')}{' '}
-        <Link href="/login" className="font-medium text-[#2563EB] hover:underline">
+        <Link href="/login" className="font-semibold text-primary-600 hover:underline dark:text-primary-400">
           {t('auth.login')}
         </Link>
       </p>

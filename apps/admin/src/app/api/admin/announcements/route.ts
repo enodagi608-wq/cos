@@ -20,7 +20,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase, user } = await requireAdmin();
+    const { supabase, internalUserId } = await requireAdmin();
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       .from('announcements')
       .insert({
         ...rest,
-        created_by: user.id,
+        created_by: internalUserId,
         starts_at: rest.starts_at ?? new Date().toISOString(),
       })
       .select()

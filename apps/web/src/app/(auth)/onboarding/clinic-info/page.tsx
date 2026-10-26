@@ -44,7 +44,7 @@ export default function ClinicInfoPage() {
   };
 
   return (
-    <Card title={t('onboarding.clinicInfo.title')} description={t('onboarding.clinicInfo.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.clinicInfo.title')} description={t('onboarding.clinicInfo.description')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Input
           label={t('onboarding.clinicInfo.name')}
@@ -69,7 +69,7 @@ export default function ClinicInfoPage() {
           placeholder={t('onboarding.clinicInfo.phonePlaceholder')}
         />
 
-        {error && <p className="text-sm text-[#EF4444]" role="alert">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
 
         <div className="flex justify-end gap-3">
           <Button type="submit" loading={loading}>

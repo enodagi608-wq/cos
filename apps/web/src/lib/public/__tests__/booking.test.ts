@@ -88,7 +88,14 @@ const VALID_INPUT: PublicBookingInput = {
   service_id: UUID3,
   date: '2026-08-10',
   start_time: '2026-08-10T09:00:00.000Z',
-  patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: '' },
+  patient: {
+    first_name: 'Sara',
+    last_name: 'Ali',
+    phone: '+966501234567',
+    email: '',
+    consent_for_treatment: true,
+    consent_for_data_processing: true,
+  },
   idempotency_key: UUID,
   source: 'online_booking',
 };
@@ -224,14 +231,31 @@ describe('findOrCreatePatient', () => {
   });
 
   it('creates a new patient with consent defaults', async () => {
-    const client = makeClient(makeDefaultHandler());
+    let insertedPatient: Record<string, unknown> | undefined;
+    const client = makeClient(async (table, ops) => {
+      if (table === 'patients' && ops.some((op) => op.op === 'insert')) {
+        const insertOp = ops.find((op) => op.op === 'insert') as { args?: unknown[] } | undefined;
+        insertedPatient = insertOp?.args?.[0] as Record<string, unknown>;
+        return { data: { id: 'patient-1' }, error: null };
+      }
+      if (table === 'patients') return { data: null, error: null };
+      return { data: null, error: null };
+    });
     const result = await findOrCreatePatient(client as never, UUID, VALID_INPUT.patient);
     expect(result).toEqual({ id: 'patient-1', created: true });
+    expect(insertedPatient).toMatchObject({
+      first_name: 'Sara',
+      last_name: 'Ali',
+      name: 'Sara Ali',
+      consent_for_treatment: true,
+      consent_for_data_processing: true,
+      consent_for_contact: true,
+    });
   });
 });
 
 describe('createPublicBooking', () => {
-  it('creates appointment, status history, and idempotency record on the happy path', async () => {
+  it('creates appointment and idempotency record; PostgreSQL records history', async () => {
     mockedGenerateSlots.mockResolvedValueOnce([
       { start_time: '2026-08-10T09:00:00.000Z', end_time: '2026-08-10T09:30:00.000Z', available: true },
     ]);
@@ -247,7 +271,7 @@ describe('createPublicBooking', () => {
     expect(result.appointment.status).toBe('pending');
     expect(result.appointment.appointment_number).toBe('A-2026-0001');
     expect(result.appointment.confirmation_token).toBe('tok-1');
-    expect(seen).toContain('appointment_status_history');
+    expect(seen).not.toContain('appointment_status_history');
     expect(seen).toContain('booking_idempotency');
     expect(seen).toContain('rpc:generate_appointment_number');
   });

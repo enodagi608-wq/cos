@@ -9,17 +9,13 @@ export async function GET() {
 
     const [statusResult, eventsResult, sessionsResult] = await Promise.all([
       supabase.from('system_status').select('*').order('component'),
-      supabase.from('platform_events').select('*').order('created_at', { ascending: false }).limit(100),
-      supabase
-        .from('impersonation_sessions')
-        .select('*')
-        .order('started_at', { ascending: false })
-        .limit(50),
+      supabase.rpc('list_platform_event_metadata', { p_limit: 100 }),
+      supabase.rpc('list_platform_legacy_impersonation_metadata'),
     ]);
 
     if (statusResult.error || eventsResult.error || sessionsResult.error) {
       return badRequest(
-        statusResult.error?.message ?? eventsResult.error?.message ?? sessionsResult.error?.message ?? 'Query failed',
+        'Unable to load system metadata',
       );
     }
 
@@ -96,94 +92,32 @@ export async function PATCH(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase, user } = await requireAdmin();
+    const { supabase } = await requireAdmin();
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 
     const parsed = impersonateSchema.safeParse(body);
     if (!parsed.success) return fromZodError(parsed.error);
 
-    const now = new Date().toISOString();
+    if (parsed.data.action === 'start') {
+      return NextResponse.json(
+        { code: 'CLINIC_APPROVAL_REQUIRED', message: 'Request clinic-approved support access instead' },
+        { status: 403 },
+      );
+    }
 
     if (parsed.data.action === 'end') {
-      const { data: active } = await supabase
-        .from('impersonation_sessions')
-        .select('id, clinic_id')
-        .eq('admin_user_id', user.id)
-        .is('ended_at', null)
-        .maybeSingle();
-
-      if (active) {
-        await supabase
-          .from('impersonation_sessions')
-          .update({ ended_at: now })
-          .eq('id', active.id);
-
-        if (active.clinic_id) {
-          await supabase.from('data_access_logs').insert({
-            clinic_id: active.clinic_id,
-            user_id: user.id,
-            action: 'IMPERSONATE_END',
-            entity_type: 'impersonation_sessions',
-            entity_id: active.id,
-            classification: 'sensitive',
-            reason: 'Ended impersonation session',
-          });
-        }
-      }
+      const { error } = await supabase.rpc('manage_impersonation', {
+        p_action: 'end',
+        p_target_user_id: null,
+        p_session_id: null,
+        p_reason: null,
+      });
+      if (error) return badRequest('Unable to end impersonation session');
       return NextResponse.json({ ok: true });
     }
 
-    const { data: membership } = await supabase
-      .from('clinic_users')
-      .select('clinic_id, role')
-      .eq('user_id', parsed.data.targetUserId)
-      .limit(1)
-      .maybeSingle();
-
-    const { data: target } = await supabase
-      .from('users')
-      .select('id, email')
-      .eq('id', parsed.data.targetUserId)
-      .maybeSingle();
-
-    if (!target) return badRequest('Target user not found');
-
-    const { data: session, error } = await supabase
-      .from('impersonation_sessions')
-      .insert({
-        admin_user_id: user.id,
-        target_user_id: parsed.data.targetUserId,
-        clinic_id: membership?.clinic_id ?? null,
-        reason: 'Support investigation',
-        started_at: now,
-      })
-      .select()
-      .single();
-
-    if (error) return badRequest(error.message);
-
-    if (session.clinic_id) {
-      await supabase.from('data_access_logs').insert({
-        clinic_id: session.clinic_id,
-        user_id: user.id,
-        action: 'IMPERSONATE_START',
-        entity_type: 'impersonation_sessions',
-        entity_id: session.id,
-        classification: 'sensitive',
-        reason: `Platform staff acting as ${target.email ?? parsed.data.targetUserId}`,
-      });
-    }
-
-    await supabase.from('platform_events').insert({
-      event_type: 'impersonation_started',
-      severity: 'warning',
-      message: `Impersonation session started for ${target.email ?? parsed.data.targetUserId}`,
-      actor_id: user.id,
-      clinic_id: session.clinic_id,
-    });
-
-    return NextResponse.json({ session }, { status: 201 });
+    return badRequest('Unsupported impersonation action');
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });

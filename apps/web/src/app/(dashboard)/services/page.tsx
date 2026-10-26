@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/providers/AuthProvider';
@@ -63,7 +63,7 @@ export default function ServicesPage() {
   const canEdit = can.manage('service');
   const canDelete = can.manage('service');
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [catRes, svcRes] = await Promise.all([
@@ -84,7 +84,7 @@ export default function ServicesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     if (profile?.clinic_id) loadData();
@@ -180,8 +180,8 @@ export default function ServicesPage() {
     return (
       <div className="space-y-6">
         <div>
-          <div className="h-8 w-48 animate-pulse rounded bg-[#E2E8F0]" />
-          <div className="mt-1 h-4 w-64 animate-pulse rounded bg-[#E2E8F0]" />
+          <div className="h-8 w-48 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+          <div className="mt-2 h-4 w-64 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
         </div>
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
           <TableSkeleton rows={4} />
@@ -194,7 +194,7 @@ export default function ServicesPage() {
   const categorySidebar = (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[#0F172A]">{t('services.categories') || 'Categories'}</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('services.categories') || 'Categories'}</h2>
         {canCreate && (
           <Button size="sm" onClick={openCreateCategory}>
             <Plus className="mr-1 h-4 w-4" />
@@ -205,15 +205,17 @@ export default function ServicesPage() {
 
       {categories.length === 0 ? (
         <Card className="py-6 text-center">
-          <Package className="mx-auto mb-2 h-8 w-8 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">No categories yet</p>
+          <Package className="mx-auto mb-2 h-8 w-8 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">No categories yet</p>
         </Card>
       ) : (
         <div className="space-y-1">
           <button
             onClick={() => setSelectedCategoryId(null)}
             className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors ${
-              selectedCategoryId === null ? 'bg-[#2563EB]/10 text-[#2563EB] font-medium' : 'text-[#64748B] hover:bg-[#F8FAFC]'
+              selectedCategoryId === null
+                ? 'bg-primary-50 text-primary-600 font-semibold dark:bg-primary-950/40 dark:text-primary-400'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
             }`}
           >
             {t('common.all') || 'All'}
@@ -222,19 +224,21 @@ export default function ServicesPage() {
             <div
               key={cat.id}
               className={`group flex items-center justify-between rounded-xl transition-colors ${
-                selectedCategoryId === cat.id ? 'bg-[#2563EB]/10' : 'hover:bg-[#F8FAFC]'
+                selectedCategoryId === cat.id
+                  ? 'bg-primary-50 dark:bg-primary-950/40'
+                  : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <button
                 onClick={() => setSelectedCategoryId(cat.id)}
-                className="flex flex-1 items-center gap-2 px-3 py-2 text-left"
+                className="flex flex-1 items-center gap-2.5 px-3 py-2 text-left"
               >
                 <Circle className="h-3 w-3 shrink-0" fill={cat.color} stroke="none" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#0F172A]">{cat.name}</p>
-                  <p className="truncate text-xs text-[#64748B]">{cat.name_ar}</p>
+                  <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{cat.name}</p>
+                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">{cat.name_ar}</p>
                 </div>
-                <span className="text-xs text-[#64748B]">{services.filter((s) => s.category_id === cat.id).length}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">{services.filter((s) => s.category_id === cat.id).length}</span>
               </button>
               {canEdit && (
                 <div className="hidden shrink-0 items-center gap-0.5 pr-1 group-hover:flex">
@@ -243,7 +247,7 @@ export default function ServicesPage() {
                   </Button>
                   {canDelete && (
                     <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); setDeleteConfirm({ type: 'category', id: cat.id, name: cat.name }); }}>
-                      <Trash2 className="h-3.5 w-3.5 text-[#EF4444]" />
+                      <Trash2 className="h-3.5 w-3.5 text-red-500" />
                     </Button>
                   )}
                 </div>
@@ -259,15 +263,15 @@ export default function ServicesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#0F172A]">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             {selectedCategoryId
               ? categories.find((c) => c.id === selectedCategoryId)?.name || 'Services'
               : t('common.all') || 'All Services'}
           </h2>
-          <p className="text-sm text-[#64748B]">{filteredServices.length} services</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{filteredServices.length} services</p>
         </div>
         {canCreate && (
-          <Button onClick={() => router.push('/services/new')}>
+          <Button onClick={() => router.push('/services/new')} className="shadow-sm">
             <Plus className="mr-2 h-4 w-4" />
             Add Service
           </Button>
@@ -277,47 +281,47 @@ export default function ServicesPage() {
       {filteredServices.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<Stethoscope className="h-10 w-10" />}
+            icon={<Stethoscope className="h-10 w-10 text-slate-400 dark:text-slate-500" />}
             title="No services found"
             description="Add your first service to start offering treatments."
             action={canCreate ? { label: 'Add Service', onClick: () => router.push('/services/new') } : undefined}
           />
         </Card>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full">
             <thead>
-              <tr className="bg-[#F8FAFC] text-left text-xs font-medium uppercase text-[#64748B]">
-                <th className="px-4 py-3">{t('common.name') || 'Name'}</th>
-                <th className="px-4 py-3">{t('common.duration') || 'Duration'}</th>
-                <th className="px-4 py-3">{t('common.price') || 'Price'}</th>
-                <th className="px-4 py-3">{t('common.status') || 'Status'}</th>
-                <th className="px-4 py-3">{t('common.visibility') || 'Visibility'}</th>
-                {(canEdit || canDelete) && <th className="px-4 py-3 text-right">{t('common.actions') || 'Actions'}</th>}
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                <th className="px-4 py-3.5">{t('common.name') || 'Name'}</th>
+                <th className="px-4 py-3.5">{t('common.duration') || 'Duration'}</th>
+                <th className="px-4 py-3.5">{t('common.price') || 'Price'}</th>
+                <th className="px-4 py-3.5">{t('common.status') || 'Status'}</th>
+                <th className="px-4 py-3.5">{t('common.visibility') || 'Visibility'}</th>
+                {(canEdit || canDelete) && <th className="px-4 py-3.5 text-right">{t('common.actions') || 'Actions'}</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {filteredServices.map((svc) => (
-                <tr key={svc.id} className="hover:bg-[#F8FAFC]">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
+                <tr key={svc.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-3">
                       <div className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: svc.color || '#3B82F6' }} />
                       <div>
-                        <p className="text-sm font-medium text-[#0F172A]">{svc.name}</p>
-                        <p className="text-xs text-[#64748B]">{svc.name_ar}</p>
+                        <p className="text-sm font-medium text-slate-900 dark:text-white">{svc.name}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{svc.name_ar}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-sm text-[#64748B]">{svc.duration_minutes} min</td>
-                  <td className="px-4 py-3 text-sm font-medium text-[#0F172A]">${svc.price.toFixed(2)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3.5 text-sm text-slate-500 dark:text-slate-400">{svc.duration_minutes} min</td>
+                  <td className="px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white">${svc.price.toFixed(2)}</td>
+                  <td className="px-4 py-3.5">
                     <Badge variant={svc.is_active ? 'success' : 'warning'} size="sm">
                       {svc.is_active ? 'Active' : 'Inactive'}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-sm text-[#64748B]">{svc.booking_visibility}</td>
+                  <td className="px-4 py-3.5 text-sm capitalize text-slate-500 dark:text-slate-400">{svc.booking_visibility}</td>
                   {(canEdit || canDelete) && (
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3.5 text-right">
                       <div className="flex justify-end gap-1">
                         {canEdit && (
                           <Button variant="ghost" size="icon" onClick={() => router.push(`/services/${svc.id}/edit`)}>
@@ -326,7 +330,7 @@ export default function ServicesPage() {
                         )}
                         {canDelete && (
                           <Button variant="ghost" size="icon" onClick={() => setDeleteConfirm({ type: 'service', id: svc.id, name: svc.name })}>
-                            <Trash2 className="h-4 w-4 text-[#EF4444]" />
+                            <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
                         )}
                       </div>

@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess, parseBody } from '@/lib/api/utils';
 import { serviceCategorySchema, serviceCategoryUpdateSchema } from '@/lib/validators/service';
@@ -7,12 +9,12 @@ import { writeAuditLog } from '@/lib/audit';
 export async function GET(
   _request: NextRequest,
 ) {
-  const { supabase, role } = await requireClinicAccess();
+  const { supabase, clinicId } = await requireClinicAccess();
 
   const { data: categories, error } = await supabase
     .from('service_categories')
     .select('*')
-    .eq('clinic_id', role === 'super_admin' ? undefined : (await requireClinicAccess()).clinicId)
+    .eq('clinic_id', clinicId)
     .is('deleted_at', null)
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true });

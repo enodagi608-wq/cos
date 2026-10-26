@@ -10,6 +10,7 @@ export const publicSlotsSchema = z.object({
 export type PublicSlotsInput = z.infer<typeof publicSlotsSchema>;
 
 const phoneRegex = /^[+]?[\d\s()-]{7,20}$/;
+const requiredConsent = z.boolean().refine(value => value === true, { message: 'This consent is required.' });
 
 export const publicPatientInfoSchema = z.object({
   first_name: z.string().min(1).max(100),
@@ -17,6 +18,8 @@ export const publicPatientInfoSchema = z.object({
   phone: z.string().regex(phoneRegex, { message: 'Invalid phone number' }),
   email: z.string().email().optional().or(z.literal('')),
   notes: z.string().max(1000).optional().or(z.literal('')),
+  consent_for_treatment: requiredConsent,
+  consent_for_data_processing: requiredConsent,
 });
 
 export type PublicPatientInfo = z.infer<typeof publicPatientInfoSchema>;
@@ -83,6 +86,8 @@ export const patientSignupSchema = z.object({
   last_name: z.string().min(1).max(100),
   phone: z.string().regex(phoneRegex, { message: 'Invalid phone number' }),
   clinic_slug: z.string().min(1).max(120).optional(),
+  consent_for_treatment: z.boolean().default(false),
+  consent_for_data_processing: z.boolean().default(false),
 }).strict();
 
 export type PatientSignupInput = z.infer<typeof patientSignupSchema>;
@@ -117,3 +122,16 @@ export const patientCancelSchema = z.object({
 }).strict();
 
 export type PatientCancelInput = z.infer<typeof patientCancelSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+}).strict();
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+
+export const resetPasswordSchema = z.object({
+  password: z.string().min(8).max(100),
+  token_hash: z.string().min(1),
+}).strict();
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

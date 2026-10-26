@@ -71,14 +71,6 @@ export async function POST(
 
     if (updateError) return internalError(updateError.message);
 
-    await supabase.from('appointment_status_history').insert({
-      appointment_id: appointmentId,
-      from_status: appointment.status,
-      to_status: 'cancelled',
-      changed_by: user.id,
-      reason: `Patient cancelled: ${parsed.data.reason}`,
-    });
-
     // Notify waitlisted patients when the slot opens up.
     try {
       const serviceClient = getServiceClient();

@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -25,7 +24,7 @@ interface PlatformEvent {
   id: string;
   event_type: string;
   severity: string;
-  message: string | null;
+  clinic_id: string | null;
   created_at: string;
 }
 
@@ -50,9 +49,7 @@ export default function SystemPage() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [maintenance, setMaintenance] = useState(false);
-  const [impersonateOpen, setImpersonateOpen] = useState(false);
   const [componentForm, setComponentForm] = useState({ component: 'core', status: 'maintenance', message: '', expected_resolution: '' });
-  const [targetUserId, setTargetUserId] = useState('');
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'system'],
@@ -74,11 +71,9 @@ export default function SystemPage() {
   });
 
   const impersonateMutation = useMutation({
-    mutationFn: (payload: { targetUserId: string; action: 'start' | 'end' }) =>
+    mutationFn: (payload: { targetUserId: string; action: 'end' }) =>
       adminFetch('/api/admin/system', { method: 'POST', body: JSON.stringify(payload) }),
     onSuccess: () => {
-      setImpersonateOpen(false);
-      setTargetUserId('');
       setError(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'system'] });
     },
@@ -91,13 +86,10 @@ export default function SystemPage() {
     <div>
       <PageHeader
         title="System"
-        description="Component status, maintenance windows, impersonation and platform events"
+        description="Component status, maintenance windows and platform event metadata"
         actions={
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setMaintenance(true)}>Set maintenance</Button>
-            <Button onClick={() => setImpersonateOpen(true)}>
-              <ShieldAlert className="mr-2 h-4 w-4" /> Impersonate
-            </Button>
           </div>
         }
       />
@@ -128,7 +120,7 @@ export default function SystemPage() {
       </Card>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card title="Impersonation Sessions" description="Fully audited in data_access_logs">
+        <Card title="Legacy Impersonation Sessions" description="New impersonation is disabled. Use clinic-owner-approved, patient-scoped support access.">
           {isLoading || !data || data.sessions.length === 0 ? (
             <p className="text-sm text-[#64748B]">No impersonation sessions.</p>
           ) : (
@@ -167,7 +159,7 @@ export default function SystemPage() {
                 <li key={event.id} className="flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <p className="font-mono text-xs text-[#94A3B8]">{event.event_type}</p>
-                    <p className="truncate text-xs text-[#E2E8F0]">{event.message ?? '—'}</p>
+                    <p className="truncate text-xs text-[#E2E8F0]">{event.clinic_id ?? 'Platform event'}</p>
                   </div>
                   <Badge
                     variant={
@@ -243,29 +235,6 @@ export default function SystemPage() {
         </div>
       </Modal>
 
-      <Modal
-        open={impersonateOpen}
-        onOpenChange={setImpersonateOpen}
-        title="Impersonate user"
-        description="Starts a fully audited impersonation session. All access is written to data_access_logs."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setImpersonateOpen(false)}>Close</Button>
-            <Button
-              variant="danger"
-              loading={impersonateMutation.isPending}
-              disabled={targetUserId.trim().length === 0}
-              onClick={() => impersonateMutation.mutate({ targetUserId: targetUserId.trim(), action: 'start' })}
-            >
-              Start impersonation
-            </Button>
-          </>
-        }
-      >
-        <Field label="Target user ID">
-          <Input value={targetUserId} onChange={(e) => setTargetUserId(e.target.value)} placeholder="UUID" />
-        </Field>
-      </Modal>
     </div>
   );
 }

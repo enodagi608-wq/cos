@@ -36,47 +36,47 @@ const AuthContext = createContext<AuthContextValue>({
 });
 
 async function fetchProfile(authUid: string): Promise<UserProfile | null> {
-  try {
-    const supabase = createClient();
+  const supabase = createClient();
 
-    const { data: userRow } = await supabase
-      .from('users')
-      .select('*')
-      .eq('auth_uid', authUid)
+  const { data: userRow, error: userError } = await supabase
+    .from('users')
+    .select('*')
+    .eq('auth_uid', authUid)
+    .single();
+
+  if (userError?.code === 'PGRST116') return null;
+  if (userError) throw userError;
+  if (!userRow) return null;
+
+  const { data: clinicUser, error: clinicUserError } = await supabase
+    .from('clinic_users')
+    .select('role, is_owner, clinic_id')
+    .eq('user_id', userRow.id)
+    .maybeSingle();
+  if (clinicUserError) throw clinicUserError;
+
+  let clinicName: string | null = null;
+  if (clinicUser?.clinic_id) {
+    const { data: clinic, error: clinicError } = await supabase
+      .from('clinics')
+      .select('name, organization_id')
+      .eq('id', clinicUser.clinic_id)
       .single();
-
-    if (!userRow) return null;
-
-    const { data: clinicUser } = await supabase
-      .from('clinic_users')
-      .select('role, is_owner, clinic_id')
-      .eq('user_id', userRow.id)
-      .maybeSingle();
-
-    let clinicName: string | null = null;
-    if (clinicUser?.clinic_id) {
-      const { data: clinic } = await supabase
-        .from('clinics')
-        .select('name, organization_id')
-        .eq('id', clinicUser.clinic_id)
-        .single();
-      clinicName = clinic?.name ?? null;
-    }
-
-    return {
-      id: userRow.id,
-      email: userRow.email,
-      display_name: userRow.display_name,
-      role: (clinicUser?.role as UserRole) || 'owner',
-      clinic_id: clinicUser?.clinic_id ?? null,
-      clinic_name: clinicName,
-      organization_id: null,
-      avatar_url: userRow.avatar,
-      is_owner: clinicUser?.is_owner ?? false,
-    };
-  } catch {
-    return null;
+    if (clinicError) throw clinicError;
+    clinicName = clinic?.name ?? null;
   }
+
+  return {
+    id: userRow.id,
+    email: userRow.email,
+    display_name: userRow.display_name,
+    role: (clinicUser?.role as UserRole) || 'owner',
+    clinic_id: clinicUser?.clinic_id ?? null,
+    clinic_name: clinicName,
+    organization_id: null,
+    avatar_url: userRow.avatar,
+    is_owner: clinicUser?.is_owner ?? false,
+  };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -96,36 +96,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const initialize = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+    let active = true;
+    let profileRequest = 0;
 
-      if (session?.user) {
-        setUser(session.user);
-        const fetched = await fetchProfile(session.user.id);
-        setProfile(fetched);
-      }
-
-      setLoading(false);
-    };
-
-    initialize();
-  }, [supabase.auth]);
-
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const requestId = ++profileRequest;
       setUser(session?.user ?? null);
 
-      if (session?.user) {
-        const fetched = await fetchProfile(session.user.id);
-        setProfile(fetched);
-      } else {
+      if (!session?.user) {
         setProfile(null);
+        setLoading(false);
+        return;
       }
 
-      setLoading(false);
+      setLoading(true);
+      window.setTimeout(() => {
+        void fetchProfile(session.user.id)
+          .then((fetched) => {
+            if (active && requestId === profileRequest) setProfile(fetched);
+          })
+          .catch((profileError: unknown) => {
+            console.error('[auth-provider] Failed to load the signed-in user profile.', profileError);
+            if (active && requestId === profileRequest) {
+              setError('Failed to load user profile');
+              setProfile(null);
+            }
+          })
+          .finally(() => {
+            if (active && requestId === profileRequest) setLoading(false);
+          });
+      }, 0);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      profileRequest += 1;
+      subscription.unsubscribe();
+    };
   }, [supabase.auth]);
 
   const signOut = async () => {

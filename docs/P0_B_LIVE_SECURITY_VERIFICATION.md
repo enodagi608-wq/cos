@@ -1,5 +1,7 @@
 # COS — Full Security & Project Assessment Report
 
+> **Historical checkpoint, superseded 2026-10-05.** Its scope predates migrations 00025–00033. Current security/production status is **BLOCKED**; use [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 > **Date**: 2026-09-10
 > **Assessor**: CTO / Senior Security Engineer / PostgreSQL DBA
 > **Phase**: P0-B Live Verification (Post P0-A Remediation)

@@ -1,5 +1,7 @@
 # COS — Deployment Architecture Decision
 
+> **Historical decision, superseded 2026-10-05.** Cloudflare Workers via OpenNext is authoritative; this document's Hostinger recommendation and 20-migration inventory are obsolete. Current release status is **BLOCKED** in [production-remediation-status.md](engineering/production-remediation-status.md).
+
 > **Date**: 2026-09-10
 > **Phase**: Final Production Release Sprint
 

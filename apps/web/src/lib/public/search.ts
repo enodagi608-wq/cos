@@ -38,129 +38,152 @@ export async function publicSearch(
   const offset = (page - 1) * pageSize;
   const results: SearchResult[] = [];
   let total = 0;
-
   const hasTerm = term.length > 0;
 
-  const matchClinic = hasTerm
-    ? (c: { name: string; city?: string | null; address?: string | null }) =>
-        c.name.toLowerCase().includes(term.toLowerCase()) ||
-        (c.city?.toLowerCase().includes(term.toLowerCase()) ?? false) ||
-        (c.address?.toLowerCase().includes(term.toLowerCase()) ?? false)
-    : () => true;
-
-  const matchDoctor = hasTerm
-    ? (d: { name: string; specialty?: string | null; languages?: string[] | null }) =>
-        d.name.toLowerCase().includes(term.toLowerCase()) ||
-        (d.specialty?.toLowerCase().includes(term.toLowerCase()) ?? false) ||
-        (d.languages?.some(l => l.toLowerCase().includes(term.toLowerCase())) ?? false)
-    : () => true;
-
   if (type === 'all' || type === 'clinic') {
-    const query = supabase
+    let query = supabase
       .from('clinics')
       .select('id, name, city, address, country, slug', { count: 'exact' })
       .eq('is_published', true)
-      .is('deleted_at', null)
+      .is('deleted_at', null);
+
+    if (hasTerm) {
+      query = query.or(`name.ilike.%${term}%,city.ilike.%${term}%,address.ilike.%${term}%`);
+    }
+    if (location) {
+      query = query.ilike('city', `%${location}%`);
+    }
+
+    const { data, count } = await query
       .order('name')
       .range(offset, offset + pageSize - 1);
 
-    if (hasTerm) {
-      const match = matchClinic;
-      const { data } = await supabase
-        .from('clinics')
-        .select('id, name, city, address, country, slug')
-        .eq('is_published', true)
-        .is('deleted_at', null);
-      const filtered = (data ?? []).filter(match).slice(offset, offset + pageSize);
-      results.push(...filtered.map(c => ({ type: 'clinic' as const, id: c.id, name: c.name, clinic_slug: c.slug, city: c.city, address: c.address })));
-      total = filtered.length;
-      // Keep it simple: when a term is present we filter in memory (published clinic counts are small).
-    } else {
-      const { data, count } = await query;
-      results.push(...(data ?? []).map(c => ({ type: 'clinic' as const, id: c.id, name: c.name, clinic_slug: c.slug, city: c.city, address: c.address })));
-      total = count ?? 0;
-    }
+    results.push(
+      ...(data ?? []).map((c) => ({
+        type: 'clinic' as const,
+        id: c.id,
+        name: c.name,
+        clinic_slug: c.slug,
+        city: c.city,
+        address: c.address,
+      })),
+    );
+    total += count ?? 0;
   }
 
   if (type === 'all' || type === 'doctor') {
-    const match = matchDoctor;
-    const { data } = await supabase
+    let doctorQuery = supabase
       .from('doctors')
-      .select(`
+      .select(
+        `
         id, name, photo_url, languages, is_public,
         clinics!inner(slug, name, city),
         specialties(name, name_ar)
-      `)
+      `,
+        { count: 'exact' },
+      )
       .eq('status', 'active')
       .is('deleted_at', null)
       .eq('clinics.is_published', true);
-    const normalized = (data ?? []).map((d: Record<string, unknown>) => {
-      const clinics = d.clinics as Record<string, unknown> | null;
-      const specialty = d.specialties as Record<string, unknown> | null;
-      return {
-        id: String(d.id),
-        name: String(d.name),
-        clinic_slug: clinics?.slug ? String(clinics.slug) : null,
-        clinic_name: clinics?.name ? String(clinics.name) : null,
-        city: clinics?.city ? String(clinics.city) : null,
-        specialty: specialty?.name ? String(specialty.name) : null,
-        specialty_ar: specialty?.name_ar ? String(specialty.name_ar) : null,
-        photo_url: d.photo_url ? String(d.photo_url) : null,
-        languages: Array.isArray(d.languages) ? (d.languages as string[]) : null,
-      };
-    });
-    const filtered = match
-      ? normalized.filter(match)
-      : normalized;
-    if (location) {
-      const loc = location.toLowerCase();
-      filtered.splice(0, filtered.length, ...filtered.filter(d => (d.city?.toLowerCase() ?? '').includes(loc)));
+
+    if (hasTerm) {
+      doctorQuery = doctorQuery.ilike('name', `%${term}%`);
     }
-    results.push(...filtered.slice(offset, offset + pageSize).map(d => ({ type: 'doctor' as const, ...d })));
-    total += filtered.length;
+    if (location) {
+      doctorQuery = doctorQuery.ilike('clinics.city', `%${location}%`);
+    }
+
+    const { data: doctorData, count: doctorCount } = await doctorQuery
+      .order('name')
+      .range(offset, offset + pageSize - 1);
+
+    results.push(
+      ...(doctorData ?? []).map((d: Record<string, unknown>) => {
+        const clinics = d.clinics as Record<string, unknown> | null;
+        const specialty = d.specialties as Record<string, unknown> | null;
+        return {
+          type: 'doctor' as const,
+          id: String(d.id),
+          name: String(d.name),
+          clinic_slug: clinics?.slug ? String(clinics.slug) : null,
+          clinic_name: clinics?.name ? String(clinics.name) : null,
+          city: clinics?.city ? String(clinics.city) : null,
+          specialty: specialty?.name ? String(specialty.name) : null,
+          specialty_ar: specialty?.name_ar ? String(specialty.name_ar) : null,
+          photo_url: d.photo_url ? String(d.photo_url) : null,
+          languages: Array.isArray(d.languages) ? (d.languages as string[]) : null,
+        };
+      }),
+    );
+    total += doctorCount ?? 0;
   }
 
   if (type === 'all' || type === 'specialty') {
-    const { data } = await supabase
+    let specQuery = supabase
       .from('specialties')
-      .select('id, name, name_ar');
-    const all = (data ?? []).map(s => ({ type: 'specialty' as const, id: String(s.id), name: String(s.name), name_ar: s.name_ar ? String(s.name_ar) : null }));
-    const filtered = hasTerm
-      ? all.filter(s => s.name.toLowerCase().includes(term.toLowerCase()) || (s.name_ar?.toLowerCase().includes(term.toLowerCase()) ?? false))
-      : all;
-    results.push(...filtered.slice(offset, offset + pageSize));
-    total += filtered.length;
-  }
+      .select('id, name, name_ar', { count: 'exact' });
 
-  if (type === 'all' || type === 'service') {
-    const { data } = await supabase
-      .from('services')
-      .select(`
-        id, name, name_ar, description, duration_minutes, price, is_public,
-        clinics!inner(slug, name, city)
-      `)
-      .eq('active', true)
-      .is('deleted_at', null)
-      .eq('clinics.is_published', true);
-    const normalized = (data ?? []).map((s: Record<string, unknown>) => {
-      const clinics = s.clinics as Record<string, unknown> | null;
-      return {
-        type: 'service' as const,
+    if (hasTerm) {
+      specQuery = specQuery.or(`name.ilike.%${term}%,name_ar.ilike.%${term}%`);
+    }
+
+    const { data, count } = await specQuery
+      .order('name')
+      .range(offset, offset + pageSize - 1);
+
+    results.push(
+      ...(data ?? []).map((s) => ({
+        type: 'specialty' as const,
         id: String(s.id),
         name: String(s.name),
         name_ar: s.name_ar ? String(s.name_ar) : null,
-        clinic_slug: clinics?.slug ? String(clinics.slug) : null,
-        clinic_name: clinics?.name ? String(clinics.name) : null,
-        city: clinics?.city ? String(clinics.city) : null,
-        duration_minutes: typeof s.duration_minutes === 'number' ? s.duration_minutes : null,
-        price: typeof s.price === 'number' ? s.price : null,
-      };
-    });
-    const filtered = hasTerm
-      ? normalized.filter(s => s.name.toLowerCase().includes(term.toLowerCase()) || (s.name_ar?.toLowerCase().includes(term.toLowerCase()) ?? false))
-      : normalized;
-    results.push(...filtered.slice(offset, offset + pageSize));
-    total += filtered.length;
+      })),
+    );
+    total += count ?? 0;
+  }
+
+  if (type === 'all' || type === 'service') {
+    let serviceQuery = supabase
+      .from('services')
+      .select(
+        `
+        id, name, name_ar, description, duration_minutes, price, is_public,
+        clinics!inner(slug, name, city)
+      `,
+        { count: 'exact' },
+      )
+      .eq('active', true)
+      .is('deleted_at', null)
+      .eq('clinics.is_published', true);
+
+    if (hasTerm) {
+      serviceQuery = serviceQuery.or(`name.ilike.%${term}%,name_ar.ilike.%${term}%`);
+    }
+    if (location) {
+      serviceQuery = serviceQuery.ilike('clinics.city', `%${location}%`);
+    }
+
+    const { data: serviceData, count: serviceCount } = await serviceQuery
+      .order('name')
+      .range(offset, offset + pageSize - 1);
+
+    results.push(
+      ...(serviceData ?? []).map((s: Record<string, unknown>) => {
+        const clinics = s.clinics as Record<string, unknown> | null;
+        return {
+          type: 'service' as const,
+          id: String(s.id),
+          name: String(s.name),
+          name_ar: s.name_ar ? String(s.name_ar) : null,
+          clinic_slug: clinics?.slug ? String(clinics.slug) : null,
+          clinic_name: clinics?.name ? String(clinics.name) : null,
+          city: clinics?.city ? String(clinics.city) : null,
+          duration_minutes: typeof s.duration_minutes === 'number' ? s.duration_minutes : null,
+          price: typeof s.price === 'number' ? s.price : null,
+        };
+      }),
+    );
+    total += serviceCount ?? 0;
   }
 
   return { results, total };

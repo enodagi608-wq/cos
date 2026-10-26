@@ -51,7 +51,7 @@ export default function AddServicesPage() {
   };
 
   return (
-    <Card title={t('onboarding.addServices.title')} description={t('onboarding.addServices.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.addServices.title')} description={t('onboarding.addServices.description')}>
       <form onSubmit={handleSubmit} className="space-y-6">
         {services.map((service, index) => (
           <div key={index} className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">

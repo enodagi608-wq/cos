@@ -47,7 +47,7 @@ export async function getPublicClinicProfile(
 ): Promise<PublicClinicProfile | null> {
   const { data: clinic } = await supabase
     .from('clinics')
-    .select('*')
+    .select('id, name, slug, logo_url, cover_image_url, about, address, city, country, phone, whatsapp_phone, email, timezone, languages, map_lat, map_lng')
     .eq('slug', slug)
     .eq('is_published', true)
     .is('deleted_at', null)

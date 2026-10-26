@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { unauthorized, internalError } from '@/lib/api/errors';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
+import { assertSameOrigin } from '@/lib/api/security';
 
 export const runtime = 'nodejs';
 
-export async function GET(_request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
+    rateLimitOrThrow(request, 'public-auth-me-get', 60, 60_000);
     const supabase = await createServerSupabaseClient();
     const {
       data: { user },
@@ -27,12 +30,15 @@ export async function GET(_request: NextRequest) {
   }
 }
 
-export async function POST(_request: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
+    rateLimitOrThrow(request, 'public-auth-me-signout', 30, 60_000);
+    assertSameOrigin(request);
     const supabase = await createServerSupabaseClient();
     await supabase.auth.signOut();
     return NextResponse.json({ data: { signed_out: true } });
-  } catch {
+  } catch (error: unknown) {
+    if (error instanceof NextResponse) return error;
     return internalError();
   }
 }

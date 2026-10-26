@@ -1,5 +1,7 @@
 # COS – FINAL PRODUCTION READINESS REPORT
 
+> **Historical report, superseded 2026-10-05.** Its Hostinger and production-ready claims are not current verification. Cloudflare Workers is authoritative and COS is currently **BLOCKED**; see [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 **Report Date**: September 10, 2025  
 **Deployment Target**: Hostinger + Supabase + Cloudflare  
 **Status**: READY FOR DEPLOYMENT (with external configuration)  

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -10,17 +10,26 @@ import { Field, Select, Textarea } from '@/components/ui/Field';
 import { Modal } from '@/components/ui/Modal';
 import { adminFetch, AdminApiError } from '@/lib/admin/api';
 import { formatDate } from '@/lib/admin/metrics';
+import { useAdminLanguage } from '@/app/AdminLanguageProvider';
 
 interface Ticket {
   id: string;
   clinic_id: string;
-  subject: string;
-  description: string;
   priority: string;
   status: string;
   created_at: string;
   updated_at: string;
-  clinics: { name: string } | null;
+  clinic_name: string | null;
+}
+
+interface SupportAccessRequest {
+  id: string;
+  clinic_id: string;
+  patient_id: string;
+  status: string;
+  requested_categories: string[];
+  expires_at: string;
+  grant: { id: string; revoked_at: string | null; expires_at: string } | null;
 }
 
 const STATUS_VARIANT: Record<string, 'primary' | 'success' | 'warning' | 'danger' | 'default'> = {
@@ -31,16 +40,37 @@ const STATUS_VARIANT: Record<string, 'primary' | 'success' | 'warning' | 'danger
 };
 
 export default function SupportPage() {
+  const { locale } = useAdminLanguage();
+  const rtl = locale === 'ar';
   const queryClient = useQueryClient();
   const [status, setStatus] = useState('');
   const [replyingTo, setReplyingTo] = useState<Ticket | null>(null);
   const [reply, setReply] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [targetClinic, setTargetClinic] = useState('');
+  const [targetPatient, setTargetPatient] = useState('');
+  const [supportReason, setSupportReason] = useState('');
+  const [targetTicket, setTargetTicket] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState(30);
+  const [categories, setCategories] = useState<string[]>(['patient_demographics']);
+  const [caseView, setCaseView] = useState<{ grantId: string; value: unknown } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['admin', 'support', status],
     queryFn: () => adminFetch<{ data: Ticket[]; total: number }>(`/api/admin/support?status=${status}`),
   });
+
+  const accessQuery = useQuery({
+    queryKey: ['admin', 'support-access'],
+    queryFn: () => adminFetch<{
+      data: SupportAccessRequest[];
+      clinics: Array<{ id: string; name: string; status: string }>;
+    }>('/api/admin/support-access'),
+  });
+
+  useEffect(() => {
+    if (!targetClinic && accessQuery.data?.clinics[0]) setTargetClinic(accessQuery.data.clinics[0].id);
+  }, [targetClinic, accessQuery.data]);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['admin', 'support'] });
 
@@ -63,11 +93,124 @@ export default function SupportPage() {
     onError: (err: unknown) => setError(err instanceof AdminApiError ? err.message : 'Reply failed'),
   });
 
+  const createAccessRequest = useMutation({
+    mutationFn: () => adminFetch('/api/admin/support-access', {
+      method: 'POST',
+      body: JSON.stringify({
+        clinic_id: targetClinic,
+        patient_id: targetPatient.trim(),
+        support_ticket_id: targetTicket || null,
+        reason: supportReason.trim(),
+        categories,
+        starts_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + durationMinutes * 60_000).toISOString(),
+      }),
+    }),
+    onSuccess: () => {
+      setSupportReason('');
+      queryClient.invalidateQueries({ queryKey: ['admin', 'support-access'] });
+    },
+    onError: (err: unknown) => setError(err instanceof AdminApiError ? err.message : (rtl ? 'تعذر إرسال طلب الوصول' : 'Could not submit access request')),
+  });
+
+  const showAuthorizedCase = async (grantId: string, patientId: string) => {
+    try {
+      const result = await adminFetch<{ data: unknown }>(`/api/admin/support-access/${grantId}/patients/${patientId}`);
+      setCaseView({ grantId, value: result.data });
+      setError(null);
+    } catch (err: unknown) {
+      setError(err instanceof AdminApiError ? err.message : (rtl ? 'لا يوجد تصريح وصول نشط' : 'No active access grant'));
+    }
+  };
+
   return (
     <div>
       <PageHeader title="Support" description="Ticket queue across all clinics" />
 
       {error && <p className="mb-4 text-sm text-[#F87171]">{error}</p>}
+
+      <Card className="mb-4">
+        <h2 className="text-base font-semibold text-[#F1F5F9]">{rtl ? 'طلب وصول دعم مؤقت' : 'Request temporary clinic support access'}</h2>
+        <p className="mt-1 text-sm text-[#94A3B8]">
+          {rtl
+            ? 'يلزم إدخال معرّف مريض واحد. لا يتيح الطلب المعلّق أي بيانات؛ يجب أن يوافق مالك العيادة. لا تضع معلومات سريرية في سبب الطلب.'
+            : 'Enter one patient ID. A pending request exposes no record data and requires clinic-owner approval. Do not include clinical details in the reason.'}
+        </p>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <Field label={rtl ? 'العيادة' : 'Clinic'}>
+            <Select value={targetClinic} onChange={(event) => { setTargetClinic(event.target.value); setTargetTicket(''); }}>
+              <option value="">{rtl ? 'اختر عيادة' : 'Choose a clinic'}</option>
+              {(accessQuery.data?.clinics ?? []).map((clinic) => <option key={clinic.id} value={clinic.id}>{clinic.name} · {clinic.status}</option>)}
+            </Select>
+          </Field>
+          <Field label={rtl ? 'تذكرة الدعم (اختياري)' : 'Support ticket (optional)'}>
+            <Select value={targetTicket} onChange={(event) => setTargetTicket(event.target.value)}>
+              <option value="">{rtl ? 'بدون تذكرة' : 'No ticket'} </option>
+              {(data?.data ?? []).filter((ticket) => ticket.clinic_id === targetClinic).map((ticket) => (
+                <option key={ticket.id} value={ticket.id}>{ticket.id.slice(0, 8)} · {ticket.status}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={rtl ? 'معرّف المريض' : 'Patient ID'}>
+            <input value={targetPatient} onChange={(event) => setTargetPatient(event.target.value)} required className="h-10 w-full rounded-lg border border-[#334155] bg-[#0F172A] px-3 text-sm text-[#E2E8F0]" />
+          </Field>
+          <Field label={rtl ? 'مدة الوصول بعد الموافقة' : 'Access duration after approval'}>
+            <Select value={durationMinutes} onChange={(event) => setDurationMinutes(Number(event.target.value))}>
+              <option value={15}>15 {rtl ? 'دقيقة' : 'minutes'}</option>
+              <option value={30}>30 {rtl ? 'دقيقة' : 'minutes'}</option>
+              <option value={60}>60 {rtl ? 'دقيقة' : 'minutes'}</option>
+            </Select>
+          </Field>
+          <div className="md:col-span-2">
+            <Field label={rtl ? 'سبب الدعم' : 'Support reason'}>
+              <Textarea value={supportReason} onChange={(event) => setSupportReason(event.target.value)} maxLength={500} placeholder={rtl ? 'استخدم ملخصاً تقنياً مختصراً دون بيانات مريض.' : 'Use a brief technical summary without patient data.'} />
+            </Field>
+          </div>
+          <fieldset className="md:col-span-2">
+            <legend className="mb-2 text-sm font-medium">{rtl ? 'فئات القراءة المطلوبة' : 'Requested read categories'}</legend>
+            <div className="flex flex-wrap gap-3">
+              {([
+                ['patient_demographics', rtl ? 'بيانات تعريفية' : 'Demographics'],
+                ['clinical_profile', rtl ? 'الملف السريري' : 'Clinical profile'],
+                ['appointments', rtl ? 'المواعيد' : 'Appointments'],
+                ['clinical_notes', rtl ? 'الملاحظات السريرية' : 'Clinical notes'],
+                ['document_metadata', rtl ? 'بيانات المستندات' : 'Document metadata'],
+              ] as const).map(([value, label]) => <label key={value} className="flex items-center gap-2 text-sm text-[#CBD5E1]">
+                <input type="checkbox" checked={categories.includes(value)} onChange={(event) => setCategories((current) => event.target.checked ? [...current, value] : current.filter((item) => item !== value))} />{label}
+              </label>)}
+            </div>
+          </fieldset>
+          <div className="md:col-span-2">
+            <Button
+              loading={createAccessRequest.isPending}
+              disabled={!targetClinic || !targetPatient.trim() || !supportReason.trim() || categories.length === 0}
+              onClick={() => createAccessRequest.mutate()}
+            >{rtl ? 'إرسال طلب للعيادة' : 'Send request to clinic'}</Button>
+          </div>
+        </div>
+        {accessQuery.isLoading ? <p className="mt-4 text-sm text-[#64748B]">{rtl ? 'جارٍ التحميل…' : 'Loading…'}</p> : accessQuery.isError ? <p role="alert" className="mt-4 text-sm text-[#F87171]">{rtl ? 'تعذر تحميل طلبات الوصول' : 'Could not load access requests'}</p> : (
+          <div className="mt-5 space-y-2">
+            <h3 className="font-medium">{rtl ? 'طلباتك وسجلّها' : 'Your requests and status'}</h3>
+            {(accessQuery.data?.data ?? []).map((item) => {
+              const grant = item.grant;
+              return <div key={item.id} className="rounded-lg border border-[#334155] p-3 text-sm">
+              <p className="font-medium">{item.status} · {item.clinic_id} · patient {item.patient_id}</p>
+              <p className="mt-1 text-[#94A3B8]">{item.requested_categories.join(', ')} · expires {formatDate(item.expires_at)}</p>
+              {grant && !grant.revoked_at && new Date(grant.expires_at).getTime() > Date.now() && (
+                <Button size="sm" className="mt-2" onClick={() => showAuthorizedCase(grant.id, item.patient_id)}>
+                  {rtl ? 'عرض الحالة بتصريح نشط' : 'View case under active grant'}
+                </Button>
+              )}
+            </div>;
+            })}
+          </div>
+        )}
+        {caseView && <section className="mt-4 rounded-lg border border-amber-700 p-3" aria-live="polite">
+          <h3 className="font-medium">{rtl ? 'بيانات الحالة المصرح بها' : 'Authorized case data'}</h3>
+          <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap break-words text-xs">{JSON.stringify(caseView.value, null, 2)}</pre>
+          <Button variant="secondary" size="sm" className="mt-2" onClick={() => setCaseView(null)}>{rtl ? 'إخفاء البيانات' : 'Hide case data'}</Button>
+        </section>}
+      </Card>
 
       <Card className="mb-4">
         <Field label="Filter by status">
@@ -104,10 +247,9 @@ export default function SupportPage() {
               {data.data.map((ticket) => (
                 <tr key={ticket.id} className="border-b border-[#1E293B]/50 last:border-0">
                   <td className="py-2.5 pr-4">
-                    <p className="text-[#F1F5F9]">{ticket.subject}</p>
-                    <p className="line-clamp-1 max-w-md text-xs text-[#64748B]">{ticket.description}</p>
+                    <p className="text-[#F1F5F9]">{rtl ? 'تذكرة' : 'Ticket'} {ticket.id.slice(0, 8)}</p>
                   </td>
-                  <td className="py-2.5 pr-4 text-[#E2E8F0]">{ticket.clinics?.name ?? '—'}</td>
+                  <td className="py-2.5 pr-4 text-[#E2E8F0]">{ticket.clinic_name ?? '—'}</td>
                   <td className="py-2.5 pr-4">
                     <Badge variant={ticket.priority === 'urgent' ? 'danger' : ticket.priority === 'high' ? 'warning' : 'default'}>
                       {ticket.priority}
@@ -144,8 +286,8 @@ export default function SupportPage() {
       <Modal
         open={replyingTo !== null}
         onOpenChange={() => setReplyingTo(null)}
-        title={replyingTo?.subject ?? 'Reply'}
-        description={`Replying as platform staff — ${replyingTo?.clinics?.name ?? ''}`}
+        title={replyingTo ? `${rtl ? 'تذكرة' : 'Ticket'} ${replyingTo.id.slice(0, 8)}` : (rtl ? 'رد' : 'Reply')}
+        description={`Replying as platform staff — ${replyingTo?.clinic_name ?? ''}`}
         footer={
           <>
             <Button variant="secondary" onClick={() => setReplyingTo(null)}>Close</Button>

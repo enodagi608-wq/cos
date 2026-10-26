@@ -72,30 +72,7 @@ export async function enforceQuota(
     .maybeSingle();
   if (!plan) throw new QuotaExceededError(counterType, null, 0);
 
-  const planRow = plan as {
-    id: string;
-    name: string;
-    code: string;
-    description: string | null;
-    max_doctors: number | null;
-    max_patients: number | null;
-    price_monthly: number;
-    price_yearly: number | null;
-    features: Record<string, boolean>;
-    is_active: boolean;
-    sort_order: number;
-    max_receptionists: number | null;
-    max_services: number | null;
-    max_branches: number | null;
-    max_storage_mb: number | null;
-    monthly_whatsapp: number | null;
-    monthly_sms: number | null;
-    monthly_emails: number | null;
-    monthly_ai_credits: number | null;
-    api_access: boolean;
-    priority_support: boolean;
-    is_public: boolean;
-  };
+  const planRow = plan as any;
 
   let used: number;
   if (counterType === 'doctors' || counterType === 'receptionists' || counterType === 'patients') {

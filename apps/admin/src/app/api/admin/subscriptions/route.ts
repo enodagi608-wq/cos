@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const { supabase, user } = await requireAdmin();
+    const { supabase, internalUserId } = await requireAdmin();
 
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
@@ -59,7 +59,7 @@ export async function PATCH(request: NextRequest) {
     const parsed = subscriptionActionSchema.safeParse(body);
     if (!parsed.success) return fromZodError(parsed.error);
 
-    const result = await applySubscriptionAction(supabase, user.id, parsed.data);
+    const result = await applySubscriptionAction(supabase, internalUserId, parsed.data);
 
     if (result.status !== 'success') {
       return NextResponse.json({ code: 'ACTION_REJECTED', message: result.message }, { status: 409 });

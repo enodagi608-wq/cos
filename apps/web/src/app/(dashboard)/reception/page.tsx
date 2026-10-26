@@ -150,10 +150,10 @@ export default function ReceptionDashboardPage() {
   if (!canManage && !can.view('appointment')) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#0F172A]">Reception</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Reception</h1>
         <Card className="py-8 text-center">
-          <User className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to access the reception dashboard.</p>
+          <User className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to access the reception dashboard.</p>
         </Card>
       </div>
     );
@@ -163,8 +163,8 @@ export default function ReceptionDashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Reception</h1>
-          <p className="text-sm text-[#64748B]">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Reception</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={loadAppointments}>
@@ -172,7 +172,7 @@ export default function ReceptionDashboardPage() {
             Refresh
           </Button>
           {canCreate && (
-            <Button onClick={() => router.push('/appointments/new')}>
+            <Button onClick={() => router.push('/appointments/new')} className="shadow-sm">
               <Plus className="mr-2 h-4 w-4" />
               Quick Book
             </Button>
@@ -183,21 +183,21 @@ export default function ReceptionDashboardPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {SUMMARY_STATUSES.map((status) => (
           <Card key={status} className="p-4 text-center">
-            <p className="text-2xl font-bold text-[#0F172A]">{counts[status] ?? 0}</p>
-            <p className="mt-1 text-xs text-[#64748B] capitalize">{status.replace('_', ' ')}</p>
+            <p className="text-2xl font-bold text-slate-900 dark:text-white">{counts[status] ?? 0}</p>
+            <p className="mt-1 text-xs text-slate-500 capitalize dark:text-slate-400">{status.replace('_', ' ')}</p>
           </Card>
         ))}
       </div>
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
         <input
           type="text"
           placeholder="Search patients to book a new appointment..."
           value={patientSearch}
           onChange={(e) => setPatientSearch(e.target.value)}
           onFocus={() => router.push('/appointments/new')}
-          className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
         />
       </div>
 
@@ -210,7 +210,7 @@ export default function ReceptionDashboardPage() {
       ) : sorted.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<Calendar className="h-10 w-10" />}
+            icon={<Calendar className="h-10 w-10 text-slate-400 dark:text-slate-500" />}
             title="Quiet day"
             description="No appointments scheduled for today."
             action={canCreate ? { label: 'Book Appointment', onClick: () => router.push('/appointments/new') } : undefined}
@@ -218,26 +218,26 @@ export default function ReceptionDashboardPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-[#0F172A]">Today&apos;s Timeline</h2>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Today&apos;s Timeline</h2>
           {sorted.map((appt) => {
             const start = new Date(appt.start_time);
             const actions = getQuickActions(appt);
             return (
               <div
                 key={appt.id}
-                className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-primary-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-700/60"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-4">
-                    <div className="flex flex-col items-center justify-center rounded-xl bg-[#F8FAFC] px-3 py-2 text-center min-w-[60px]">
-                      <span className="text-lg font-bold text-[#0F172A]">{start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
+                    <div className="flex flex-col items-center justify-center rounded-xl bg-slate-100 px-3 py-2 text-center min-w-[60px] dark:bg-slate-800">
+                      <span className="text-lg font-bold text-slate-900 dark:text-white">{start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-[#0F172A]">{appt.patients.name}</span>
+                        <span className="text-sm font-semibold text-slate-900 dark:text-white">{appt.patients.name}</span>
                         <Badge variant={STATUS_VARIANTS[appt.status] ?? 'default'} size="sm">{appt.status.replace('_', ' ')}</Badge>
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#64748B]">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                         <span className="flex items-center gap-1">
                           <Stethoscope className="h-3 w-3" />
                           <span style={{ color: appt.doctors.color || '#2563EB' }}>{appt.doctors.name}</span>

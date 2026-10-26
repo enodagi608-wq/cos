@@ -21,8 +21,8 @@ export function WorkingHoursList({ hours }: { hours: WorkingHoursItem[] }) {
     <ul className="space-y-1.5 text-sm">
       {week.map((item, day) => (
         <li key={day} className="flex items-center justify-between gap-2">
-          <span className="text-[#475569]">{t(DAY_LABELS[day] as keyof typeof t)}</span>
-          <span className="font-medium text-[#0F172A]" dir="ltr">
+          <span className="text-slate-600 dark:text-slate-400">{t(DAY_LABELS[day] as keyof typeof t)}</span>
+          <span className="font-medium text-slate-900 dark:text-slate-100" dir="ltr">
             {item && item.is_active
               ? `${item.start_time} – ${item.end_time}`
               : t('closed')}

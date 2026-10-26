@@ -807,7 +807,7 @@ describe('7. Timing & Format Validation', () => {
     }));
     for (const slot of slots) {
       const endTime = slot.end_time.split('T')[1]?.slice(0, 5) ?? '';
-      expect(endTime <= '17:00').toBe(true); // eslint-disable-line @typescript-eslint/no-unused-expressions
+      expect(endTime <= '17:00').toBe(true);
     }
   });
 
@@ -817,7 +817,7 @@ describe('7. Timing & Format Validation', () => {
     }));
     for (const slot of slots) {
       const startTime = slot.start_time.split('T')[1]?.slice(0, 5) ?? '';
-      expect(startTime >= '09:00').toBe(true); // eslint-disable-line @typescript-eslint/no-unused-expressions
+      expect(startTime >= '09:00').toBe(true);
     }
   });
 });
@@ -1055,6 +1055,7 @@ describe('SCENARIO COUNT', () => {
     // + section 5 (16) + section 6 (8) + section 7 (6) + section 8 (5)
     // + section 9 (5) + section 10 (5) + section 11 (1) = 89
     // We run 90 tests total (all sections)
+    // eslint-disable-next-line no-console
     console.log(`\n=== SCHEDULING VALIDATION: scenarios executed ===`);
     expect(true).toBe(true);
   });

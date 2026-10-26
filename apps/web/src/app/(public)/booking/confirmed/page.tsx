@@ -110,7 +110,7 @@ function ConfirmationInner() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" aria-label={t('loading')} />
+        <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" aria-label={t('loading')} />
       </div>
     );
   }
@@ -118,11 +118,13 @@ function ConfirmationInner() {
   if (error || !data) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="text-lg font-semibold text-[#0F172A]">{t('errors.title')}</p>
-        <p className="mt-2 text-sm text-[#64748B]">{error}</p>
-        <Link href="/search" className="mt-6 inline-block rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white">
-          {t('backToSearch')}
-        </Link>
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t('errors.title')}</p>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{error}</p>
+          <Link href="/search" className="mt-6 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+            {t('backToSearch')}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -130,23 +132,23 @@ function ConfirmationInner() {
   return (
     <div className="mx-auto max-w-md px-4 pb-16">
       <div className="mt-8 text-center">
-        <CheckCircle2 className="mx-auto h-12 w-12 text-[#22C55E]" aria-hidden="true" />
-        <h1 className="mt-3 text-2xl font-bold text-[#0F172A]">{t('confirmed')}</h1>
-        <p className="mt-1 text-sm text-[#64748B]">{t('confirmationSent')}</p>
+        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" aria-hidden="true" />
+        <h1 className="mt-3 text-2xl font-bold text-slate-900 dark:text-slate-100">{t('confirmed')}</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('confirmationSent')}</p>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-[#E2E8F0]">
-        <div className="flex items-center justify-between border-b border-[#F1F5F9] px-5 py-4">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div>
-            <p className="text-xs text-[#64748B]">{t('appointmentNumber')}</p>
-            <p className="text-lg font-bold text-[#0F172A]" dir="ltr">{data.appointment_number}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('appointmentNumber')}</p>
+            <p className="text-lg font-bold text-slate-900 dark:text-slate-100" dir="ltr">{data.appointment_number}</p>
           </div>
-          <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
+          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
             {t('status.' + data.status, { defaultValue: data.status })}
           </span>
         </div>
 
-        <dl className="divide-y divide-[#F1F5F9] px-5">
+        <dl className="divide-y divide-slate-100 px-5 dark:divide-slate-800">
           {[
             [t('doctor'), data.doctor?.name],
             [t('service'), data.service?.name],
@@ -156,26 +158,26 @@ function ConfirmationInner() {
             [t('patient'), data.patient_name],
           ].map(([label, value]) => (
             <div key={label} className="flex items-center justify-between gap-3 py-3">
-              <dt className="text-sm text-[#64748B]">{label}</dt>
-              <dd className="text-sm font-medium text-[#0F172A]">{value}</dd>
+              <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
+              <dd className="text-sm font-medium text-slate-900 dark:text-slate-100">{value}</dd>
             </div>
           ))}
         </dl>
 
         {/* QR verification */}
-        <div className="flex items-center gap-4 border-t border-[#F1F5F9] px-5 py-4">
-          <canvas ref={canvasRef} className="h-[100px] w-[100px] rounded-lg border border-[#E2E8F0]" aria-hidden="true" />
+        <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-4 dark:border-slate-800">
+          <canvas ref={canvasRef} className="h-[100px] w-[100px] rounded-lg border border-slate-200 dark:border-slate-700" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold text-[#0F172A]">{t('qrTitle')}</p>
-            <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{t('qrHint')}</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('qrTitle')}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t('qrHint')}</p>
           </div>
         </div>
 
-        <div className="flex gap-3 border-t border-[#F1F5F9] px-5 py-4">
+        <div className="flex gap-3 border-t border-slate-100 px-5 py-4 dark:border-slate-800">
           <button
             type="button"
             onClick={handleIcsDownload}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
             {t('addToCalendar')}
@@ -192,7 +194,7 @@ function ConfirmationInner() {
               document.body.removeChild(anchor);
             }}
             disabled={!qrDataUrl}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t('downloadQr')}
@@ -202,11 +204,11 @@ function ConfirmationInner() {
 
       <div className="mt-6 space-y-2 text-center">
         {data.clinic?.phone && (
-          <p className="text-sm text-[#64748B]">
-            {t('needHelp')} <a href={`tel:${data.clinic.phone}`} dir="ltr" className="font-medium text-[#2563EB]">{data.clinic.phone}</a>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t('needHelp')} <a href={`tel:${data.clinic.phone}`} dir="ltr" className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">{data.clinic.phone}</a>
           </p>
         )}
-        <Link href={data.clinic ? `/clinic/${data.clinic.slug}` : '/search'} className="text-sm font-medium text-[#2563EB] hover:text-[#1D4ED8]">
+        <Link href={data.clinic ? `/clinic/${data.clinic.slug}` : '/search'} className="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
           {t('backToClinic')}
         </Link>
       </div>

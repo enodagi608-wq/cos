@@ -1,5 +1,7 @@
 # COS FINAL PRODUCTION RELEASE REPORT
 
+> **Historical report, superseded 2026-10-05.** Its READY verdict and 20-migration coverage claim are not current evidence. Current status is **BLOCKED** in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 ## Executive Verdict
 
 ```text

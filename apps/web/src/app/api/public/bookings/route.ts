@@ -4,7 +4,7 @@ import { publicBookingSchema } from '@/lib/validators/public-booking';
 import { fromZodError, badRequest, internalError, conflict, notFound } from '@/lib/api/errors';
 import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 import { assertJsonRequest, assertSameOrigin, assertHoneypotEmpty } from '@/lib/api/security';
-import { createPublicBooking, hashIp } from '@/lib/public/booking';
+import { hashIp, resolvePublicClinic, resolveBookingEntities, findOrCreatePatient } from '@/lib/public/booking';
 import { getClientIp } from '@/lib/api/utils';
 
 export const runtime = 'nodejs';
@@ -23,55 +23,101 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return fromZodError(parsed.error);
 
     const supabase = getServiceClient();
+    const ipHash = hashIp(getClientIp(request));
 
-    // Record funnel event first (non-fatal).
-    const { data: clinic } = await supabase
-      .from('clinics')
-      .select('id')
-      .eq('slug', parsed.data.clinic_slug)
-      .eq('is_published', true)
-      .is('deleted_at', null)
-      .maybeSingle();
+    // 1. Resolve clinic (published + active)
+    const clinic = await resolvePublicClinic(supabase, parsed.data.clinic_slug);
+    if (!clinic) return notFound('Clinic not found');
 
-    if (clinic) {
+    // 2. Resolve entities (doctor + service + doctor-service link)
+    const entities = await resolveBookingEntities(supabase, {
+      clinicId: clinic.id,
+      doctorId: parsed.data.doctor_id,
+      serviceId: parsed.data.service_id,
+    });
+    if (!entities) return badRequest('Doctor or service is not available for online booking');
+
+    // 3. Find or create the patient record
+    const { id: patientId } = await findOrCreatePatient(supabase, clinic.id, parsed.data.patient);
+
+    // 4. Record funnel event (non-fatal)
+    await supabase.from('booking_events').insert({
+      clinic_id: clinic.id,
+      event_type: 'booking_submitted',
+      event_data: { doctor_id: parsed.data.doctor_id, service_id: parsed.data.service_id, date: parsed.data.date },
+      ip_hash: ipHash,
+    });
+
+    // 5. Atomic booking: idempotency + appointment insert in one DB transaction.
+    //    Concurrent requests with the same idempotency key return the existing appointment.
+    const start = new Date(parsed.data.start_time);
+    const end = new Date(start.getTime() + entities.service.duration_minutes * 60 * 1000);
+
+    const { data: result, error: rpcError } = await supabase
+      .rpc('create_public_booking_atomic', {
+        p_clinic_id: clinic.id,
+        p_doctor_id: parsed.data.doctor_id,
+        p_service_id: parsed.data.service_id,
+        p_patient_id: patientId,
+        p_start_time: start.toISOString(),
+        p_end_time: end.toISOString(),
+        p_notes: parsed.data.patient.notes || null,
+        p_source: 'online_booking',
+        p_idempotency_key: parsed.data.idempotency_key,
+        p_ip_hash: ipHash,
+      })
+      .single();
+
+    const booking = result as {
+      appointment_id: string;
+      appointment_number: string;
+      status: string;
+      start_time: string;
+      end_time: string;
+      confirmation_token: string;
+      patient_id: string;
+      created: boolean;
+    } | null;
+
+    if (!booking) {
+      const message = rpcError?.message ?? 'UNKNOWN';
       await supabase.from('booking_events').insert({
         clinic_id: clinic.id,
-        event_type: 'booking_submitted',
-        event_data: { doctor_id: parsed.data.doctor_id, service_id: parsed.data.service_id, date: parsed.data.date },
-        ip_hash: hashIp(getClientIp(request)),
+        event_type: 'booking_failed',
+        event_data: { reason: message },
+        ip_hash: ipHash,
       });
-    }
 
-    try {
-      const result = await createPublicBooking(supabase, parsed.data, hashIp(getClientIp(request)));
-
-      if (clinic) {
-        await supabase.from('booking_events').insert({
-          clinic_id: clinic.id,
-          event_type: 'booking_confirmed',
-          event_data: { appointment_number: result.appointment.appointment_number },
-          ip_hash: hashIp(getClientIp(request)),
-        });
+      if (message.includes('SERVICE_NOT_AVAILABLE')) {
+        return badRequest('Doctor or service is not available for online booking');
       }
-
-      return NextResponse.json({ data: result }, { status: 201 });
-    } catch (bookingError: unknown) {
-      const message = bookingError instanceof Error ? bookingError.message : 'UNKNOWN';
-
-      if (clinic) {
-        await supabase.from('booking_events').insert({
-          clinic_id: clinic.id,
-          event_type: 'booking_failed',
-          event_data: { reason: message },
-          ip_hash: hashIp(getClientIp(request)),
-        });
+      if (message.includes('SLOT_UNAVAILABLE')) {
+        return conflict('This slot is no longer available. Please pick another time.');
       }
-
-      if (message === 'CLINIC_NOT_FOUND') return notFound('Clinic not found');
-      if (message === 'ENTITY_NOT_AVAILABLE') return badRequest('Doctor or service is not available for online booking');
-      if (message === 'SLOT_UNAVAILABLE') return conflict('This slot is no longer available. Please pick another time.');
       return internalError();
     }
+
+    await supabase.from('booking_events').insert({
+      clinic_id: clinic.id,
+      event_type: 'booking_confirmed',
+      event_data: { appointment_number: booking.appointment_number },
+      ip_hash: ipHash,
+    });
+
+    return NextResponse.json({
+      data: {
+        appointment: {
+          id: booking.appointment_id,
+          appointment_number: booking.appointment_number,
+          status: booking.status,
+          start_time: booking.start_time,
+          end_time: booking.end_time,
+          confirmation_token: booking.confirmation_token,
+        },
+        patient: { id: booking.patient_id },
+        created: booking.created,
+      },
+    }, { status: 201 });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return internalError();

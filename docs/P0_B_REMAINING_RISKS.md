@@ -1,5 +1,7 @@
 # COS — P0-B Remaining Risks
 
+> **Historical risk snapshot, superseded 2026-10-05.** Individual findings may have changed; do not treat the old risk count or checklist as current. See [engineering/production-remediation-status.md](engineering/production-remediation-status.md) for verified current blockers.
+
 > **Date**: 2026-09-10
 > **Phase**: P0-B Live Verification
 > **Classification**: Verified remaining issues after P0-A remediation

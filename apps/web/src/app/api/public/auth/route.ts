@@ -9,8 +9,8 @@ import { assertJsonRequest, assertSameOrigin, assertHoneypotEmpty } from '@/lib/
 export const runtime = 'nodejs';
 
 /**
- * Creates a Supabase Auth account and links it to an existing patient
- * (matched by email or phone) or creates a new patient in the given clinic.
+ * Creates a Supabase Auth account and a new patient record in the given clinic.
+ * Linking to an existing patient requires a separate verified-identity flow.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -24,6 +24,22 @@ export async function POST(request: NextRequest) {
 
     const parsed = patientSignupSchema.safeParse(body);
     if (!parsed.success) return fromZodError(parsed.error);
+
+    const clinicSlug = parsed.data.clinic_slug;
+    if (!clinicSlug) {
+      return badRequest('A clinic is required to create a patient account.');
+    }
+
+    const serviceClient = getServiceClient();
+    const { data: clinic, error: clinicError } = await serviceClient
+      .from('clinics')
+      .select('id')
+      .eq('slug', clinicSlug)
+      .eq('is_published', true)
+      .is('deleted_at', null)
+      .maybeSingle();
+    if (clinicError) return internalError(clinicError.message);
+    if (!clinic) return badRequest('Clinic not found');
 
     const supabase = await createServerSupabaseClient();
 
@@ -43,59 +59,29 @@ export async function POST(request: NextRequest) {
     const authUserId = signUp.user?.id;
     if (!authUserId) return internalError('Sign up did not return a user');
 
-    const serviceClient = getServiceClient();
-
-    const { data: existing } = await serviceClient
-      .from('patients')
-      .select('id')
-      .or(`email.eq.${parsed.data.email.toLowerCase()},phone.eq.${parsed.data.phone}`)
-      .is('deleted_at', null)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    let linkedPatientId: string;
-
-    if (existing) {
-      const { error: linkError } = await serviceClient
-        .from('patients')
-        .update({ auth_uid: authUserId })
-        .eq('id', existing.id);
-      if (linkError) return internalError(linkError.message);
-      linkedPatientId = existing.id;
-    } else if (parsed.data.clinic_slug) {
-      const { data: clinic } = await serviceClient
-        .from('clinics')
-        .select('id')
-        .eq('slug', parsed.data.clinic_slug)
-        .eq('is_published', true)
-        .is('deleted_at', null)
-        .maybeSingle();
-      if (!clinic) return badRequest('Clinic not found');
-
-      const { data: created, error: createError } = await serviceClient
-        .from('patients')
-        .insert({
-          clinic_id: clinic.id,
-          name: `${parsed.data.first_name} ${parsed.data.last_name}`.trim(),
-          email: parsed.data.email.toLowerCase(),
-          phone: parsed.data.phone,
-          auth_uid: authUserId,
-          consent_for_treatment: true,
-          consent_for_data_processing: true,
-          status: 'active',
-        })
-        .select('id')
-        .single();
-      if (createError) return internalError(createError.message);
-      linkedPatientId = created.id;
-    } else {
-      // No matching patient and no clinic context — cannot create a standalone patient.
-      return badRequest('No existing patient record matches this email or phone.');
+    if (!parsed.data.consent_for_treatment || !parsed.data.consent_for_data_processing) {
+      return badRequest('Both treatment and data-processing consent are required.');
     }
 
+    const { data: created, error: createError } = await serviceClient
+      .from('patients')
+      .insert({
+        clinic_id: clinic.id,
+        first_name: parsed.data.first_name,
+        last_name: parsed.data.last_name,
+        name: `${parsed.data.first_name} ${parsed.data.last_name}`.trim(),
+        email: parsed.data.email.toLowerCase(),
+        phone: parsed.data.phone,
+        auth_uid: authUserId,
+        consent_for_treatment: parsed.data.consent_for_treatment,
+        consent_for_data_processing: parsed.data.consent_for_data_processing,
+        status: 'active',
+      })
+      .select('id')
+      .single();
+    if (createError) return internalError(createError.message);
     return NextResponse.json(
-      { data: { user_id: authUserId, patient_id: linkedPatientId } },
+      { data: { user_id: authUserId, patient_id: created.id } },
       { status: 201 },
     );
   } catch (error: unknown) {

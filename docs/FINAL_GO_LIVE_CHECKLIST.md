@@ -1,5 +1,7 @@
 # COS — Final Go-Live Checklist
 
+> **Historical checklist, superseded 2026-10-05.** Its checked boxes and GO claim are not current release evidence. Current COS status is **BLOCKED** in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 ```text
 [x] Repository audited
 [x] All routes audited (37 pages & API matrix)

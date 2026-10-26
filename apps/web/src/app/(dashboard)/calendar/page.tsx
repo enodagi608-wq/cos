@@ -219,17 +219,19 @@ export default function CalendarPage() {
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
-          <h2 className="text-lg font-semibold text-[#0F172A] whitespace-nowrap">
+          <h2 className="text-lg font-semibold text-slate-900 whitespace-nowrap dark:text-white">
             {formatDateRange(displayDays, locale)}
           </h2>
         </div>
         <div className="flex items-center gap-2">
           {!isMobile && (
-            <div className="flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+            <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-800 dark:bg-slate-900">
               <button
                 onClick={() => setView('day')}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  view === 'day' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'
+                  view === 'day'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 Day
@@ -237,7 +239,9 @@ export default function CalendarPage() {
               <button
                 onClick={() => setView('week')}
                 className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  view === 'week' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'
+                  view === 'week'
+                    ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 Week
@@ -247,7 +251,7 @@ export default function CalendarPage() {
           <select
             value={doctorFilter}
             onChange={(e) => setDoctorFilter(e.target.value)}
-            className="h-9 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
           >
             <option value="">All Doctors</option>
             {doctors.map((doc) => (
@@ -260,16 +264,16 @@ export default function CalendarPage() {
       {loading ? (
         <CalendarSkeleton columns={effectiveView === 'day' ? 1 : 7} />
       ) : appointments.length === 0 ? (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white">
+        <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
           <EmptyState
-            icon={<CalendarIcon className="h-10 w-10" />}
+            icon={<CalendarIcon className="h-10 w-10 text-slate-400 dark:text-slate-500" />}
             title="No appointments for this period"
             description="Try adjusting your filters or date range."
           />
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden flex flex-col">
-          <div className="flex shrink-0 border-b border-[#E2E8F0] bg-[#F8FAFC]" dir={isRtl ? 'rtl' : 'ltr'}>
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex shrink-0 border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50" dir={isRtl ? 'rtl' : 'ltr'}>
             <div className="w-16 shrink-0" />
             <div className={`flex-1 grid ${gridCols}`}>
               {displayDays.map((day, i) => {
@@ -277,14 +281,14 @@ export default function CalendarPage() {
                 return (
                   <div
                     key={i}
-                    className={`px-2 py-2 text-center border-l border-[#E2E8F0] first:border-l-0 ${
-                      isToday ? 'bg-[#2563EB]/5' : ''
+                    className={`px-2 py-2 text-center border-l border-slate-200 first:border-l-0 dark:border-slate-800 ${
+                      isToday ? 'bg-primary-500/10' : ''
                     }`}
                   >
-                    <div className="text-xs text-[#64748B] font-medium uppercase">
+                    <div className="text-xs text-slate-500 font-medium uppercase dark:text-slate-400">
                       {day.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { weekday: 'short' })}
                     </div>
-                    <div className={`text-sm font-semibold mt-0.5 ${isToday ? 'text-[#2563EB]' : 'text-[#0F172A]'}`}>
+                    <div className={`text-sm font-semibold mt-0.5 ${isToday ? 'text-primary-600 dark:text-primary-400' : 'text-slate-900 dark:text-white'}`}>
                       {day.getDate()}
                     </div>
                   </div>
@@ -299,7 +303,7 @@ export default function CalendarPage() {
                 {HOURS.map((h) => (
                   <div
                     key={h}
-                    className="absolute right-0 left-0 flex items-start justify-end pr-2 text-xs text-[#94A3B8] leading-none"
+                    className="absolute right-0 left-0 flex items-start justify-end pr-2 text-xs text-slate-400 dark:text-slate-500 leading-none"
                     style={{ top: h * HOUR_HEIGHT, height: HOUR_HEIGHT }}
                   >
                     {formatHour(h, locale)}
@@ -314,13 +318,13 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={dayIdx}
-                      className="relative border-l border-[#E2E8F0] first:border-l-0"
+                      className="relative border-l border-slate-200 first:border-l-0 dark:border-slate-800"
                       style={{ height: gridHeight }}
                     >
                       {HOURS.map((h) => (
                         <div
                           key={h}
-                          className="absolute left-0 right-0 border-t border-[#F1F5F9] pointer-events-none"
+                          className="absolute left-0 right-0 border-t border-slate-100 dark:border-slate-800/60 pointer-events-none"
                           style={{ top: h * HOUR_HEIGHT }}
                         />
                       ))}
@@ -371,7 +375,7 @@ function HalfHourLines({ count }: { count: number }) {
       {Array.from({ length: count }).map((_, h) => (
         <div
           key={`half-${h}`}
-          className="absolute left-0 right-0 border-t border-dashed border-[#F1F5F9]/60 pointer-events-none"
+          className="absolute left-0 right-0 border-t border-dashed border-slate-100/70 dark:border-slate-800/40 pointer-events-none"
           style={{ top: h * HOUR_HEIGHT + HOUR_HEIGHT / 2 }}
         />
       ))}
@@ -387,8 +391,8 @@ function CurrentTimeLine() {
   return (
     <div className="absolute left-0 right-0 z-10 pointer-events-none" style={{ top }}>
       <div className="flex items-center">
-        <div className="w-2 h-2 rounded-full bg-[#EF4444] shrink-0" />
-        <div className="flex-1 h-px bg-[#EF4444]" />
+        <div className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
+        <div className="flex-1 h-px bg-red-500" />
       </div>
     </div>
   );
@@ -421,33 +425,33 @@ function AppointmentBlock({
   return (
     <div
       onClick={onClick}
-      className="absolute left-0.5 right-0.5 rounded-lg cursor-pointer transition-all hover:brightness-95 overflow-hidden group"
+      className="absolute left-0.5 right-0.5 rounded-lg cursor-pointer transition-all hover:brightness-95 overflow-hidden group shadow-xs"
       style={{
         top,
         height,
         borderLeft: `3px solid ${doctorColor}`,
-        backgroundColor: `${doctorColor}12`,
+        backgroundColor: `${doctorColor}15`,
       }}
     >
       {isDayView ? (
         <div className="px-2 py-1.5 text-xs h-full flex flex-col gap-0.5 overflow-hidden">
-          <div className="flex items-center gap-1 font-medium text-[#0F172A] truncate">
-            <User className="h-3 w-3 shrink-0 text-[#64748B]" />
+          <div className="flex items-center gap-1 font-semibold text-slate-900 truncate dark:text-white">
+            <User className="h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
             <span className="truncate">{appointment.patients.name}</span>
           </div>
           {appointment.patients.phone && (
-            <div className="flex items-center gap-1 text-[#64748B] truncate">
+            <div className="flex items-center gap-1 text-slate-500 truncate dark:text-slate-400">
               <Phone className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">{appointment.patients.phone}</span>
+              <span className="truncate font-mono">{appointment.patients.phone}</span>
             </div>
           )}
-          <div className="flex items-center gap-1 text-[#64748B] truncate">
+          <div className="flex items-center gap-1 text-slate-500 truncate dark:text-slate-400">
             <Clock className="h-2.5 w-2.5 shrink-0" />
             <span className="truncate">{timeStr}</span>
           </div>
-          <div className="text-[#64748B] truncate">{serviceName}</div>
+          <div className="text-slate-500 truncate dark:text-slate-400">{serviceName}</div>
           {appointment.notes && (
-            <div className="text-[#94A3B8] truncate italic">{appointment.notes}</div>
+            <div className="text-slate-400 truncate italic dark:text-slate-500">{appointment.notes}</div>
           )}
           <div className="mt-auto pt-0.5">
             <Badge variant={STATUS_VARIANTS[appointment.status] ?? 'default'} size="sm">
@@ -457,12 +461,12 @@ function AppointmentBlock({
         </div>
       ) : (
         <div className="px-1.5 py-1 text-[11px] h-full flex flex-col gap-0.5 overflow-hidden">
-          <div className="font-medium text-[#0F172A] truncate leading-tight">
+          <div className="font-semibold text-slate-900 truncate leading-tight dark:text-white">
             {appointment.patients.name}
           </div>
-          <div className="text-[#64748B] truncate leading-tight">{serviceName}</div>
+          <div className="text-slate-500 truncate leading-tight dark:text-slate-400">{serviceName}</div>
           <div className="flex items-center gap-1 mt-auto">
-            <span className="text-[#94A3B8] text-[10px]">
+            <span className="text-slate-400 text-[10px] dark:text-slate-500">
               {start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}
             </span>
             <Badge variant={STATUS_VARIANTS[appointment.status] ?? 'default'} size="sm">
@@ -477,23 +481,23 @@ function AppointmentBlock({
 
 function CalendarSkeleton({ columns }: { columns: number }) {
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
-      <div className="flex border-b border-[#E2E8F0] bg-[#F8FAFC]">
+    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex border-b border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-slate-800/50">
         <div className="w-16 shrink-0" />
         {Array.from({ length: columns }).map((_, i) => (
           <div key={i} className="flex-1 px-2 py-3">
-            <div className="h-3 w-10 bg-[#E2E8F0] rounded animate-pulse mx-auto" />
-            <div className="h-5 w-6 bg-[#E2E8F0] rounded animate-pulse mx-auto mt-1" />
+            <div className="h-3 w-10 bg-slate-200 rounded animate-pulse mx-auto dark:bg-slate-800" />
+            <div className="h-5 w-6 bg-slate-200 rounded animate-pulse mx-auto mt-1 dark:bg-slate-800" />
           </div>
         ))}
       </div>
       <div className="p-4 space-y-4 animate-pulse">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="flex gap-4">
-            <div className="w-16 h-4 bg-[#E2E8F0] rounded shrink-0" />
+            <div className="w-16 h-4 bg-slate-200 rounded shrink-0 dark:bg-slate-800" />
             <div className={`flex-1 grid ${columns === 1 ? 'grid-cols-1' : 'grid-cols-7'} gap-2`}>
               {Array.from({ length: columns }).map((_, j) => (
-                <div key={j} className="h-4 bg-[#E2E8F0] rounded" />
+                <div key={j} className="h-4 bg-slate-200 rounded dark:bg-slate-800" />
               ))}
             </div>
           </div>

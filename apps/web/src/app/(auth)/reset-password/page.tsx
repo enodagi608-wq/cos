@@ -54,25 +54,25 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto max-w-md space-y-6">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-[#0F172A]">{t('auth.passwordResetSuccess')}</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t('auth.passwordResetSuccess')}</h1>
         </div>
-        <Card className="text-center">
-          <p className="text-sm text-[#64748B]">{t('auth.passwordResetSuccess')}</p>
+        <Card className="text-center border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('auth.passwordResetSuccess')}</p>
         </Card>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-md space-y-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('auth.resetPasswordTitle')}</h1>
-        <p className="mt-1 text-sm text-[#64748B]">{t('auth.resetPasswordSubtitle')}</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t('auth.resetPasswordTitle')}</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('auth.resetPasswordSubtitle')}</p>
       </div>
 
-      <Card>
+      <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1">
             <Input
@@ -87,7 +87,7 @@ export default function ResetPasswordPage() {
             {pwCheck && !pwCheck.valid && (
               <ul className="space-y-0.5">
                 {pwCheck.errors.map((err, i) => (
-                  <li key={i} className="text-xs text-[#EF4444]">{err}</li>
+                  <li key={i} className="text-xs text-red-600 dark:text-red-400">{err}</li>
                 ))}
               </ul>
             )}
@@ -103,16 +103,16 @@ export default function ResetPasswordPage() {
             autoComplete="new-password"
           />
 
-          {error && <p className="text-sm text-[#EF4444]" role="alert">{error}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
 
-          <Button type="submit" loading={loading} className="w-full">
+          <Button type="submit" loading={loading} className="w-full shadow-sm">
             {t('auth.resetPasswordButton')}
           </Button>
         </form>
       </Card>
 
-      <p className="text-center text-sm text-[#64748B]">
-        <Link href="/login" className="font-medium text-[#2563EB] hover:underline">
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+        <Link href="/login" className="font-medium text-primary-600 dark:text-primary-400 hover:underline">
           {t('auth.login')}
         </Link>
       </p>

@@ -48,7 +48,7 @@ export default function InviteStaffPage() {
   };
 
   return (
-    <Card title={t('onboarding.inviteStaff.title')} description={t('onboarding.inviteStaff.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.inviteStaff.title')} description={t('onboarding.inviteStaff.description')}>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">
           <div className="grid grid-cols-3 gap-3">

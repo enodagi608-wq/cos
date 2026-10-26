@@ -141,17 +141,41 @@ export async function findOrCreatePatient(
     .limit(1)
     .maybeSingle();
 
-  if (patient) return { id: patient.id, created: false };
+  if (patient) {
+    const nextName = `${info.first_name} ${info.last_name}`.trim();
+    const shouldUpdate = patient.name !== nextName || patient.phone !== phone || patient.email !== email;
+
+    if (shouldUpdate || !patient.phone || !patient.email) {
+      await supabase
+        .from('patients')
+        .update({
+          first_name: info.first_name,
+          last_name: info.last_name,
+          name: nextName,
+          phone,
+          email,
+          consent_for_treatment: info.consent_for_treatment,
+          consent_for_data_processing: info.consent_for_data_processing,
+          consent_for_contact: info.consent_for_treatment,
+        })
+        .eq('id', patient.id);
+    }
+
+    return { id: patient.id, created: false };
+  }
 
   const { data: created, error } = await supabase
     .from('patients')
     .insert({
       clinic_id: clinicId,
+      first_name: info.first_name,
+      last_name: info.last_name,
       name: `${info.first_name} ${info.last_name}`.trim(),
       phone,
       email,
-      consent_for_treatment: true,
-      consent_for_data_processing: true,
+      consent_for_treatment: info.consent_for_treatment,
+      consent_for_data_processing: info.consent_for_data_processing,
+      consent_for_contact: info.consent_for_treatment,
       privacy_opt_out_marketing: false,
       status: 'active',
     })
@@ -295,14 +319,6 @@ export async function createPublicBooking(
     }
     throw error;
   }
-
-  await supabase.from('appointment_status_history').insert({
-    appointment_id: appointment.id,
-    from_status: null,
-    to_status: 'pending',
-    reason: 'Public online booking',
-    changed_by: null,
-  });
 
   return {
     appointment: {

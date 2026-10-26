@@ -83,7 +83,7 @@ export default function PatientsPage() {
     } finally {
       setLoading(false);
     }
-  }, [profile, page, pageSize, statusFilter, debouncedSearch, t]);
+  }, [page, pageSize, statusFilter, debouncedSearch, t]);
 
   useEffect(() => {
     if (profile?.clinic_id) loadPatients();
@@ -95,11 +95,15 @@ export default function PatientsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Patients</h1>
-          <p className="text-sm text-[#64748B]">{total} patients</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            {t('nav.patients') || 'Patients'}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {total} {t('nav.patients')?.toLowerCase() || 'patients'}
+          </p>
         </div>
         {canCreate && (
-          <Button onClick={() => router.push('/patients/new')}>
+          <Button onClick={() => router.push('/patients/new')} className="shadow-sm">
             <Plus className="mr-2 h-4 w-4" />
             Add Patient
           </Button>
@@ -108,22 +112,24 @@ export default function PatientsPage() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder="Search by name, phone, email, or national ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
           />
         </div>
-        <div className="flex gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+        <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab}
               onClick={() => { setStatusFilter(tab); setPage(1); }}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                statusFilter === tab ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B] hover:text-[#0F172A]'
+                statusFilter === tab
+                  ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -137,7 +143,7 @@ export default function PatientsPage() {
       ) : patients.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<Users className="h-10 w-10" />}
+            icon={<Users className="h-10 w-10 text-slate-400 dark:text-slate-500" />}
             title="No patients found"
             description={search || statusFilter !== 'all' ? 'Try adjusting your search or filters.' : 'Add your first patient to start managing their care.'}
             action={canCreate && !search && statusFilter === 'all' ? { label: 'Add Patient', onClick: () => router.push('/patients/new') } : undefined}
@@ -150,16 +156,18 @@ export default function PatientsPage() {
               <div
                 key={patient.id}
                 onClick={() => router.push(`/patients/${patient.id}`)}
-                className="cursor-pointer rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-primary-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-700/60"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB]/10 text-sm font-bold text-[#2563EB]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
                       {patient.name?.charAt(0)?.toUpperCase() ?? '?'}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-[#0F172A]">{patient.name}</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-sm font-semibold text-slate-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">
+                        {patient.name}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {patient.gender && patient.gender !== 'unspecified' ? patient.gender : ''}
                         {patient.gender && patient.gender !== 'unspecified' && patient.birth_date ? ' · ' : ''}
                         {patient.birth_date ? `${calculateAge(patient.birth_date)} yrs` : ''}
@@ -170,15 +178,15 @@ export default function PatientsPage() {
                     {patient.status}
                   </Badge>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                  {patient.phone && <span>{patient.phone}</span>}
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  {patient.phone && <span className="font-mono text-xs">{patient.phone}</span>}
                   {patient.tags && patient.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {patient.tags.slice(0, 3).map((tag, i) => (
                         <Badge key={i} variant="default" size="sm">{tag}</Badge>
                       ))}
                       {patient.tags.length > 3 && (
-                        <span className="text-xs text-[#64748B]">+{patient.tags.length - 3}</span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">+{patient.tags.length - 3}</span>
                       )}
                     </div>
                   )}
@@ -188,7 +196,7 @@ export default function PatientsPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-2 pt-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -197,7 +205,7 @@ export default function PatientsPage() {
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
-              <span className="text-sm text-[#64748B]">
+              <span className="text-sm text-slate-500 dark:text-slate-400">
                 Page {page} of {totalPages}
               </span>
               <Button

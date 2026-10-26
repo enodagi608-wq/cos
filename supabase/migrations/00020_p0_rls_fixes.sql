@@ -154,13 +154,13 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'is_platform_staff') THEN
     CREATE OR REPLACE FUNCTION is_platform_staff()
-    RETURNS BOOLEAN LANGUAGE SQL STABLE AS $$
+    RETURNS BOOLEAN LANGUAGE SQL STABLE AS $function$
       SELECT EXISTS (
         SELECT 1 FROM clinic_users cu
         WHERE cu.user_id = auth.uid()
           AND cu.status = 'active'
           AND cu.role IN ('super_admin'::user_role, 'support'::user_role)
       );
-    $$;
+    $function$;
   END IF;
 END $$;

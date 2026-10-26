@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess, parseBody } from '@/lib/api/utils';
 import { patientMergeSchema } from '@/lib/validators/patient';

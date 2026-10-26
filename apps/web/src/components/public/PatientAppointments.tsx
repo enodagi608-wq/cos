@@ -147,11 +147,13 @@ export function PatientAppointments() {
   if (signedIn === false) {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <h1 className="text-xl font-bold text-[#0F172A]">{t('signInRequired')}</h1>
-        <p className="mt-2 text-sm text-[#64748B]">{t('signInRequiredHint')}</p>
-        <Link href="/patient/login" className="mt-6 inline-block rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]">
-          {t('signIn')}
-        </Link>
+        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">{t('signInRequired')}</h1>
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{t('signInRequiredHint')}</p>
+          <Link href="/patient/login" className="mt-6 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+            {t('signIn')}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -161,23 +163,23 @@ export function PatientAppointments() {
   return (
     <div className="mx-auto max-w-3xl px-4 pb-16">
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('myAppointments')}</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{t('myAppointments')}</h1>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => void load()}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#64748B] hover:bg-[#F8FAFC]"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
             aria-label={t('refresh')}
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> {t('refresh')}
           </button>
-          <Link href="/patient/settings" className="rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#64748B] hover:bg-[#F8FAFC]">
+          <Link href="/patient/settings" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800">
             {t('settings')}
           </Link>
         </div>
       </div>
 
-      <div className="mt-4 flex rounded-xl bg-[#F1F5F9] p-1 text-sm font-medium" role="tablist" aria-label={t('scope')}>
+      <div className="mt-4 flex rounded-xl bg-slate-100 p-1 text-sm font-medium dark:bg-slate-800" role="tablist" aria-label={t('scope')}>
         {(['upcoming', 'past'] as const).map(s => (
           <button
             key={s}
@@ -185,7 +187,7 @@ export function PatientAppointments() {
             role="tab"
             aria-selected={scope === s}
             onClick={() => { setScope(s); }}
-            className={`flex-1 rounded-lg px-3 py-2 transition-colors ${scope === s ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B]'}`}
+            className={`flex-1 rounded-lg px-3 py-2 transition-colors ${scope === s ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100' : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'}`}
           >
             {t(`tab.${s}`)}
           </button>
@@ -194,17 +196,17 @@ export function PatientAppointments() {
 
       {loading && (
         <div className="mt-8 flex justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" aria-label={t('loading')} />
+          <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" aria-label={t('loading')} />
         </div>
       )}
 
       {!loading && appointments.length === 0 && (
-        <div className="mt-10 text-center">
-          <CalendarClock className="mx-auto h-10 w-10 text-[#94A3B8]" aria-hidden="true" />
-          <p className="mt-3 text-sm text-[#64748B]">
+        <div className="mt-10 rounded-2xl border border-dashed border-slate-300 bg-slate-50/50 p-10 text-center dark:border-slate-800 dark:bg-slate-900/40">
+          <CalendarClock className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
             {scope === 'upcoming' ? t('noUpcoming') : t('noPast')}
           </p>
-          <Link href="/search" className="mt-4 inline-block rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8]">
+          <Link href="/search" className="mt-4 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
             {t('bookNew')}
           </Link>
         </div>
@@ -214,41 +216,41 @@ export function PatientAppointments() {
         {appointments.map(appt => {
           const start = new Date(appt.start_time);
           return (
-            <li key={appt.id} className="rounded-2xl border border-[#E2E8F0] p-5">
+            <li key={appt.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-[#0F172A]">
-                    {appt.services?.name} <span className="font-normal text-[#64748B]">— {appt.doctors?.name}</span>
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    {appt.services?.name} <span className="font-normal text-slate-500 dark:text-slate-400">— {appt.doctors?.name}</span>
                   </p>
-                  <p className="mt-0.5 text-sm text-[#64748B]">
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
                     {format(start, 'EEEE, dd MMMM yyyy')} · {format(start, 'HH:mm')}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#94A3B8]" dir="ltr">{appt.appointment_number}</p>
+                  <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500" dir="ltr">{appt.appointment_number}</p>
                   {appt.clinics && (
-                    <p className="mt-1 flex items-center gap-1 text-xs text-[#94A3B8]">
+                    <p className="mt-1 flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
                       <MapPin className="h-3 w-3" aria-hidden="true" />
                       {appt.clinics.name}{appt.clinics.city ? ` — ${appt.clinics.city}` : ''}
                     </p>
                   )}
                 </div>
-                <span className="rounded-full bg-[#EFF6FF] px-3 py-1 text-xs font-semibold text-[#1D4ED8]">
+                <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300">
                   {statusLabel(appt.status)}
                 </span>
               </div>
 
               {scope === 'upcoming' && (appt.status === 'pending' || appt.status === 'confirmed') && (
-                <div className="mt-4 flex gap-2 border-t border-[#F1F5F9] pt-4">
+                <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => setRescheduling(appt)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     <CalendarClock className="h-4 w-4" aria-hidden="true" /> {t('reschedule')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCancelling(appt)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
                   >
                     <CalendarX2 className="h-4 w-4" aria-hidden="true" /> {t('cancel')}
                   </button>
@@ -261,10 +263,10 @@ export function PatientAppointments() {
 
       {/* Reschedule modal */}
       {rescheduling && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('rescheduleTitle')}>
-          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 sm:rounded-2xl">
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('rescheduleTitle')}</h2>
-            <p className="mt-1 text-sm text-[#64748B]">{rescheduling.services?.name} — {rescheduling.doctors?.name}</p>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('rescheduleTitle')}>
+          <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-slate-200 bg-white p-5 sm:rounded-2xl dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t('rescheduleTitle')}</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{rescheduling.services?.name} — {rescheduling.doctors?.name}</p>
 
             <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="radiogroup" aria-label={t('pickDate')}>
               {days.map(day => {
@@ -278,7 +280,7 @@ export function PatientAppointments() {
                     aria-checked={selected}
                     onClick={() => { setReschedDate(iso); void fetchRescheduleSlots(iso); }}
                     className={`flex shrink-0 flex-col items-center rounded-xl border px-3 py-2 transition-colors ${
-                      selected ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]' : 'border-[#E2E8F0] text-[#475569]'
+                      selected ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300' : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
                     }`}
                   >
                     <span className="text-[11px] opacity-70">{format(day, 'EEE')}</span>
@@ -292,13 +294,13 @@ export function PatientAppointments() {
             {reschedDate && (
               <div className="mt-4">
                 {reschedBusy ? (
-                  <div className="flex items-center gap-2 text-sm text-[#64748B]">
+                  <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t('loadingSlots')}
                   </div>
                 ) : reschedError ? (
-                  <p className="text-sm text-red-600">{reschedError}</p>
+                  <p className="text-sm text-red-600 dark:text-red-400">{reschedError}</p>
                 ) : reschedSlots.length === 0 ? (
-                  <p className="text-sm text-[#64748B]">{t('noSlots')}</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{t('noSlots')}</p>
                 ) : (
                   <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('pickTime')}>
                     {reschedSlots.map(slot => {
@@ -312,7 +314,7 @@ export function PatientAppointments() {
                           aria-checked={selected}
                           onClick={() => setReschedSlot(slot.start_time)}
                           className={`rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
-                            selected ? 'border-[#2563EB] bg-[#2563EB] text-white' : 'border-[#E2E8F0] text-[#0F172A] hover:border-[#2563EB]/50'
+                            selected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 text-slate-900 hover:border-blue-400 dark:border-slate-700 dark:text-slate-100 dark:hover:border-blue-500'
                           }`}
                         >
                           {time}
@@ -328,7 +330,7 @@ export function PatientAppointments() {
               <button
                 type="button"
                 onClick={() => setRescheduling(null)}
-                className="flex-1 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-medium text-[#64748B] hover:bg-[#F8FAFC]"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 {t('close')}
               </button>
@@ -336,7 +338,7 @@ export function PatientAppointments() {
                 type="button"
                 onClick={() => void handleReschedule()}
                 disabled={!reschedSlot || reschedBusy}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
               >
                 {reschedBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {t('confirmReschedule')}
@@ -348,28 +350,28 @@ export function PatientAppointments() {
 
       {/* Cancel modal */}
       {cancelling && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('cancelTitle')}>
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 sm:rounded-2xl">
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('cancelTitle')}</h2>
-            <p className="mt-1 text-sm text-[#64748B]">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('cancelTitle')}>
+          <div className="w-full max-w-md rounded-t-2xl border border-slate-200 bg-white p-5 sm:rounded-2xl dark:border-slate-800 dark:bg-slate-900">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{t('cancelTitle')}</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               {cancelling.services?.name} — {format(new Date(cancelling.start_time), 'EEEE, dd MMMM yyyy, HH:mm')}
             </p>
-            <label htmlFor="cancel_reason" className="mt-4 block text-xs font-medium text-[#475569]">
+            <label htmlFor="cancel_reason" className="mt-4 block text-xs font-medium text-slate-700 dark:text-slate-300">
               {t('cancelReason')} *
             </label>
             <textarea
               id="cancel_reason"
               rows={3}
-              className="mt-1 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20"
+              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               value={cancelReason}
               onChange={e => setCancelReason(e.target.value)}
             />
-            {cancelError && <p className="mt-2 text-sm text-red-600">{cancelError}</p>}
+            {cancelError && <p className="mt-2 text-sm text-red-600 dark:text-red-400">{cancelError}</p>}
             <div className="mt-4 flex gap-3">
               <button
                 type="button"
                 onClick={() => setCancelling(null)}
-                className="flex-1 rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-medium text-[#64748B] hover:bg-[#F8FAFC]"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 {t('close')}
               </button>
@@ -377,7 +379,7 @@ export function PatientAppointments() {
                 type="button"
                 onClick={() => void handleCancel()}
                 disabled={cancelReason.trim().length < 2 || cancelBusy}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 disabled:opacity-50"
               >
                 {cancelBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                 {t('confirmCancel')}

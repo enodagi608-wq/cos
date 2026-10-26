@@ -1,5 +1,7 @@
 # COS — Deployment Guide
 
+> **Historical guide, superseded 2026-10-05.** Do not use its Hostinger deployment or 20-migration commands. Follow [CLOUDFLARE_DEPLOYMENT_GUIDE.md](CLOUDFLARE_DEPLOYMENT_GUIDE.md); the current release gate is [engineering/production-remediation-status.md](engineering/production-remediation-status.md) and remains **BLOCKED**.
+
 > **Audience**: Developer who has never seen this repository
 > **Phase**: Production Deployment
 

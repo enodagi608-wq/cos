@@ -22,6 +22,8 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [requestedDate, setRequestedDate] = useState(tomorrow);
+  const [consentTreatment, setConsentTreatment] = useState(false);
+  const [consentDataProcessing, setConsentDataProcessing] = useState(false);
   const [website, setWebsite] = useState('');
   const [company, setCompany] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,7 +32,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !phone.trim() || !requestedDate) {
+    if (!firstName.trim() || !lastName.trim() || !phone.trim() || !requestedDate || !consentTreatment || !consentDataProcessing) {
       setError(t('errors.required'));
       return;
     }
@@ -48,7 +50,14 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           doctor_id: doctorId,
           service_id: serviceId,
           requested_date: requestedDate,
-          patient: { first_name: firstName.trim(), last_name: lastName.trim(), phone: phone.trim(), email: email.trim() },
+          patient: {
+            first_name: firstName.trim(),
+            last_name: lastName.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            consent_for_treatment: consentTreatment,
+            consent_for_data_processing: consentDataProcessing,
+          },
           idempotency_key: idempotencyKey,
           website,
           company,
@@ -69,12 +78,12 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
 
   if (done) {
     return (
-      <section className="rounded-2xl border border-[#16A34A]/30 bg-[#F0FDF4] p-5" aria-label={t('joined')}>
+      <section className="rounded-2xl border border-emerald-500/30 bg-emerald-50/70 p-5 dark:border-emerald-500/30 dark:bg-emerald-950/30" aria-label={t('joined')}>
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A]" aria-hidden="true" />
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold text-[#166534]">{t('joined')}</p>
-            <p className="mt-0.5 text-xs text-[#4D7C0F]">{t('joinedHint')}</p>
+            <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-200">{t('joined')}</p>
+            <p className="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300">{t('joinedHint')}</p>
           </div>
         </div>
       </section>
@@ -82,19 +91,19 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
   }
 
   const inputClass =
-    'w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20';
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500';
 
   return (
-    <section className="rounded-2xl border border-[#E2E8F0] p-5" aria-label={t('title')}>
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-        <BellRing className="h-4 w-4 text-[#2563EB]" aria-hidden="true" /> {t('title')}
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('title')}>
+      <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <BellRing className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('title')}
       </h2>
-      <p className="mt-1 text-xs leading-relaxed text-[#64748B]">{t('hint', { service: serviceName })}</p>
+      <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t('hint', { service: serviceName })}</p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="wl_first_name" className="block text-xs font-medium text-[#475569]">{t('firstName')} *</label>
+            <label htmlFor="wl_first_name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('firstName')} *</label>
             <input
               id="wl_first_name"
               className={`${inputClass} mt-1`}
@@ -104,7 +113,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
             />
           </div>
           <div>
-            <label htmlFor="wl_last_name" className="block text-xs font-medium text-[#475569]">{t('lastName')} *</label>
+            <label htmlFor="wl_last_name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('lastName')} *</label>
             <input
               id="wl_last_name"
               className={`${inputClass} mt-1`}
@@ -115,7 +124,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           </div>
         </div>
         <div>
-          <label htmlFor="wl_phone" className="block text-xs font-medium text-[#475569]">{t('phone')} *</label>
+          <label htmlFor="wl_phone" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('phone')} *</label>
           <input
             id="wl_phone"
             type="tel"
@@ -128,7 +137,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           />
         </div>
         <div>
-          <label htmlFor="wl_email" className="block text-xs font-medium text-[#475569]">{t('email')}</label>
+          <label htmlFor="wl_email" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('email')}</label>
           <input
             id="wl_email"
             type="email"
@@ -140,7 +149,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           />
         </div>
         <div>
-          <label htmlFor="wl_date" className="block text-xs font-medium text-[#475569]">{t('requestedDate')} *</label>
+          <label htmlFor="wl_date" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('requestedDate')} *</label>
           <input
             id="wl_date"
             type="date"
@@ -150,6 +159,28 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           />
         </div>
 
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+          <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
+            <input
+              type="checkbox"
+              checked={consentTreatment}
+              onChange={e => setConsentTreatment(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 dark:border-slate-700"
+            />
+            <span>{t('consentTreatment')}</span>
+          </label>
+
+          <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
+            <input
+              type="checkbox"
+              checked={consentDataProcessing}
+              onChange={e => setConsentDataProcessing(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 dark:border-slate-700"
+            />
+            <span>{t('consentDataProcessing')}</span>
+          </label>
+        </div>
+
         <div className="hidden" aria-hidden="true">
           <label htmlFor="wl_website">Website</label>
           <input id="wl_website" value={website} onChange={e => setWebsite(e.target.value)} autoComplete="off" />
@@ -157,12 +188,12 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
           <input id="wl_company" value={company} onChange={e => setCompany(e.target.value)} autoComplete="off" />
         </div>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
         <button
           type="submit"
           disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {t('join')}

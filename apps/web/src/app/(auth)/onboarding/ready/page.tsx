@@ -14,7 +14,7 @@ export default function ReadyPage() {
   };
 
   return (
-    <Card title={t('onboarding.ready.title')} description={t('onboarding.ready.description')} className="text-center">
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.ready.title')} description={t('onboarding.ready.description')}>
       <div className="flex flex-col items-center gap-6 py-8">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#22C55E]/10">
           <svg className="h-10 w-10 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -63,7 +63,15 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
   const [slotError, setSlotError] = useState('');
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
 
-  const [form, setForm] = useState({ first_name: '', last_name: '', phone: '', email: '', notes: '' });
+  const [form, setForm] = useState({
+    first_name: '',
+    last_name: '',
+    phone: '',
+    email: '',
+    notes: '',
+    consent_for_treatment: false,
+    consent_for_data_processing: false,
+  });
   const [honeypot, setHoneypot] = useState('');
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -175,7 +183,13 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
   };
 
   const validatePatient = () => {
-    const parsed = publicPatientInfoSchema.safeParse({ ...form, email: form.email || undefined, notes: form.notes || undefined });
+    const parsed = publicPatientInfoSchema.safeParse({
+      ...form,
+      email: form.email || undefined,
+      notes: form.notes || undefined,
+      consent_for_treatment: Boolean(form.consent_for_treatment),
+      consent_for_data_processing: Boolean(form.consent_for_data_processing),
+    });
     if (!parsed.success) {
       const errors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -213,6 +227,8 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
             phone: form.phone,
             email: form.email || '',
             notes: form.notes || '',
+            consent_for_treatment: form.consent_for_treatment,
+            consent_for_data_processing: form.consent_for_data_processing,
           },
           idempotency_key: idempotencyKey.current,
           source: 'online_booking',
@@ -397,7 +413,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
               <p className="text-sm text-[#64748B]">{t('noSlots')}</p>
             )}
             {!loadingSlots && slots.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t('stepSlots')}>
+              <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={t('stepSlots')}>
                 {slots.map(slot => {
                   const time = slot.start_time.slice(11, 16);
                   const selected = selectedSlot === slot.start_time;
@@ -410,8 +426,8 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                       onClick={() => setSelectedSlot(slot.start_time)}
                       className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
                         selected
-                          ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                          : 'border-[#E2E8F0] text-[#0F172A] hover:border-[#2563EB]/50'
+                          ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                          : 'border-slate-200 text-slate-800 hover:border-blue-500/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800'
                       }`}
                     >
                       {time}
@@ -507,6 +523,30 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                   onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
                   placeholder={t('notesPlaceholder')}
                 />
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+                  <input
+                    type="checkbox"
+                    checked={form.consent_for_treatment}
+                    onChange={e => setForm(f => ({ ...f, consent_for_treatment: e.target.checked }))}
+                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                  />
+                  <span>{t('consentTreatment')}</span>
+                </label>
+                {formErrors.consent_for_treatment && <p className="text-xs text-red-600">{formErrors.consent_for_treatment}</p>}
+
+                <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+                  <input
+                    type="checkbox"
+                    checked={form.consent_for_data_processing}
+                    onChange={e => setForm(f => ({ ...f, consent_for_data_processing: e.target.checked }))}
+                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                  />
+                  <span>{t('consentDataProcessing')}</span>
+                </label>
+                {formErrors.consent_for_data_processing && <p className="text-xs text-red-600">{formErrors.consent_for_data_processing}</p>}
               </div>
               {/* Honeypot — hidden from real users */}
               <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">

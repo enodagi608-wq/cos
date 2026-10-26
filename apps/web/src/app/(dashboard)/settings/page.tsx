@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useAuth } from '@/providers/AuthProvider';
 import { can } from '@/lib/permissions/roles';
 import { Button } from '@/components/ui/Button';
@@ -13,9 +13,11 @@ import { clinicSettingsSchema } from '@/lib/validators/clinic';
 import type { ClinicSettingsInput } from '@/lib/validators/clinic';
 import Image from 'next/image';
 import { Upload, Building2 } from 'lucide-react';
+import { Link } from '@/lib/i18n/config';
 
 export default function SettingsPage() {
   const t = useTranslations();
+  const locale = useLocale();
   const { profile } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -177,11 +179,11 @@ export default function SettingsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">{t('nav.settings')}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('nav.settings')}</h1>
         </div>
         <Card className="py-8 text-center">
-          <Building2 className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to manage clinic settings.</p>
+          <Building2 className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to manage clinic settings.</p>
         </Card>
       </div>
     );
@@ -190,17 +192,25 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('nav.settings')}</h1>
-        <p className="text-sm text-[#64748B]">Manage your clinic profile and preferences</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('nav.settings')}</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Manage your clinic profile and preferences</p>
       </div>
+
+      <Card>
+        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{locale === 'ar' ? 'الخصوصية والتحكم بالبيانات' : 'Privacy and data controls'}</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{locale === 'ar' ? 'إدارة وصول الدعم وتصدير بيانات العيادة وطلبات الحذف.' : 'Manage support access, clinic exports, and deletion requests.'}</p>
+        <Link href="/settings/privacy" className="mt-3 inline-flex rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          {locale === 'ar' ? 'فتح إعدادات الخصوصية' : 'Open privacy controls'}
+        </Link>
+      </Card>
 
       <Card title="Clinic Logo">
         <div className="flex items-center gap-6">
-          <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC]">
+          <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
             {logoPreview ? (
               <Image src={logoPreview} alt="Clinic logo" fill className="object-cover" unoptimized />
             ) : (
-              <Building2 className="h-10 w-10 text-[#64748B]" />
+              <Building2 className="h-10 w-10 text-slate-400 dark:text-slate-500" />
             )}
           </div>
           <div>
@@ -220,7 +230,7 @@ export default function SettingsPage() {
               <Upload className="ml-2 h-4 w-4" />
               Upload Logo
             </Button>
-            <p className="mt-1 text-xs text-[#64748B]">JPEG, PNG, GIF, WebP, SVG. Max 5MB.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPEG, PNG, GIF, WebP, SVG. Max 5MB.</p>
           </div>
         </div>
       </Card>
@@ -276,16 +286,16 @@ export default function SettingsPage() {
               required
             />
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#0F172A]">Language</label>
+              <label className="text-sm font-medium text-slate-900 dark:text-white">Language</label>
               <select
                 value={form.language}
                 onChange={(e) => handleChange('language', e.target.value)}
-                className="flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
               >
                 <option value="ar">العربية</option>
                 <option value="en">English</option>
               </select>
-              {errors.language && <p className="text-sm text-[#EF4444]">{errors.language}</p>}
+              {errors.language && <p className="text-sm text-red-500">{errors.language}</p>}
             </div>
           </div>
 
@@ -313,8 +323,8 @@ export default function SettingsPage() {
             />
           </div>
 
-          <div className="flex justify-end border-t border-[#E2E8F0] pt-4">
-            <Button type="submit" loading={saving}>
+          <div className="flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800">
+            <Button type="submit" loading={saving} className="shadow-sm">
               Save Settings
             </Button>
           </div>

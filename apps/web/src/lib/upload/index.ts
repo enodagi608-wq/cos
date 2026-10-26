@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { randomUUID } from 'node:crypto';
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const ALLOWED_DOCUMENT_TYPES = [
@@ -10,7 +11,8 @@ const ALLOWED_DOCUMENT_TYPES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const MAX_DOCUMENT_SIZE = 20 * 1024 * 1024;
+// Supabase storage.file_size_limit is 10 MB in supabase/config.toml.
+const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
 
 export interface UploadResult {
   url: string;
@@ -66,6 +68,21 @@ export function validateFile(file: File, bucket: string): string | null {
   return null;
 }
 
+export function buildStoragePath(
+  bucket: string,
+  clinicId: string,
+  entityId: string | undefined,
+  fileName: string,
+  objectId = randomUUID(),
+): string {
+  const config = BUCKET_CONFIGS[bucket];
+  if (!config) throw new Error('Unsupported upload category');
+  const ext = (fileName.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'bin';
+  const folder = config.folder ? `${config.folder}/` : '';
+  const entityPrefix = entityId ? `${entityId}/` : '';
+  return `${clinicId}/${folder}${entityPrefix}${objectId}.${ext}`;
+}
+
 export async function uploadFile(
   file: File,
   bucket: string,
@@ -79,17 +96,15 @@ export async function uploadFile(
     throw new Error(validationError);
   }
 
-  const ext = file.name.split('.').pop() || 'bin';
-  const folder = BUCKET_CONFIGS[bucket]?.folder ?? '';
-  const entityPrefix = entityId ? `${entityId}/` : '';
-  const timestamp = Date.now();
-  const random = Math.random().toString(36).substring(2, 8);
-  const filePath = folder
-    ? `${folder}/${entityPrefix}${timestamp}-${random}.${ext}`
-    : `${entityPrefix}${clinicId}/${timestamp}-${random}.${ext}`;
+  const config = BUCKET_CONFIGS[bucket];
+  if (!config) throw new Error('Unsupported upload category');
+
+  const filePath = buildStoragePath(bucket, clinicId, entityId, file.name);
+  const storageBucket = config.bucket;
+  const isPrivate = bucket === 'patient-documents' || bucket === 'patient-consents';
 
   const { error: uploadError } = await supabase.storage
-    .from(bucket)
+    .from(storageBucket)
     .upload(filePath, file, {
       cacheControl: '3600',
       upsert: false,
@@ -100,32 +115,37 @@ export async function uploadFile(
   }
 
   const { data: urlData } = supabase.storage
-    .from(bucket)
+    .from(storageBucket)
     .getPublicUrl(filePath);
 
   const { data: signedData } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(filePath, 3600);
+    .from(storageBucket)
+    .createSignedUrl(filePath, isPrivate ? 300 : 3600);
 
   return {
-    url: urlData?.publicUrl ?? '',
+    // Private clinical files never receive a public URL.
+    url: isPrivate ? '' : urlData?.publicUrl ?? '',
     signedUrl: signedData?.signedUrl ?? '',
     path: filePath,
   };
 }
 
 export async function getSignedUrl(bucket: string, path: string, expiresIn = 3600): Promise<string | null> {
+  const config = BUCKET_CONFIGS[bucket];
+  if (!config) return null;
   const supabase = await createServerSupabaseClient();
   const { data } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(path, expiresIn);
+    .from(config.bucket)
+    .createSignedUrl(path, Math.min(expiresIn, 300));
   return data?.signedUrl ?? null;
 }
 
 export async function deleteFile(bucket: string, path: string): Promise<void> {
+  const config = BUCKET_CONFIGS[bucket];
+  if (!config) return;
   const supabase = await createServerSupabaseClient();
   const { error } = await supabase.storage
-    .from(bucket)
+    .from(config.bucket)
     .remove([path]);
 
   if (error) {

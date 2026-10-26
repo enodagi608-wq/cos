@@ -15,8 +15,7 @@ export async function incrementUsage(
 ): Promise<void> {
   if (quantity <= 0) return;
   try {
-    const supabase = await createServerSupabaseClient();
-    await supabase.rpc('increment_usage_counter', {
+    await getServiceClient().rpc('increment_usage_counter', {
       p_clinic_id: clinicId,
       p_counter_type: counterType,
       p_quantity: quantity,

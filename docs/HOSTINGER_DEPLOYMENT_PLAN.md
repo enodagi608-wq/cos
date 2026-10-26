@@ -1,5 +1,7 @@
 # COS – HOSTINGER DEPLOYMENT PLAN
 
+> **Historical plan, superseded 2026-10-05.** Hostinger is not the authoritative deployment target. Use [CLOUDFLARE_DEPLOYMENT_GUIDE.md](CLOUDFLARE_DEPLOYMENT_GUIDE.md); current release status is **BLOCKED** in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 **Target**: Hostinger Node.js Hosting  
 **Deployment Date**: 2025-09-10  
 **Primary Domain**: cos.nilelink.app  

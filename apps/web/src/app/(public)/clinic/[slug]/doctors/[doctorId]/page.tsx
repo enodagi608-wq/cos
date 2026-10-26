@@ -95,41 +95,41 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
     <div className="mx-auto max-w-6xl px-4 pb-16">
       <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
         {/* Profile card */}
-        <aside className="h-fit rounded-2xl border border-[#E2E8F0] p-5 text-center">
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs dark:border-slate-800 dark:bg-slate-900">
           {profile.photo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={profile.photo_url}
               alt={profile.name}
-              className="mx-auto h-32 w-32 rounded-full border-4 border-[#F1F5F9] object-cover"
+              className="mx-auto h-32 w-32 rounded-full border-4 border-slate-100 object-cover dark:border-slate-800"
             />
           ) : (
             <div
-              className="mx-auto flex h-32 w-32 items-center justify-center rounded-full text-4xl font-bold text-white"
+              className="mx-auto flex h-32 w-32 items-center justify-center rounded-full text-4xl font-bold text-white shadow-sm"
               style={{ backgroundColor: profile.color || '#2563EB' }}
               aria-hidden="true"
             >
               {profile.name.charAt(0)}
             </div>
           )}
-          <h1 className="mt-4 text-xl font-bold text-[#0F172A]">{profile.name}</h1>
+          <h1 className="mt-4 text-xl font-bold text-slate-900 dark:text-slate-100">{profile.name}</h1>
           {profile.specialty && (
-            <p className="mt-1 text-sm text-[#64748B]">{profile.specialty.name}</p>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{profile.specialty.name}</p>
           )}
           {profile.years_experience !== null && profile.years_experience !== undefined && (
-            <p className="mt-1 text-xs text-[#94A3B8]">
+            <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
               {t('experienceYears', { years: profile.years_experience })}
             </p>
           )}
 
           {profile.languages.length > 0 && (
             <div className="mt-4">
-              <p className="flex items-center justify-center gap-1 text-xs font-medium text-[#64748B]">
+              <p className="flex items-center justify-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                 <Languages className="h-3.5 w-3.5" aria-hidden="true" /> {t('languages')}
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                 {profile.languages.map(lang => (
-                  <span key={lang} className="rounded-full bg-[#F1F5F9] px-2.5 py-1 text-xs text-[#475569]">
+                  <span key={lang} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {lang}
                   </span>
                 ))}
@@ -139,14 +139,14 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
 
           <Link
             href={bookHref}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
           >
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
             {t('bookAppointment')}
           </Link>
 
           {nextAvailable && (
-            <p className="mt-3 text-xs text-[#16A34A]">
+            <p className="mt-3 text-xs font-medium text-emerald-600 dark:text-emerald-400">
               {t('nextAvailable', { date: nextAvailable.date, time: nextAvailable.start_time.slice(11, 16) })}
             </p>
           )}
@@ -155,15 +155,15 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
         {/* Details */}
         <div className="space-y-6">
           {profile.bio && (
-            <section className="rounded-2xl border border-[#E2E8F0] p-5" aria-label={t('biography')}>
-              <h2 className="text-sm font-semibold text-[#0F172A]">{t('biography')}</h2>
-              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#475569]">{profile.bio}</p>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('biography')}>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{t('biography')}</h2>
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600 dark:text-slate-300">{profile.bio}</p>
             </section>
           )}
 
-          <section className="rounded-2xl border border-[#E2E8F0] p-5" aria-label={t('schedule')}>
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-              <Clock className="h-4 w-4 text-[#2563EB]" aria-hidden="true" /> {t('schedule')}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('schedule')}>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('schedule')}
             </h2>
             <div className="mt-3">
               <WorkingHoursList hours={profile.working_hours} />
@@ -171,22 +171,22 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
           </section>
 
           {profile.services.length > 0 && (
-            <section className="rounded-2xl border border-[#E2E8F0] p-5" aria-label={t('services')}>
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
-                <Briefcase className="h-4 w-4 text-[#2563EB]" aria-hidden="true" /> {t('services')}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('services')}>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('services')}
               </h2>
-              <ul className="mt-3 divide-y divide-[#F1F5F9]">
+              <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                 {profile.services.map(service => (
                   <li key={service.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div>
-                      <p className="text-sm font-medium text-[#0F172A]">{service.name}</p>
-                      <p className="text-xs text-[#94A3B8]">
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{service.name}</p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
                         {t('durationMinutes', { minutes: service.duration_minutes })}
                       </p>
                     </div>
                     <Link
                       href={`/clinic/${slug}/book?doctor=${encodeURIComponent(doctorId)}&service=${encodeURIComponent(service.id)}`}
-                      className="shrink-0 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#2563EB] transition-colors hover:bg-[#EFF6FF]"
+                      className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/40"
                     >
                       {t('bookThisService')}
                     </Link>

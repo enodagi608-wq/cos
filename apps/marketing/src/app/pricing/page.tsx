@@ -15,12 +15,12 @@ export default function PricingPage() {
           <Link href="/features">Features</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/contact">Contact</Link>
-          <Link href="/login" className="font-medium text-sky-600">Login</Link>
+          <Link href="/login" className="font-medium text-[#2563EB]">Login</Link>
         </div>
       </nav>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <p className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-sky-600">Pricing</p>
+        <p className="text-center text-sm font-semibold uppercase tracking-[0.2em] text-[#2563EB]">Pricing</p>
         <h1 className="mt-4 text-center text-4xl font-bold tracking-tight">Simple pricing for growing clinics.</h1>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {plans.map((plan) => (

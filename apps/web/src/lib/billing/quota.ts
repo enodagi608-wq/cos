@@ -8,11 +8,16 @@ import { DEFAULT_PLAN_QUOTAS } from '@cos/shared';
 const COUNTER_TO_PLAN_COLUMN: Partial<Record<UsageCounterType, keyof SubscriptionPlan>> = {
   doctors: 'max_doctors',
   receptionists: 'max_receptionists',
+  staff_users: 'max_staff_users' as keyof SubscriptionPlan,
   patients: 'max_patients',
   whatsapp_messages: 'monthly_whatsapp',
-  sms_messages: 'monthly_sms',
+  sms_messages: 'max_sms_per_month' as keyof SubscriptionPlan,
   emails: 'monthly_emails',
   ai_credits: 'monthly_ai_credits',
+  appointments_per_month: 'max_appointments_per_month' as keyof SubscriptionPlan,
+  branches: 'max_branches',
+  custom_roles: 'max_custom_roles' as keyof SubscriptionPlan,
+  api_requests: 'max_api_calls' as keyof SubscriptionPlan,
 };
 
 /** Storage quota is stored in MB but usage counters track bytes. */

@@ -35,11 +35,11 @@ export default async function BookPage({ params, searchParams }: BookPageProps) 
 
   return (
     <div>
-      <div className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+      <div className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
         <div className="mx-auto max-w-2xl px-4 py-8 text-center">
-          <p className="text-sm font-medium text-[#2563EB]">{profile.name}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0F172A]">{t('title')}</h1>
-          <p className="mt-1 text-sm text-[#64748B]">{t('subtitle')}</p>
+          <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">{profile.name}</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{t('title')}</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('subtitle')}</p>
         </div>
       </div>
       <BookingWizard

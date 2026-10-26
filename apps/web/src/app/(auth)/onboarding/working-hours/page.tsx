@@ -65,7 +65,7 @@ export default function WorkingHoursPage() {
   };
 
   return (
-    <Card title={t('onboarding.workingHours.title')} description={t('onboarding.workingHours.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.workingHours.title')} description={t('onboarding.workingHours.description')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {days.map((day) => (
           <div key={day} className="flex items-center gap-4 rounded-xl border border-[#E2E8F0] p-3">

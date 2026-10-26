@@ -1,14 +1,31 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
 
 export async function GET(request: NextRequest) {
-  const { supabase, clinicId } = await requireClinicAccess();
+  const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q');
 
   if (!q || q.length < 2) {
     return NextResponse.json({ data: [] });
+  }
+
+  if (role === 'receptionist') {
+    const { data, error } = await supabase.rpc('list_reception_patient_directory', {
+      p_clinic_id: clinicId,
+      p_search: q,
+      p_status: 'active',
+      p_offset: 0,
+      p_limit: 10,
+      p_patient_ids: null,
+    });
+    if (error || !data) {
+      return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to search patient directory' }, { status: 500 });
+    }
+    return NextResponse.json({ data: data.data ?? [] });
   }
 
   const { data, error } = await supabase

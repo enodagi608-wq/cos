@@ -207,8 +207,8 @@ export default function SubscriptionPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('billing.title')}</h1>
-        <p className="text-sm text-[#64748B]">{t('billing.subtitle')}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('billing.title')}</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.subtitle')}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -217,12 +217,12 @@ export default function SubscriptionPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2563EB]/10">
-                    <CreditCard className="h-5 w-5 text-[#2563EB]" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500/10 text-primary-600 dark:bg-primary-500/20 dark:text-primary-400 shadow-xs">
+                    <CreditCard className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-lg font-semibold text-[#0F172A]">{sub.plan?.name ?? '—'}</p>
-                    <p className="text-sm text-[#64748B]">
+                    <p className="text-lg font-semibold text-slate-900 dark:text-white">{sub.plan?.name ?? '—'}</p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                       {sub.billing_interval === 'yearly' ? t('billing.billedYearly') : t('billing.billedMonthly')}
                     </p>
                   </div>
@@ -231,15 +231,15 @@ export default function SubscriptionPage() {
               </div>
 
               {sub.trial_ends_at && status === 'trial' && (
-                <p className="text-sm text-[#64748B]">{t('billing.trialEnds', { date: sub.trial_ends_at.slice(0, 10) })}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.trialEnds', { date: sub.trial_ends_at.slice(0, 10) })}</p>
               )}
               {sub.next_payment_at && status !== 'trial' && status !== 'cancelled' && status !== 'expired' && (
-                <p className="text-sm text-[#64748B]">{t('billing.nextPayment')}: {sub.next_payment_at.slice(0, 10)}</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.nextPayment')}: {sub.next_payment_at.slice(0, 10)}</p>
               )}
 
-              <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] pt-4">
+              <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
                 {canManage && (
-                  <Button variant="primary" loading={portalLoading} onClick={openBillingPortal}>
+                  <Button variant="primary" loading={portalLoading} onClick={openBillingPortal} className="shadow-sm">
                     <ShieldCheck className="mr-1 h-4 w-4" />
                     {t('billing.actions.billingPortal')}
                   </Button>
@@ -266,7 +266,7 @@ export default function SubscriptionPage() {
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[#64748B]">{t('common.noData')}</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">{t('common.noData')}</p>
           )}
         </Card>
 
@@ -280,15 +280,15 @@ export default function SubscriptionPage() {
               const label = isStorage ? t('billing.usage.storage') : meter.counterType;
               return (
                 <div key={meter.counterType}>
-                  <div className="mb-1 flex items-center justify-between text-sm">
-                    <span className="text-[#0F172A]">{label}</span>
-                    <span className="text-[#64748B]">
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
+                    <span className="font-medium text-slate-900 dark:text-white">{label}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       {meter.percent !== null ? t('billing.usage.usedOf', { used, limit }) : t('billing.usage.unlimited')}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <div
-                      className={`h-full rounded-full ${(meter.percent ?? 0) >= 90 ? 'bg-[#EF4444]' : (meter.percent ?? 0) >= 70 ? 'bg-[#F59E0B]' : 'bg-[#2563EB]'}`}
+                      className={`h-full rounded-full transition-all ${(meter.percent ?? 0) >= 90 ? 'bg-red-500' : (meter.percent ?? 0) >= 70 ? 'bg-amber-500' : 'bg-primary-600'}`}
                       style={{ width: `${meter.percent ?? 0}%` }}
                     />
                   </div>
@@ -296,25 +296,32 @@ export default function SubscriptionPage() {
               );
             })}
             {(data?.usage_meters ?? []).filter((m) => m.limit === null).length > 0 && (
-              <p className="text-sm text-[#64748B]">{t('billing.usage.unlimited')}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.usage.unlimited')}</p>
             )}
           </div>
         </Card>
       </div>
 
       <Card title={t('billing.plans.title')} description={t('billing.plans.subtitle')}>
-        {!canManage && <p className="mb-4 text-sm text-[#64748B]">{t('billing.actions.ownerOnly')}</p>}
+        {!canManage && <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">{t('billing.actions.ownerOnly')}</p>}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {(data?.plans ?? []).map((plan) => {
             const isCurrent = sub?.plan?.id === plan.id;
             return (
-              <div key={plan.id} className={`rounded-2xl border p-5 ${isCurrent ? 'border-[#2563EB] bg-[#2563EB]/5' : 'border-[#E2E8F0] bg-white'}`}>
-                <p className="font-semibold text-[#0F172A]">{plan.name}</p>
-                <p className="mt-1 text-2xl font-bold text-[#0F172A]">
+              <div
+                key={plan.id}
+                className={`rounded-2xl border p-5 transition-all shadow-xs ${
+                  isCurrent
+                    ? 'border-primary-500 bg-primary-500/5 ring-1 ring-primary-500/20 dark:bg-primary-950/20 dark:border-primary-500'
+                    : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                }`}
+              >
+                <p className="font-semibold text-slate-900 dark:text-white">{plan.name}</p>
+                <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                   ${plan.price_monthly}
-                  <span className="text-sm font-normal text-[#64748B]">{t('billing.plans.perMonth')}</span>
+                  <span className="text-sm font-normal text-slate-500 dark:text-slate-400">{t('billing.plans.perMonth')}</span>
                 </p>
-                <ul className="mt-3 space-y-1 text-sm text-[#64748B]">
+                <ul className="mt-3 space-y-1.5 text-sm text-slate-500 dark:text-slate-400">
                   {plan.max_doctors !== null && <li>{t('billing.plans.feature_doctors', { count: plan.max_doctors })}</li>}
                   {plan.max_storage_mb !== null && <li>{t('billing.plans.feature_storage', { mb: plan.max_storage_mb })}</li>}
                   {plan.monthly_whatsapp !== null && <li>{t('billing.plans.feature_whatsapp', { count: plan.monthly_whatsapp })}</li>}
@@ -322,7 +329,7 @@ export default function SubscriptionPage() {
                   {plan.api_access && <li>{t('billing.plans.feature_api')}</li>}
                   {plan.priority_support && <li>{t('billing.plans.feature_priority_support')}</li>}
                 </ul>
-                <div className="mt-4">
+                <div className="mt-4 pt-2">
                   {isCurrent ? (
                     <Badge variant="primary">{t('billing.plans.current')}</Badge>
                   ) : canManage ? (
@@ -330,6 +337,7 @@ export default function SubscriptionPage() {
                       variant={plan.price_monthly > (sub?.plan?.price_monthly ?? 0) ? 'primary' : 'secondary'}
                       loading={changingPlan === plan.id}
                       onClick={() => changePlan(plan.id)}
+                      className="w-full"
                     >
                       {plan.price_monthly > (sub?.plan?.price_monthly ?? 0) ? t('billing.plans.upgrade') : t('billing.plans.downgrade')}
                     </Button>
@@ -343,34 +351,36 @@ export default function SubscriptionPage() {
 
       <Card title={t('billing.invoices.title')}>
         {invoices.length === 0 ? (
-          <p className="text-sm text-[#64748B]">{t('billing.invoices.empty')}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.invoices.empty')}</p>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] text-left text-[#64748B]">
-                <th className="py-2 pr-4 font-medium">{t('billing.invoices.number')}</th>
-                <th className="py-2 pr-4 font-medium">{t('billing.invoices.date')}</th>
-                <th className="py-2 pr-4 font-medium">{t('billing.invoices.amount')}</th>
-                <th className="py-2 pr-4 font-medium">{t('billing.invoices.status')}</th>
-                <th className="py-2 font-medium" />
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.id} className="border-b border-[#F1F5F9]">
-                  <td className="py-2 pr-4 text-[#0F172A]">{inv.invoice_number ?? inv.id.slice(0, 8)}</td>
-                  <td className="py-2 pr-4 text-[#64748B]">{inv.created_at.slice(0, 10)}</td>
-                  <td className="py-2 pr-4 text-[#0F172A]">{inv.amount.toFixed(2)} {inv.currency}</td>
-                  <td className="py-2 pr-4"><Badge variant="default">{t(`billing.invoices.statuses.${inv.status}`)}</Badge></td>
-                  <td className="py-2 text-right">
-                    <Button variant="ghost" size="sm" onClick={() => window.open(`/api/invoices/${inv.id}/download`, '_blank')}>
-                      <Download className="h-4 w-4" />
-                    </Button>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                  <th className="py-2.5 pr-4 font-semibold">{t('billing.invoices.number')}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t('billing.invoices.date')}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t('billing.invoices.amount')}</th>
+                  <th className="py-2.5 pr-4 font-semibold">{t('billing.invoices.status')}</th>
+                  <th className="py-2.5 font-semibold" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                {invoices.map((inv) => (
+                  <tr key={inv.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <td className="py-2.5 pr-4 font-medium text-slate-900 dark:text-white">{inv.invoice_number ?? inv.id.slice(0, 8)}</td>
+                    <td className="py-2.5 pr-4 text-slate-500 dark:text-slate-400">{inv.created_at.slice(0, 10)}</td>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-white">{inv.amount.toFixed(2)} {inv.currency}</td>
+                    <td className="py-2.5 pr-4"><Badge variant="default">{t(`billing.invoices.statuses.${inv.status}`)}</Badge></td>
+                    <td className="py-2.5 text-right">
+                      <Button variant="ghost" size="sm" onClick={() => window.open(`/api/invoices/${inv.id}/download`, '_blank')}>
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 
@@ -380,21 +390,21 @@ export default function SubscriptionPage() {
         title={t('billing.actions.cancelTitle')}
       >
         <div className="space-y-4">
-          <p className="text-sm text-[#64748B]">{t('billing.actions.cancelHint')}</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('billing.actions.cancelHint')}</p>
           <select
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
-            className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A]"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
           >
             {CANCEL_REASONS.map((reason) => (
               <option key={reason} value={reason}>{reason}</option>
             ))}
           </select>
-          <label className="flex items-center gap-2 text-sm text-[#0F172A]">
-            <input type="checkbox" checked={cancelAtEnd} onChange={(e) => setCancelAtEnd(e.target.checked)} />
+          <label className="flex items-center gap-2 text-sm text-slate-900 dark:text-white">
+            <input type="checkbox" checked={cancelAtEnd} onChange={(e) => setCancelAtEnd(e.target.checked)} className="rounded text-primary-600 focus:ring-primary-500" />
             {t('billing.actions.cancelAtEnd')}
           </label>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setCancelOpen(false)}>{t('common.cancel')}</Button>
             <Button variant="danger" loading={actionLoading} onClick={confirmCancel}>
               {cancelAtEnd ? t('billing.actions.cancelAtEnd') : t('billing.actions.cancelNow')}

@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
 import { templateUpdateSchema } from '@/lib/validators/template';
@@ -44,7 +46,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (!existing) return notFound('Template not found');
     if (existing.clinic_id === null) return badRequest('System templates cannot be edited');
 
-    const { id: _id, ...updates } = parsed.data;
+    const { id: _omittedId, ...updates } = parsed.data;
+    void _omittedId;
 
     const { data, error } = await supabase
       .from('notification_templates')

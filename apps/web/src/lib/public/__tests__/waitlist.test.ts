@@ -88,7 +88,14 @@ const WAITLIST_INPUT = {
   doctor_id: UUID2,
   service_id: UUID3,
   requested_date: '2026-08-10',
-  patient: { first_name: 'Sara', last_name: 'Ali', phone: '+966501234567', email: 'sara@example.com' },
+  patient: {
+    first_name: 'Sara',
+    last_name: 'Ali',
+    phone: '+966501234567',
+    email: 'sara@example.com',
+    consent_for_treatment: true,
+    consent_for_data_processing: true,
+  },
   idempotency_key: UUID,
 };
 

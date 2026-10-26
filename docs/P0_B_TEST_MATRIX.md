@@ -1,5 +1,7 @@
 # COS — P0-B Test Matrix
 
+> **Historical test matrix, superseded 2026-10-05.** Its 20-migration inventory predates the current migration source. Current execution evidence and missing DB tests are tracked in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 > **Date**: 2026-09-10
 > **Phase**: P0-B Live Verification
 > **Status**: Static analysis only — live database NOT available

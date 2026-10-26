@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess, parseBody } from '@/lib/api/utils';
 import { bulkWorkingHoursSchema } from '@/lib/validators/clinic';

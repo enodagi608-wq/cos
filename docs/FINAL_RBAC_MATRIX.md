@@ -1,5 +1,7 @@
 # COS — Final RBAC Matrix
 
+> **Historical RBAC summary, superseded 2026-10-05.** Its 20-migration/complete-coverage assertions are not DB-backed proof for the current migration source. Current authorization evidence and blockers are in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+
 ## 1. Role Definitions
 
 The system enforces strict Role-Based Access Control (RBAC) at UI navigation, API middleware (`requireClinicAccess`), database RLS policies, and storage security.

@@ -12,6 +12,7 @@ export function isPlatformRole(role: string | null | undefined): boolean {
 export interface AdminSession {
   supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>;
   user: { id: string; email?: string | null };
+  internalUserId: string;
   role: PlatformRole;
 }
 
@@ -22,17 +23,31 @@ export async function getAdminUser(): Promise<AdminSession | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data: memberships } = await supabase
-    .from('clinic_users')
-    .select('role')
-    .eq('user_id', user.id);
+  const { data: internalUser } = await supabase
+    .from('users')
+    .select('id')
+    .eq('auth_uid', user.id)
+    .maybeSingle();
+  if (!internalUser) return null;
 
-  const role = (memberships ?? []).map((m) => m.role).find(isPlatformRole) as
-    | PlatformRole
-    | undefined;
+  const { data: platformStaff } = await supabase
+    .from('platform_staff')
+    .select('role')
+    .eq('user_id', internalUser.id)
+    .eq('status', 'active')
+    .maybeSingle();
+
+  const role = platformStaff && isPlatformRole(platformStaff.role)
+    ? platformStaff.role as PlatformRole
+    : undefined;
   if (!role) return null;
 
-  return { supabase, user: { id: user.id, email: user.email }, role };
+  return {
+    supabase,
+    user: { id: user.id, email: user.email },
+    internalUserId: internalUser.id,
+    role,
+  };
 }
 
 export async function requireAdmin(): Promise<AdminSession> {

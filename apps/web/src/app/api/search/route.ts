@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
 
@@ -17,7 +19,7 @@ interface SearchResponse {
 }
 
 export async function GET(request: NextRequest) {
-  const { supabase, clinicId } = await requireClinicAccess();
+  const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q');
@@ -28,16 +30,32 @@ export async function GET(request: NextRequest) {
 
   const searchTerm = `%${q}%`;
 
-  const [patientsResult, doctorsResult, servicesResult] = await Promise.all([
-    supabase
+  let patientRows: Array<Record<string, unknown>> = [];
+  if (role === 'receptionist') {
+    const { data, error } = await supabase.rpc('list_reception_patient_directory', {
+      p_clinic_id: clinicId,
+      p_search: q,
+      p_status: 'all',
+      p_offset: 0,
+      p_limit: 5,
+      p_patient_ids: null,
+    });
+    if (error || !data) return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Patient search failed' }, { status: 500 });
+    patientRows = data.data ?? [];
+  } else {
+    const { data, error } = await supabase
       .from('patients')
       .select('id, name, phone, email')
       .eq('clinic_id', clinicId)
       .is('deleted_at', null)
-        .or(`name.ilike.${searchTerm},phone.ilike.${searchTerm},email.ilike.${searchTerm}`)
+      .or(`name.ilike.${searchTerm},phone.ilike.${searchTerm},email.ilike.${searchTerm}`)
       .order('name')
-      .limit(5),
+      .limit(5);
+    if (error) return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Patient search failed' }, { status: 500 });
+    patientRows = data ?? [];
+  }
 
+  const [doctorsResult, servicesResult] = await Promise.all([
     supabase
       .from('doctors')
       .select('id, name, email, phone, specialties(name)')
@@ -59,7 +77,7 @@ export async function GET(request: NextRequest) {
       .limit(5),
   ]);
 
-  const patients: SearchItem[] = (patientsResult.data || []).map((p: Record<string, unknown>) => ({
+  const patients: SearchItem[] = patientRows.map((p: Record<string, unknown>) => ({
     id: p.id as string,
     name: p.name as string,
     type: 'patient' as const,
@@ -93,13 +111,15 @@ export async function GET(request: NextRequest) {
 
   try {
     const [matchedPatients, matchedDoctors] = await Promise.all([
-      supabase
-        .from('patients')
-        .select('id')
-        .eq('clinic_id', clinicId)
-        .is('deleted_at', null)
-        .or(`name.ilike.${searchTerm}`)
-        .limit(5),
+      role === 'receptionist'
+        ? Promise.resolve({ data: patientRows.map((patient) => ({ id: patient.id as string })), error: null })
+        : supabase
+          .from('patients')
+          .select('id')
+          .eq('clinic_id', clinicId)
+          .is('deleted_at', null)
+          .or(`name.ilike.${searchTerm}`)
+          .limit(5),
       supabase
         .from('doctors')
         .select('id')
@@ -120,7 +140,9 @@ export async function GET(request: NextRequest) {
 
       const appointmentQuery = supabase
         .from('appointments')
-        .select('id, appointment_number, start_time, status, patients(first_name, last_name), doctors(name)')
+        .select(role === 'receptionist'
+          ? 'id, appointment_number, start_time, status, patient_id, doctors(name)'
+          : 'id, appointment_number, start_time, status, patients(first_name, last_name), doctors(name)')
         .eq('clinic_id', clinicId)
         .is('deleted_at', null)
         .or(filters.join(','))
@@ -129,14 +151,33 @@ export async function GET(request: NextRequest) {
 
       const { data: appointmentsData } = await appointmentQuery;
 
-      appointments = (appointmentsData || []).map((a: Record<string, unknown>) => {
-        const patients = a.patients as Record<string, unknown> | null;
+      const appointmentRows = (appointmentsData ?? []) as unknown as Array<Record<string, unknown>>;
+      let receptionPatientsById = new Map<string, Record<string, unknown>>();
+      if (role === 'receptionist' && appointmentRows.length) {
+        const { data: directory } = await supabase.rpc('list_reception_patient_directory', {
+          p_clinic_id: clinicId,
+          p_search: null,
+          p_status: 'all',
+          p_offset: 0,
+          p_limit: 100,
+          p_patient_ids: [...new Set(appointmentRows
+            .map((appointment) => appointment.patient_id)
+            .filter((id): id is string => typeof id === 'string'))],
+        });
+        const directoryRows = (directory?.data ?? []) as Array<Record<string, unknown>>;
+        receptionPatientsById = new Map(directoryRows.map((patient) => [String(patient.id), patient]));
+      }
+
+      appointments = appointmentRows.map((a) => {
+        const patients = role === 'receptionist'
+          ? receptionPatientsById.get(a.patient_id as string) ?? null
+          : a.patients as Record<string, unknown> | null;
         const doctors = a.doctors as Record<string, unknown> | null;
-        const firstName = patients?.first_name as string | undefined;
-        const lastName = patients?.last_name as string | undefined;
+        const patientName = patients?.name as string | undefined
+          ?? [patients?.first_name, patients?.last_name].filter(Boolean).join(' ');
         return {
           id: a.id as string,
-          name: [firstName, lastName].filter(Boolean).join(' ') || (a.appointment_number as string),
+          name: patientName || (a.appointment_number as string),
           type: 'appointment' as const,
           subtitle: `${(doctors?.name as string) || ''} — ${new Date(a.start_time as string).toLocaleDateString()}`,
           url: `/appointments/${a.id as string}`,

@@ -11,7 +11,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 
 const SELECT_CLASS =
-  'h-10 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]';
+  'h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white';
 
 type ReportType = 'appointments' | 'revenue' | 'patients';
 
@@ -167,14 +167,14 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('title')}</h1>
-        <p className="text-sm text-[#64748B]">{t('subtitle')}</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('title')}</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">{t('subtitle')}</p>
       </div>
 
       <Card>
         <div className="grid gap-4 md:grid-cols-3">
           <div className="space-y-1.5">
-            <span className="text-sm font-medium text-[#0F172A]">{t('type')}</span>
+            <span className="text-sm font-medium text-slate-900 dark:text-white">{t('type')}</span>
             <select value={type} onChange={(e) => setType(e.target.value as ReportType)} className={`w-full ${SELECT_CLASS}`}>
               <option value="appointments">{t('types.appointments')}</option>
               <option value="revenue">{t('types.revenue')}</option>
@@ -186,7 +186,7 @@ export default function ReportsPage() {
           {type === 'appointments' && (
             <>
               <div className="space-y-1.5">
-                <span className="text-sm font-medium text-[#0F172A]">{t('doctor')}</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">{t('doctor')}</span>
                 <select value={doctorId} onChange={(e) => setDoctorId(e.target.value)} className={`w-full ${SELECT_CLASS}`}>
                   <option value="">{t('allDoctors')}</option>
                   {doctors.map((d) => (
@@ -197,7 +197,7 @@ export default function ReportsPage() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <span className="text-sm font-medium text-[#0F172A]">{t('status')}</span>
+                <span className="text-sm font-medium text-slate-900 dark:text-white">{t('status')}</span>
                 <select value={status} onChange={(e) => setStatus(e.target.value)} className={`w-full ${SELECT_CLASS}`}>
                   <option value="">{t('allStatuses')}</option>
                   {['pending', 'confirmed', 'checked_in', 'waiting', 'in_progress', 'completed', 'cancelled', 'no_show', 'rescheduled'].map((s) => (
@@ -242,7 +242,7 @@ export default function ReportsPage() {
           <TableSkeleton />
         ) : preview.length === 0 ? (
           <EmptyState
-            icon={<Download className="h-8 w-8 text-[#94A3B8]" />}
+            icon={<Download className="h-8 w-8 text-slate-400 dark:text-slate-500" />}
             title={t('noData')}
             description={t('noDataDesc')}
           />
@@ -250,7 +250,7 @@ export default function ReportsPage() {
           <div className="overflow-x-auto" dir="ltr">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8F0] text-xs text-[#64748B]">
+                <tr className="border-b border-slate-200 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                   {headers.map((h) => (
                     <th key={h} className="px-3 py-2 font-medium">
                       {h}
@@ -258,11 +258,11 @@ export default function ReportsPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                 {preview.slice(0, 12).map((row, i) => (
-                  <tr key={i} className="border-b border-[#F1F5F9] last:border-0">
+                  <tr key={i} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
                     {headers.map((h) => (
-                      <td key={h} className="px-3 py-2 text-[#334155]">
+                      <td key={h} className="px-3 py-2 text-slate-700 dark:text-slate-300">
                         {row[h] ?? ''}
                       </td>
                     ))}
@@ -271,7 +271,7 @@ export default function ReportsPage() {
               </tbody>
             </table>
             {preview.length > 12 && (
-              <p className="mt-3 text-center text-xs text-[#64748B]">
+              <p className="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">
                 {t('showing', { shown: 12, total: preview.length })}
               </p>
             )}

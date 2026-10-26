@@ -55,6 +55,12 @@ CREATE TABLE appointments (
 COMMENT ON TABLE appointments IS 'Core appointment table with exclusion constraint preventing double-booking';
 COMMENT ON COLUMN appointments.timezone IS 'Clinic timezone at time of booking — stored alongside UTC timestamps';
 
+ALTER TABLE medical_records
+  ADD COLUMN appointment_id UUID REFERENCES appointments(id);
+
+ALTER TABLE attachments
+  ADD COLUMN appointment_id UUID REFERENCES appointments(id) ON DELETE SET NULL;
+
 CREATE TABLE appointment_status_history (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   appointment_id  UUID NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,

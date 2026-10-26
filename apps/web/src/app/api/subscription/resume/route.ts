@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
 import { internalError } from '@/lib/api/errors';

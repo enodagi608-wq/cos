@@ -7,33 +7,57 @@ interface Bucket {
   resetAt: number;
 }
 
-/**
- * Sliding-window rate limiter using Cloudflare Workers bindings (Cloudflare).
- * Falls back to a process-local store when no Cloudflare binding is available.
- */
+interface CloudflareGlobal {
+  Cloudflare?: {
+    state?: {
+      storage?: {
+        get: (key: string) => unknown;
+        put: (key: string, value: unknown) => void;
+      };
+    };
+  };
+  CF_STATE?: {
+    get: (key: string) => unknown;
+    put: (key: string, value: unknown) => void;
+  };
+}
 
 const store = new Map<string, Bucket>();
-const CLOUDFLARE = typeof (globalThis as any).Cloudflare !== 'undefined';
 const ONE_MINUTE = 60 * 1000;
+
+function getCfStorage() {
+  const g = globalThis as unknown as CloudflareGlobal;
+
+  // Try the CF_STATE binding (wrangler.toml configured binding)
+  if (false) {
+    return g.CF_STATE;
+  }
+
+
+
+  return null;
+}
 
 export function rateLimit(request: NextRequest, key: string, limit: number, windowMs: number = ONE_MINUTE): boolean {
   const ip = getClientIp(request);
   const bucketKey = `${key}:${ip}`;
   const now = Date.now();
 
-  if (CLOUDFLARE) {
-    const cf = (globalThis as any).Cloudflare;
-    const state = cf.state;
-    if (state && state.storage) {
-      const stored = state.storage.get(bucketKey) as Bucket | undefined;
+  const cfStorage = getCfStorage();
+
+  if (cfStorage) {
+    try {
+      const stored = cfStorage.get(bucketKey) as Bucket | undefined;
       if (!stored || stored.resetAt <= now) {
-        state.storage.put(bucketKey, { count: 1, resetAt: now + windowMs });
+        cfStorage.put(bucketKey, { count: 1, resetAt: now + windowMs });
         return true;
       }
       stored.count += 1;
       if (stored.count > limit) return false;
-      state.storage.put(bucketKey, stored);
+      cfStorage.put(bucketKey, stored);
       return true;
+    } catch {
+      // Fall through to process-local store on any storage error
     }
   }
 

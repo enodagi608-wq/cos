@@ -1,4 +1,7 @@
+export const runtime = 'nodejs';
+
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireClinicAccess, parseBody } from '@/lib/api/utils';
 import { patientSchema } from '@/lib/validators/patient';
 import { fromZodError, conflict } from '@/lib/api/errors';
@@ -6,13 +9,28 @@ import { writeAuditLog } from '@/lib/audit';
 import { enforceQuota, trackUsage, QuotaExceededError } from '@/lib/billing/enforce';
 
 export async function GET(request: NextRequest) {
-  const { supabase, clinicId } = await requireClinicAccess();
+  const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q');
   const status = searchParams.get('status');
   const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
   const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('page_size') ?? '20', 10)));
+
+  if (role === 'receptionist') {
+    const { data, error } = await supabase.rpc('list_reception_patient_directory', {
+      p_clinic_id: clinicId,
+      p_search: q && q.length >= 2 ? q : null,
+      p_status: status && ['active', 'inactive'].includes(status) ? status : 'all',
+      p_offset: (page - 1) * pageSize,
+      p_limit: pageSize,
+      p_patient_ids: null,
+    });
+    if (error || !data) {
+      return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to load patient directory' }, { status: 500 });
+    }
+    return NextResponse.json({ data: data.data ?? [], total: data.total ?? 0, page, page_size: pageSize });
+  }
 
   let query = supabase
     .from('patients')
@@ -43,9 +61,53 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { supabase, clinicId } = await requireClinicAccess();
+  const { supabase, clinicId, role } = await requireClinicAccess();
 
   const body = await parseBody<Record<string, unknown>>(request);
+
+  if (role === 'receptionist') {
+    const limitedSchema = z.object({
+      name: z.string().trim().min(1).max(200),
+      phone: z.union([z.string().max(50), z.null()]).optional(),
+      email: z.union([z.string().email().max(320), z.literal(''), z.null()]).optional(),
+    }).strict();
+    const limited = limitedSchema.safeParse(body);
+    if (!limited.success) return fromZodError(limited.error);
+
+    try {
+      await enforceQuota(clinicId, 'patients');
+    } catch (quotaError) {
+      if (quotaError instanceof QuotaExceededError) {
+        return NextResponse.json(
+          { code: 'QUOTA_EXCEEDED', message: 'Patient limit reached for your plan. Upgrade to add more patients.' },
+          { status: 403 },
+        );
+      }
+      throw quotaError;
+    }
+
+    const { data: patient, error } = await supabase.rpc('create_reception_patient', {
+      p_clinic_id: clinicId,
+      p_name: limited.data.name,
+      p_phone: limited.data.phone ?? null,
+      p_email: limited.data.email ?? null,
+    });
+    if (error?.code === '23505') return conflict('A patient with this contact information already exists');
+    if (error || !patient) {
+      return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to create patient' }, { status: 500 });
+    }
+
+    await trackUsage(clinicId, 'patients');
+    await writeAuditLog({
+      clinic_id: clinicId,
+      action: 'CREATE',
+      entity_type: 'patient',
+      entity_id: patient.id,
+      new_values: { fields: ['name', 'phone', 'email'], redacted: true },
+    });
+    return NextResponse.json(patient, { status: 201 });
+  }
+
   const parsed = patientSchema.safeParse(body);
 
   if (!parsed.success) {
