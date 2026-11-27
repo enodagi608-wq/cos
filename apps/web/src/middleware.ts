@@ -3,6 +3,8 @@ import { createServerClient } from '@supabase/ssr';
 
 const publicPaths = ['login', 'register', 'forgot-password', 'reset-password', 'auth', 'clinic', 'book', 'booking', 'patient', 'search'];
 
+const PLAN_REQUIRED_PATHS_EXCLUDED = ['/select-plan', '/api/plans', '/api/auth', '/api/logout', '/auth'];
+
 export function isPublicPath(pathname: string): boolean {
   if (pathname === '/' || pathname === '') return true;
 
@@ -77,6 +79,30 @@ export async function middleware(request: NextRequest) {
       const redirectResponse = NextResponse.redirect(loginUrl);
       response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
       return redirectResponse;
+    }
+
+    // Enforce mandatory plan selection
+    try {
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('registration_status')
+        .eq('auth_uid', user.id)
+        .maybeSingle();
+
+      const status = userRow?.registration_status;
+      if (status === 'plan_pending' || status === 'email_unverified') {
+        const isExcluded = PLAN_REQUIRED_PATHS_EXCLUDED.some(
+          (excluded) => pathname === excluded || pathname.startsWith(`${excluded}/`),
+        );
+        if (!isExcluded) {
+          const planUrl = new URL('/select-plan', request.url);
+          const redirectResponse = NextResponse.redirect(planUrl);
+          response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+          return redirectResponse;
+        }
+      }
+    } catch (e) {
+      // Don't block on middleware errors
     }
   }
 

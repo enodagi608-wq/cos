@@ -1,48 +1,45 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin/auth';
-import { planSchema } from '@/lib/admin/validators';
-import { fromZodError, badRequest, notFound } from '@/lib/admin/errors';
+import { badRequest } from '@/lib/admin/errors';
 
-export async function GET(request: NextRequest) {
+export const runtime = 'nodejs';
+
+export async function GET() {
   try {
     const { supabase } = await requireAdmin();
-    const url = new URL(request.url);
-    const all = url.searchParams.get('all') === '1';
-    const includeInactive = url.searchParams.get('include_inactive') === '1';
-
-    let query = supabase
-      .from('subscription_plans')
-      .select('*')
+    const { data, error } = await supabase
+      .from('plans')
+      .select('*, plan_prices(*), plan_features(*), plan_limits(*)')
       .order('sort_order', { ascending: true });
-
-    if (!all && !includeInactive) {
-      query = query.eq('is_active', true).eq('is_public', true);
-    }
-
-    const { data, error } = await query;
     if (error) return badRequest(error.message);
     return NextResponse.json({ data: data ?? [] });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to fetch plans' }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase } = await requireAdmin();
+    const { supabase, internalUserId } = await requireAdmin();
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
-
-    const parsed = planSchema.safeParse(body);
-    if (!parsed.success) return fromZodError(parsed.error);
-
-    const { id, ...rest } = parsed.data;
-    void id;
+    if (!body.name || !body.slug) return badRequest('Name and slug are required');
 
     const { data, error } = await supabase
-      .from('subscription_plans')
-      .insert({ ...rest, features: {}, price_yearly: rest.price_yearly ?? null })
+      .from('plans')
+      .insert({
+        name: body.name,
+        slug: body.slug,
+        description: body.description,
+        description_ar: body.description_ar,
+        status: body.status || 'active',
+        trial_days: body.trial_days ?? 14,
+        is_popular: body.is_popular || false,
+        sort_order: body.sort_order || 0,
+        created_by: internalUserId,
+        updated_by: internalUserId,
+      })
       .select()
       .single();
 
@@ -50,67 +47,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(data, { status: 201 });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
-  }
-}
-
-export async function PATCH(request: NextRequest) {
-  try {
-    const { supabase } = await requireAdmin();
-    const body = await request.json().catch(() => null);
-    if (!body) return badRequest('Invalid JSON body');
-
-    const parsed = planSchema.safeParse(body);
-    if (!parsed.success) return fromZodError(parsed.error);
-    if (!parsed.data.id) return badRequest('Plan id is required for updates');
-
-    const { id, ...update } = parsed.data;
-
-    const { data, error } = await supabase
-      .from('subscription_plans')
-      .update({ ...update, price_yearly: update.price_yearly ?? null })
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') return notFound('Plan not found');
-      return badRequest(error.message);
-    }
-    return NextResponse.json(data);
-  } catch (error: unknown) {
-    if (error instanceof NextResponse) return error;
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
-  }
-}
-
-export async function DELETE(request: NextRequest) {
-  try {
-    const { supabase } = await requireAdmin();
-    const url = new URL(request.url);
-    const id = url.searchParams.get('id');
-    if (!id) return badRequest('Plan id is required');
-
-    const { data: inUse } = await supabase
-      .from('subscriptions')
-      .select('id')
-      .eq('plan_id', id)
-      .neq('status', 'cancelled')
-      .neq('status', 'expired')
-      .limit(1);
-
-    if (inUse && inUse.length > 0) {
-      return NextResponse.json(
-        { code: 'PLAN_IN_USE', message: 'Plan is assigned to active subscriptions — deactivate it instead' },
-        { status: 409 },
-      );
-    }
-
-    const { error } = await supabase.from('subscription_plans').delete().eq('id', id);
-    if (error) return badRequest(error.message);
-    return NextResponse.json({ ok: true });
-  } catch (error: unknown) {
-    if (error instanceof NextResponse) return error;
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to create plan' }, { status: 500 });
   }
 }

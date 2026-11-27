@@ -26,8 +26,11 @@ const connectSrc = [
 
 const config: NextConfig = {
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
   experimental: {
-    optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
+    optimizePackageImports: ['lucide-react', '@radix-ui/react-icons', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select', '@tanstack/react-query'],
+    optimizeCss: true,
   },
   headers: async () => [
     {
@@ -46,6 +49,29 @@ const config: NextConfig = {
       ],
     },
   ],
+};
+
+config.webpack = (config: any, { dev, isServer }: any) => {
+  if (!dev && !isServer) {
+    config.optimization = config.optimization || {};
+    config.optimization.splitChunks = {
+      chunks: 'all',
+      cacheGroups: {
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: 'vendors',
+          priority: 10,
+          reuseExistingChunk: true,
+        },
+        common: {
+          minChunks: 2,
+          priority: 5,
+          reuseExistingChunk: true,
+        },
+      },
+    };
+  }
+  return config;
 };
 
 export default withNextIntl(config);

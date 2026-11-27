@@ -35,7 +35,7 @@ function LoginForm() {
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
       if (signInError) {
-        setError(t('auth.authError'));
+        setError(signInError.message || t('auth.authError'));
         return;
       }
 

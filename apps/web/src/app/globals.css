@@ -107,6 +107,11 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+[dir="rtl"] html,
+[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--color-background);
@@ -426,9 +431,52 @@ body {
 }
 
 /* ============================================================
-   Print Utilities
+   Dark Theme Overrides
    ============================================================ */
-@media print {
-  .no-print { display: none !important; }
-  body { background: white; }
+.dark {
+  --color-background: #0F172A;
+  --color-surface: #1E293B;
+  --color-surface-hover: #334155;
+  --color-surface-raised: #1E293B;
+  --color-card: #1E293B;
+  --color-sidebar: #020617;
+  --color-sidebar-hover: #1E293B;
+  --color-sidebar-active: #0E7A8B;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-text-disabled: #64748B;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-border-focus: #3FA7B6;
+  --color-primary-subtle: rgba(14, 122, 139, 0.2);
+  --color-success-subtle: rgba(22, 163, 74, 0.2);
+  --color-warning-subtle: rgba(217, 119, 6, 0.2);
+  --color-error-subtle: rgba(220, 38, 38, 0.2);
+  --color-info-subtle: rgba(2, 132, 199, 0.2);
 }
+.dark body { background-color: var(--color-background); color: var(--color-text-primary); }
+
+[data-theme="dark"] {
+  --color-background: #0F172A;
+  --color-surface: #1E293B;
+  --color-surface-hover: #334155;
+  --color-surface-raised: #1E293B;
+  --color-card: #1E293B;
+  --color-sidebar: #020617;
+  --color-sidebar-hover: #1E293B;
+  --color-sidebar-active: #0E7A8B;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #CBD5E1;
+  --color-text-muted: #94A3B8;
+  --color-text-disabled: #64748B;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-border-focus: #3FA7B6;
+  --color-primary-subtle: rgba(14, 122, 139, 0.2);
+  --color-success-subtle: rgba(22, 163, 74, 0.2);
+  --color-warning-subtle: rgba(217, 119, 6, 0.2);
+  --color-error-subtle: rgba(220, 38, 38, 0.2);
+  --color-info-subtle: rgba(2, 132, 199, 0.2);
+}
+[data-theme="dark"] body { background-color: var(--color-background); color: var(--color-text-primary); }

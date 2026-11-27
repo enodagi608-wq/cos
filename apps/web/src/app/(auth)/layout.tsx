@@ -4,7 +4,7 @@ import { AuthLanguageToggle } from './AuthLanguageToggle';
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-mesh-medical">
+    <div className="relative flex min-h-screen flex-col bg-gradient-to-br from-slate-900 via-slate-800 to-primary/40">
       {/* Top Navigation Bar */}
       <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200/60 bg-white/80 px-4 backdrop-blur-md transition-colors sm:px-8 dark:border-slate-800/60 dark:bg-slate-900/80">
         <Link href="/search" className="flex items-center gap-3 group">

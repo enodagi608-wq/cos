@@ -57,7 +57,7 @@ export default function RegisterPage() {
       });
 
       if (authError || !authData.user) {
-        setError(t('auth.registerError'));
+        setError(authError?.message || t('auth.registerError'));
         return;
       }
 
@@ -66,7 +66,17 @@ export default function RegisterPage() {
         return;
       }
 
-      window.location.assign('/onboarding/clinic-info');
+      // Update registration status
+      try {
+        const { data: userRow } = await supabase.from('users').select('id').eq('auth_uid', authData.user.id).maybeSingle();
+        if (userRow) {
+          await supabase.from('users').update({ registration_status: 'plan_pending' }).eq('id', userRow.id);
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      window.location.assign('/select-plan');
     } catch {
       setError(t('auth.registerError'));
     } finally {

@@ -1,8 +1,10 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Check } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
 
 const steps = [
   { key: 'clinic-info', label: 'onboarding.steps.clinicInfo' },
@@ -15,7 +17,44 @@ const steps = [
 
 export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const t = useTranslations();
+  const supabase = createClient();
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    const checkStatus = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          router.push('/login');
+          return;
+        }
+        const { data: userRow } = await supabase
+          .from('users')
+          .select('registration_status')
+          .eq('auth_uid', user.id)
+          .maybeSingle();
+        if (userRow?.registration_status === 'plan_pending' || userRow?.registration_status === 'email_unverified') {
+          router.push('/select-plan');
+          return;
+        }
+      } catch (e) {
+        // ignore
+      } finally {
+        setChecking(false);
+      }
+    };
+    checkStatus();
+  }, [router, supabase]);
+
+  if (checking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+        <div className="text-slate-500">Loading...</div>
+      </div>
+    );
+  }
 
   const currentStep = steps.findIndex((s) => pathname.includes(s.key));
   const activeIndex = currentStep === -1 ? 0 : currentStep;

@@ -65,18 +65,18 @@ export default function WorkingHoursPage() {
   };
 
   return (
-    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.workingHours.title')} description={t('onboarding.workingHours.description')}>
+    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:shadow-none" title={t('onboarding.workingHours.title')} description={t('onboarding.workingHours.description')}>
       <form onSubmit={handleSubmit} className="space-y-4">
         {days.map((day) => (
-          <div key={day} className="flex items-center gap-4 rounded-xl border border-[#E2E8F0] p-3">
+          <div key={day} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={schedule[day].enabled}
                 onChange={() => toggleDay(day)}
-                className="h-4 w-4 rounded border-[#E2E8F0]"
+                className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-900"
               />
-              <span className="w-24 text-sm font-medium text-[#0F172A]">
+              <span className="w-24 text-sm font-medium text-slate-900 dark:text-slate-100">
                 {t(`onboarding.workingHours.days.${day}`)}
               </span>
             </label>
@@ -86,14 +86,14 @@ export default function WorkingHoursPage() {
                   type="time"
                   value={schedule[day].open}
                   onChange={(e) => updateTime(day, 'open', e.target.value)}
-                  className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-sm"
+                  className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
-                <span className="text-[#64748B]">-</span>
+                <span className="text-slate-500 dark:text-slate-400">-</span>
                 <input
                   type="time"
                   value={schedule[day].close}
                   onChange={(e) => updateTime(day, 'close', e.target.value)}
-                  className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-sm"
+                  className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
             )}
