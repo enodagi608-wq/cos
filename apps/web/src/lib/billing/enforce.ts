@@ -1,4 +1,4 @@
-import type { UsageCounterType } from '@cos/shared';
+import type { SubscriptionPlan, UsageCounterType } from '@cos/shared';
 import { getServiceClient } from '@/lib/supabase/service';
 import { ensureSubscription } from './subscriptions';
 import { planQuotaFor, checkQuota } from './quota';
@@ -72,7 +72,7 @@ export async function enforceQuota(
     .maybeSingle();
   if (!plan) throw new QuotaExceededError(counterType, null, 0);
 
-  const planRow = plan as any;
+  const planRow = plan as unknown as SubscriptionPlan;
 
   let used: number;
   if (counterType === 'doctors' || counterType === 'receptionists' || counterType === 'patients') {

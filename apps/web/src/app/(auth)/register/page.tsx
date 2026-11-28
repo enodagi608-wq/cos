@@ -72,7 +72,7 @@ export default function RegisterPage() {
         if (userRow) {
           await supabase.from('users').update({ registration_status: 'plan_pending' }).eq('id', userRow.id);
         }
-      } catch (e) {
+      } catch {
         // ignore
       }
 

@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable @next/next/no-img-element -- Remote clinic images use caller-provided URLs. */
 
 import { Star, MapPin, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';

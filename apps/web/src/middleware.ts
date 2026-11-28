@@ -101,7 +101,7 @@ export async function middleware(request: NextRequest) {
           return redirectResponse;
         }
       }
-    } catch (e) {
+    } catch {
       // Don't block on middleware errors
     }
   }

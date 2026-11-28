@@ -14,7 +14,7 @@ export async function GET() {
 
     if (error) throw error;
     return NextResponse.json({ data: plans ?? [] });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch plans' }, { status: 500 });
   }
 }

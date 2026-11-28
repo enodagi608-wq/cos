@@ -30,8 +30,9 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons', '@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select', '@tanstack/react-query'],
-    optimizeCss: true,
   },
+  // Hostinger Node.js hosting runs the standalone server output.
+  output: 'standalone',
   headers: async () => [
     {
       source: '/(.*)',
@@ -51,6 +52,7 @@ const config: NextConfig = {
   ],
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Next.js webpack hook config shape is version-specific.
 config.webpack = (config: any, { dev, isServer }: any) => {
   if (!dev && !isServer) {
     config.optimization = config.optimization || {};

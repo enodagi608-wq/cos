@@ -1,6 +1,6 @@
 # COS – FINAL PRE-DEPLOYMENT INVENTORY
 
-> **Historical inventory, superseded 2026-10-05.** Its Hostinger target and 20-migration count are obsolete; this is not current deployment approval. Cloudflare Workers is authoritative. See [engineering/production-remediation-status.md](engineering/production-remediation-status.md) for current evidence (**BLOCKED**).
+> **Historical inventory.** Migration count and deployment target are obsolete. Current Hostinger deployment evidence and steps are in [HOSTINGER_GO_LIVE_GUIDE.md](HOSTINGER_GO_LIVE_GUIDE.md).
 
 **Date**: 2025-09-10  
 **Status**: AUDIT IN PROGRESS  

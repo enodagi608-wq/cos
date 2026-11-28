@@ -39,7 +39,7 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
           router.push('/select-plan');
           return;
         }
-      } catch (e) {
+      } catch {
         // ignore
       } finally {
         setChecking(false);

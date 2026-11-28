@@ -1,4 +1,4 @@
-﻿self.addEventListener('install', (event) => {
+﻿self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -8,7 +8,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = { title: 'COS', body: 'You have a new notification', icon: '/icon-192.png', badge: '/icon-192.png' };
-  try { if (event.data) data = { ...data, ...event.data.json() }; } catch (e) {}
+  try { if (event.data) data = { ...data, ...event.data.json() }; } catch {}
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,

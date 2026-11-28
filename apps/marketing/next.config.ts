@@ -5,6 +5,10 @@ const withNextIntl = createNextIntlPlugin('./src/lib/i18n/request.ts');
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Hostinger Node.js hosting runs the standalone server output.
+  output: 'standalone',
+  poweredByHeader: false,
+  compress: true,
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },

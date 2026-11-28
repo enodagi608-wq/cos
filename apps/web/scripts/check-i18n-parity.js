@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS helper executed directly by Node. */
 const fs = require('fs');
 const path = require('path');
 const en = JSON.parse(fs.readFileSync(path.join(__dirname,'../src/messages/en.json'),'utf8'));
@@ -7,4 +8,4 @@ const fe=flatten(en),fa=flatten(ar);
 const missingInAr=Object.keys(fe).filter(k=>!(k in fa));
 const missingInEn=Object.keys(fa).filter(k=>!(k in fe));
 if(missingInAr.length||missingInEn.length){console.error('i18n parity failed');console.error('missing in ar:',missingInAr);console.error('missing in en:',missingInEn);process.exit(1);}
-console.log('i18n parity OK:',Object.keys(fe).length,'keys');
+console.warn('i18n parity OK:',Object.keys(fe).length,'keys');

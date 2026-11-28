@@ -1,3 +1,5 @@
+export const runtime = 'nodejs';
+
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin/auth';
 import { computeMrr, buildRevenueSeries, isWithinDays } from '@/lib/admin/metrics';

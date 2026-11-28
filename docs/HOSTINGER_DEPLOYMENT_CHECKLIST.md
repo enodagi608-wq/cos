@@ -1,6 +1,6 @@
 # COS – HOSTINGER DEPLOYMENT CHECKLIST
 
-> **Historical checklist, superseded 2026-10-05.** Hostinger is not the authoritative deployment target, and this checklist does not approve release. Use [CLOUDFLARE_DEPLOYMENT_GUIDE.md](CLOUDFLARE_DEPLOYMENT_GUIDE.md); current status is **BLOCKED** in [engineering/production-remediation-status.md](engineering/production-remediation-status.md).
+> **Historical checklist.** Environment variable names below are outdated. Use [HOSTINGER_GO_LIVE_GUIDE.md](HOSTINGER_GO_LIVE_GUIDE.md) and [.env.example](../.env.example) for the current Hostinger deployment checklist.
 
 **Status**: ✅ READY FOR DEPLOYMENT  
 **Target**: Hostinger + Supabase + Cloudflare  

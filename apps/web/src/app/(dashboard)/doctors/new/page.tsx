@@ -1,5 +1,6 @@
-'use client';
-
+'use client';
+/* eslint-disable @next/next/no-img-element -- Local blob preview before upload. */
+
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
