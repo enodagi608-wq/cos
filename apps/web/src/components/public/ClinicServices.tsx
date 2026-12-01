@@ -32,7 +32,7 @@ export function ClinicServices({ clinicSlug, services }: { clinicSlug: string; s
         <Link
           key={service.id}
           href={`/clinic/${clinicSlug}/book?service=${encodeURIComponent(service.id)}`}
-          className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-700 dark:hover:bg-slate-800/60"
+          className="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-[#0E7A8B]/40 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-[#3FA7B6]/40 dark:hover:bg-slate-800/60"
         >
           <div className="min-w-0">
             <h3 className="font-semibold text-slate-900 dark:text-slate-100">{service.name}</h3>
@@ -46,9 +46,9 @@ export function ClinicServices({ clinicSlug, services }: { clinicSlug: string; s
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {formatPrice(service.price) && (
-              <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{formatPrice(service.price)}</span>
+              <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">{formatPrice(service.price)}</span>
             )}
-            <ArrowRight className="h-4 w-4 text-slate-400 transition-colors group-hover:text-blue-600 dark:text-slate-500 dark:group-hover:text-blue-400 rtl:rotate-180" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-slate-400 transition-colors group-hover:text-[#0E7A8B] dark:text-slate-500 dark:group-hover:text-[#3FA7B6] rtl:rotate-180" aria-hidden="true" />
           </div>
         </Link>
       ))}

@@ -130,50 +130,57 @@ export default function SupportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">{t('support.title')}</h1>
-          <p className="text-sm text-[#64748B]">{t('support.subtitle')}</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t('support.title')}</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">{t('support.subtitle')}</p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="mr-1 h-4 w-4" />
+          <Plus className="me-1 h-4 w-4" />
           {t('support.newTicket')}
         </Button>
       </div>
 
       {detail ? (
         <Card title={detail.ticket.subject}>
-          <div className="mb-4 flex items-center gap-2">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <Badge variant={STATUS_VARIANT[detail.ticket.status] ?? 'default'}>{t(`support.status.${detail.ticket.status}`)}</Badge>
             <Badge variant={PRIORITY_VARIANT[detail.ticket.priority] ?? 'default'}>{t(`support.priority_.${detail.ticket.priority}`)}</Badge>
-            <span className="text-xs text-[#94A3B8]">{detail.ticket.created_at.slice(0, 16).replace('T', ' ')}</span>
+            <span className="text-xs tabular-nums text-slate-400 dark:text-slate-500">{detail.ticket.created_at.slice(0, 16).replace('T', ' ')}</span>
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-              <p className="mb-1 text-xs font-medium text-[#64748B]">{t('support.you')}</p>
-              <p className="text-sm text-[#0F172A]">{detail.ticket.description}</p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
+              <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">{t('support.you')}</p>
+              <p className="text-sm text-slate-900 dark:text-slate-100">{detail.ticket.description}</p>
             </div>
             {detail.messages.map((msg) => (
-              <div key={msg.id} className={`rounded-xl border p-4 ${msg.sender_type === 'support' ? 'border-[#2563EB]/30 bg-[#2563EB]/5' : 'border-[#E2E8F0] bg-white'}`}>
-                <p className="mb-1 text-xs font-medium text-[#64748B]">
+              <div
+                key={msg.id}
+                className={`rounded-xl border p-4 ${
+                  msg.sender_type === 'support'
+                    ? 'border-[#0E7A8B]/30 bg-[#0E7A8B]/5 dark:border-[#3FA7B6]/30 dark:bg-[#0E7A8B]/15'
+                    : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
+                }`}
+              >
+                <p className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                   {msg.sender_type === 'support' ? t('support.supportTeam') : t('support.you')}
-                  <span className="ml-2 text-[#94A3B8]">{msg.created_at.slice(0, 16).replace('T', ' ')}</span>
+                  <span className="ms-2 tabular-nums text-slate-400 dark:text-slate-500">{msg.created_at.slice(0, 16).replace('T', ' ')}</span>
                 </p>
-                <p className="text-sm text-[#0F172A]">{msg.body}</p>
+                <p className="text-sm text-slate-900 dark:text-slate-100">{msg.body}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 flex gap-2 border-t border-[#E2E8F0] pt-4">
+          <div className="mt-6 flex flex-col gap-2 border-t border-slate-200 pt-4 sm:flex-row dark:border-slate-800">
             <textarea
               value={reply}
               onChange={(e) => setReply(e.target.value)}
               placeholder={t('support.replyPlaceholder')}
-              className="min-h-24 flex-1 rounded-xl border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A]"
+              className="min-h-24 flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
-            <Button loading={replying} onClick={sendReply} disabled={!reply.trim()}>
-              <Send className="mr-1 h-4 w-4" />
+            <Button loading={replying} onClick={sendReply} disabled={!reply.trim()} className="self-end sm:self-auto">
+              <Send className="me-1 h-4 w-4" />
               {t('support.sendReply')}
             </Button>
           </div>
@@ -186,22 +193,22 @@ export default function SupportPage() {
         <Card title={t('support.messages')}>
           {tickets.length === 0 ? (
             <div className="py-8 text-center">
-              <LifeBuoy className="mx-auto mb-3 h-10 w-10 text-[#CBD5E1]" />
-              <p className="text-sm font-medium text-[#0F172A]">{t('support.empty')}</p>
-              <p className="text-sm text-[#64748B]">{t('support.emptyDesc')}</p>
+              <LifeBuoy className="mx-auto mb-3 h-10 w-10 text-slate-300 dark:text-slate-600" />
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{t('support.empty')}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t('support.emptyDesc')}</p>
             </div>
           ) : (
-            <div className="divide-y divide-[#F1F5F9]">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {tickets.map((ticket) => (
                 <button
                   key={ticket.id}
                   onClick={() => openDetail(ticket)}
-                  className="flex w-full items-center justify-between gap-4 py-3 text-left hover:bg-[#F8FAFC]"
+                  className="flex w-full flex-wrap items-center justify-between gap-3 py-3 text-start hover:bg-slate-50 dark:hover:bg-slate-800/50"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-[#0F172A]">{ticket.subject}</p>
-                    <p className="truncate text-sm text-[#64748B]">{ticket.description}</p>
-                    <p className="mt-0.5 text-xs text-[#94A3B8]">{ticket.updated_at.slice(0, 16).replace('T', ' ')}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-slate-900 dark:text-slate-100">{ticket.subject}</p>
+                    <p className="truncate text-sm text-slate-500 dark:text-slate-400">{ticket.description}</p>
+                    <p className="mt-0.5 text-xs tabular-nums text-slate-400 dark:text-slate-500">{ticket.updated_at.slice(0, 16).replace('T', ' ')}</p>
                   </div>
                   <div className="flex shrink-0 gap-2">
                     <Badge variant={PRIORITY_VARIANT[ticket.priority] ?? 'default'}>{t(`support.priority_.${ticket.priority}`)}</Badge>
@@ -220,18 +227,18 @@ export default function SupportPage() {
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder={t('support.subjectPlaceholder')}
-            className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A]"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder={t('support.descriptionPlaceholder')}
-            className="min-h-28 w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A]"
+            className="min-h-28 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           />
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high' | 'urgent')}
-            className="w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm text-[#0F172A]"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0E7A8B] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           >
             {(['low', 'medium', 'high', 'urgent'] as const).map((p) => (
               <option key={p} value={p}>{t(`support.priority_.${p}`)}</option>

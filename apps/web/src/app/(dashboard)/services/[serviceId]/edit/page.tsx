@@ -45,7 +45,7 @@ export default function EditServicePage() {
     after_buffer_minutes: 0,
     price: 0,
     tax_percent: 0,
-    color: '#3B82F6',
+    color: '#0E7A8B',
     category_id: null,
     is_active: true,
     booking_visibility: 'visible',
@@ -84,7 +84,7 @@ export default function EditServicePage() {
           after_buffer_minutes: svcData.after_buffer_minutes ?? 0,
           price: svcData.price ?? 0,
           tax_percent: svcData.tax_percent ?? 0,
-          color: svcData.color ?? '#3B82F6',
+          color: svcData.color ?? '#0E7A8B',
           category_id: svcData.category_id ?? null,
           is_active: svcData.is_active ?? true,
           booking_visibility: svcData.booking_visibility ?? 'visible',
@@ -120,13 +120,13 @@ export default function EditServicePage() {
     return (
       <div className="space-y-6">
         <Button variant="ghost" onClick={() => router.push('/services')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeft className="rtl-flip me-2 h-4 w-4" />
           Back to Services
         </Button>
         <Card className="py-12 text-center">
-          <Stethoscope className="mx-auto mb-3 h-12 w-12 text-[#64748B]" />
-          <h2 className="text-lg font-semibold text-[#0F172A]">Service not found</h2>
-          <p className="mt-1 text-sm text-[#64748B]">The service you are trying to edit does not exist or has been removed.</p>
+          <Stethoscope className="mx-auto mb-3 h-12 w-12 text-slate-400 dark:text-slate-500" />
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Service not found</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">The service you are trying to edit does not exist or has been removed.</p>
         </Card>
       </div>
     );
@@ -135,10 +135,10 @@ export default function EditServicePage() {
   if (!canEdit) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#0F172A]">Edit Service</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Edit Service</h1>
         <Card className="py-8 text-center">
-          <Stethoscope className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to edit services.</p>
+          <Stethoscope className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to edit services.</p>
         </Card>
       </div>
     );
@@ -205,11 +205,11 @@ export default function EditServicePage() {
     <div className="space-y-6">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => router.back()}>
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="rtl-flip h-5 w-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Edit Service</h1>
-          <p className="text-sm text-[#64748B]">Update service details</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Edit Service</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Update service details</p>
         </div>
       </div>
 
@@ -232,14 +232,14 @@ export default function EditServicePage() {
             />
           </div>
           <div className="mt-4 space-y-1.5">
-            <label className="text-sm font-medium text-[#0F172A]">Description</label>
+            <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Description</label>
             <textarea
               value={form.description ?? ''}
               onChange={(e) => handleChange('description', e.target.value)}
               rows={3}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
             />
-            {errors.description && <p className="text-sm text-[#EF4444]">{errors.description}</p>}
+            {errors.description && <p className="text-sm text-red-500">{errors.description}</p>}
           </div>
         </Card>
 
@@ -310,14 +310,14 @@ export default function EditServicePage() {
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#0F172A]">Category</label>
+                <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Category</label>
                 {loadingCategories ? (
                   <Skeleton className="h-10 w-full" />
                 ) : (
                   <select
                     value={form.category_id ?? ''}
                     onChange={(e) => handleChange('category_id', e.target.value || null)}
-                    className="flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                   >
                     <option value="">No category</option>
                     {categories.map((cat) => (
@@ -337,24 +337,24 @@ export default function EditServicePage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#0F172A]">Booking Visibility</label>
+                <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Booking Visibility</label>
                 <select
                   value={form.booking_visibility}
                   onChange={(e) => handleChange('booking_visibility', e.target.value)}
-                  className="flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                 >
                   <option value="visible">Visible</option>
                   <option value="hidden">Hidden</option>
                 </select>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 pt-6">
+              <label className="flex cursor-pointer items-center gap-2 pt-2 md:pt-6">
                 <input
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => handleChange('is_active', e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
                 />
-                <span className="text-sm text-[#0F172A]">Active</span>
+                <span className="text-sm text-slate-900 dark:text-slate-100">Active</span>
               </label>
             </div>
           </div>
@@ -363,12 +363,12 @@ export default function EditServicePage() {
         <Card title="Additional">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#0F172A]">Required Documents</label>
+              <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Required Documents</label>
               <textarea
                 value={form.required_documents ?? ''}
                 onChange={(e) => handleChange('required_documents', e.target.value)}
                 rows={2}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                 placeholder="List required documents, one per line"
               />
             </div>
@@ -377,9 +377,9 @@ export default function EditServicePage() {
                 type="checkbox"
                 checked={form.requires_consent}
                 onChange={(e) => handleChange('requires_consent', e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+                className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
               />
-              <span className="text-sm text-[#0F172A]">Requires patient consent</span>
+              <span className="text-sm text-slate-900 dark:text-slate-100">Requires patient consent</span>
             </label>
           </div>
         </Card>

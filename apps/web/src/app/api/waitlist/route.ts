@@ -2,9 +2,14 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
+import { assertSameOrigin, assertUuid } from '@/lib/api/security';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
+import { can, type UserRole } from '@/lib/permissions/roles';
 import { waitlistSchema } from '@/lib/validators/appointment';
-import { fromZodError, badRequest, notFound } from '@/lib/api/errors';
+import { fromZodError, badRequest, forbidden, notFound } from '@/lib/api/errors';
 import { writeAuditLog } from '@/lib/audit';
+
+const ALLOWED_WAITLIST_STATUSES = ['waiting', 'notified', 'booked', 'cancelled', 'expired', 'removed'] as const;
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,8 +18,8 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const doctorId = url.searchParams.get('doctor_id');
     const status = url.searchParams.get('status') || 'waiting';
-    const page = parseInt(url.searchParams.get('page') || '1');
-    const pageSize = parseInt(url.searchParams.get('page_size') || '20');
+    const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, parseInt(url.searchParams.get('page_size') || '20', 10) || 20));
 
     let query = supabase
       .from('waitlist')
@@ -29,10 +34,13 @@ export async function GET(request: NextRequest) {
       .order('created_at', { ascending: false })
       .range((page - 1) * pageSize, page * pageSize - 1);
 
-    if (doctorId) query = query.eq('doctor_id', doctorId);
+    if (doctorId) {
+      assertUuid(doctorId, 'doctor ID');
+      query = query.eq('doctor_id', doctorId);
+    }
 
     const { data, count, error } = await query;
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to load waitlist');
 
     return NextResponse.json({ data: data ?? [], total: count ?? 0, page, page_size: pageSize });
   } catch (error: unknown) {
@@ -43,7 +51,13 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase, clinicId } = await requireClinicAccess();
+    assertSameOrigin(request);
+    rateLimitOrThrow(request, 'waitlist-create', 30, 60_000);
+    const { supabase, clinicId, role } = await requireClinicAccess();
+
+    if (!can(role as UserRole).manage('waitlist') && !can(role as UserRole).manage('appointment')) {
+      return forbidden('You do not have permission to manage the waitlist');
+    }
 
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
@@ -51,7 +65,7 @@ export async function POST(request: NextRequest) {
     const parsed = waitlistSchema.safeParse(body);
     if (!parsed.success) return fromZodError(parsed.error);
 
-    const { doctor_id, patient_id, service_id, requested_date, priority } = parsed.data;
+    const { doctor_id, patient_id, service_id, requested_date, priority, notes } = parsed.data;
 
     const { data, error } = await supabase
       .from('waitlist')
@@ -62,12 +76,13 @@ export async function POST(request: NextRequest) {
         service_id,
         requested_date,
         priority,
+        notes: notes?.trim() || null,
         status: 'waiting',
       })
       .select()
       .single();
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to add waitlist entry');
 
     await writeAuditLog({
       clinic_id: clinicId,
@@ -86,13 +101,23 @@ export async function POST(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const { supabase, clinicId } = await requireClinicAccess();
+    assertSameOrigin(request);
+    const { supabase, clinicId, role } = await requireClinicAccess();
 
-    const body = await request.json().catch(() => null);
+    if (!can(role as UserRole).manage('waitlist') && !can(role as UserRole).manage('appointment')) {
+      return forbidden('You do not have permission to manage the waitlist');
+    }
+
+    const body = (await request.json().catch(() => null)) as { id?: string; status?: string } | null;
     if (!body) return badRequest('Invalid JSON body');
 
     const { id, status } = body;
     if (!id || !status) return badRequest('id and status are required');
+    assertUuid(id, 'waitlist ID');
+
+    if (!ALLOWED_WAITLIST_STATUSES.includes(status as typeof ALLOWED_WAITLIST_STATUSES[number])) {
+      return badRequest('Invalid waitlist status');
+    }
 
     const { data: existing } = await supabase
       .from('waitlist')
@@ -107,10 +132,11 @@ export async function PUT(request: NextRequest) {
       .from('waitlist')
       .update({ status, updated_at: new Date().toISOString() })
       .eq('id', id)
+      .eq('clinic_id', clinicId)
       .select()
       .single();
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to update waitlist entry');
 
     await writeAuditLog({
       clinic_id: clinicId,
@@ -130,11 +156,17 @@ export async function PUT(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const { supabase, clinicId } = await requireClinicAccess();
+    assertSameOrigin(request);
+    const { supabase, clinicId, role } = await requireClinicAccess();
+
+    if (!can(role as UserRole).manage('waitlist') && !can(role as UserRole).manage('appointment')) {
+      return forbidden('You do not have permission to manage the waitlist');
+    }
 
     const url = new URL(request.url);
     const id = url.searchParams.get('id');
     if (!id) return badRequest('id query param is required');
+    assertUuid(id, 'waitlist ID');
 
     const { data: existing } = await supabase
       .from('waitlist')
@@ -150,9 +182,10 @@ export async function DELETE(request: NextRequest) {
       .update({
         status: 'removed',
       })
-      .eq('id', id);
+      .eq('id', id)
+      .eq('clinic_id', clinicId);
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to remove waitlist entry');
 
     await writeAuditLog({
       clinic_id: clinicId,

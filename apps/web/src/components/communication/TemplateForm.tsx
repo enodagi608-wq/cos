@@ -95,8 +95,8 @@ export function TemplateForm({ mode, initial }: TemplateFormProps) {
               disabled={mode === 'edit'}
             />
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#0F172A]">{t('communication.templates.channel')}</label>
-              <div className="flex gap-2">
+              <label className="text-sm font-medium text-slate-900 dark:text-slate-100">{t('communication.templates.channel')}</label>
+              <div className="flex flex-wrap gap-2">
                 {CHANNELS.map((ch) => (
                   <Button
                     key={ch}
@@ -121,10 +121,10 @@ export function TemplateForm({ mode, initial }: TemplateFormProps) {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="template-body" className="text-sm font-medium text-[#0F172A]">
+              <label htmlFor="template-body" className="text-sm font-medium text-slate-900 dark:text-slate-100">
                 {t('communication.templates.body')}
               </label>
-              <span className="flex items-center gap-1 text-xs text-[#94A3B8]">
+              <span className="flex items-center gap-1 text-xs text-slate-400">
                 <Wand2 className="h-3 w-3" />
                 {t('communication.templates.variablesHint')}
               </span>
@@ -135,17 +135,17 @@ export function TemplateForm({ mode, initial }: TemplateFormProps) {
               onChange={(e) => setBody(e.target.value)}
               rows={10}
               placeholder={'Dear {{patient_name}},\n\nYour appointment at {{clinic_name}} is confirmed...'}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white p-3 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="w-full rounded-xl border border-slate-200 bg-white p-3 font-mono text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
             />
           </div>
 
           <div className="flex items-center justify-between">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#0F172A]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-900 dark:text-slate-100">
               <input
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E8F0] accent-[#2563EB]"
+                className="h-4 w-4 rounded border-slate-300 accent-[#0E7A8B] dark:border-slate-700"
               />
               {t('communication.templates.active')}
             </label>
@@ -160,16 +160,16 @@ export function TemplateForm({ mode, initial }: TemplateFormProps) {
 
       <Card title={t('communication.templates.preview')}>
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-[#94A3B8]">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
               {t('communication.templates.detectedVariables')}
             </p>
             {detected.length === 0 ? (
-              <p className="mt-2 text-sm text-[#94A3B8]">{t('communication.templates.noVariables')}</p>
+              <p className="mt-2 text-sm text-slate-400">{t('communication.templates.noVariables')}</p>
             ) : (
               <div className="mt-2 flex flex-wrap gap-2">
                 {detected.map((v) => (
-                  <span key={v} className="rounded-lg bg-white px-2 py-1 font-mono text-xs text-[#2563EB] ring-1 ring-[#E2E8F0]">
+                  <span key={v} className="rounded-lg bg-white px-2 py-1 font-mono text-xs text-[#0E7A8B] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-[#3FA7B6] dark:ring-slate-700">
                     {'{{'}{v}{'}}'}
                   </span>
                 ))}
@@ -177,10 +177,10 @@ export function TemplateForm({ mode, initial }: TemplateFormProps) {
             )}
           </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-[#94A3B8]">{t('communication.templates.previewLabel')}</p>
-            <p className="mt-2 text-sm text-[#0F172A]">{subject ? `Subject: ${subject}` : null}</p>
-            <div className="mt-2 whitespace-pre-wrap text-sm text-[#334155]">{preview}</div>
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{t('communication.templates.previewLabel')}</p>
+            <p className="mt-2 text-sm text-slate-900 dark:text-slate-100">{subject ? `Subject: ${subject}` : null}</p>
+            <div className="mt-2 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">{preview}</div>
           </div>
         </div>
       </Card>

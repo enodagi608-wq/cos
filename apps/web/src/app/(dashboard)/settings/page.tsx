@@ -11,8 +11,17 @@ import { Toast } from '@/components/ui/Toast';
 import { Skeleton, CardSkeleton } from '@/components/ui/Skeleton';
 import { clinicSettingsSchema } from '@/lib/validators/clinic';
 import type { ClinicSettingsInput } from '@/lib/validators/clinic';
+import {
+  LEBANON_AREAS,
+  LEBANON_COUNTRY_NAME,
+  LEBANON_GOVERNORATES,
+  LEBANON_TIMEZONE,
+  findLebanonArea,
+  isWithinLebanonBounds,
+} from '@/lib/lebanon/areas';
+import { LebanonClinicsMap } from '@/components/maps/LebanonClinicsMap';
 import Image from 'next/image';
-import { Upload, Building2 } from 'lucide-react';
+import { Upload, Building2, Clock, CalendarOff, MessageSquareText, ShieldCheck, ArrowRight, LocateFixed, MapPin } from 'lucide-react';
 import { Link } from '@/lib/i18n/config';
 
 export default function SettingsPage() {
@@ -31,15 +40,20 @@ export default function SettingsPage() {
     name: '',
     email: '',
     phone: '',
-    country: '',
-    city: '',
+    country: LEBANON_COUNTRY_NAME,
+    governorate: 'beirut',
+    area: 'Hamra',
+    city: 'Hamra',
     address: '',
-    timezone: 'Asia/Beirut',
-    currency: 'LBP',
+    map_lat: 33.8966,
+    map_lng: 35.4823,
+    timezone: LEBANON_TIMEZONE,
+    currency: 'USD',
     language: 'ar',
     slot_interval_minutes: 15,
     cancellation_window_minutes: 120,
   });
+  const [locatingGps, setLocatingGps] = useState(false);
 
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -64,11 +78,15 @@ export default function SettingsPage() {
           name: data.name ?? '',
           email: data.email ?? '',
           phone: data.phone ?? '',
-          country: data.country ?? '',
-          city: data.city ?? '',
+          country: LEBANON_COUNTRY_NAME,
+          governorate: data.governorate ?? 'beirut',
+          area: data.area ?? data.city ?? '',
+          city: data.city ?? data.area ?? '',
           address: data.address ?? '',
-          timezone: data.timezone ?? 'Asia/Beirut',
-          currency: data.currency ?? 'LBP',
+          map_lat: typeof data.map_lat === 'number' ? data.map_lat : findLebanonArea(data.area ?? data.city)?.lat ?? null,
+          map_lng: typeof data.map_lng === 'number' ? data.map_lng : findLebanonArea(data.area ?? data.city)?.lng ?? null,
+          timezone: LEBANON_TIMEZONE,
+          currency: data.currency === 'LBP' ? 'LBP' : 'USD',
           language: data.language ?? 'ar',
           slot_interval_minutes: data.slot_interval_minutes ?? 15,
           cancellation_window_minutes: data.cancellation_window_minutes ?? 120,
@@ -79,7 +97,7 @@ export default function SettingsPage() {
       .finally(() => setLoading(false));
   }, [profile]);
 
-  const validateField = (field: keyof ClinicSettingsInput, value: string | number | boolean) => {
+  const validateField = (field: keyof ClinicSettingsInput, value: string | number | boolean | null) => {
     const result = clinicSettingsSchema.safeParse({ ...form, [field]: value });
     if (!result.success) {
       const fieldError = result.error.errors.find((e) => e.path[0] === field);
@@ -95,17 +113,61 @@ export default function SettingsPage() {
     });
   };
 
-  const handleChange = (field: keyof ClinicSettingsInput, value: string | number | boolean) => {
+  const handleChange = (field: keyof ClinicSettingsInput, value: string | number | boolean | null) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     validateField(field, value);
+  };
+
+  const handleDetectClinicGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setToast({
+        open: true,
+        title: locale === 'ar' ? 'تحديد الموقع غير مدعوم في المتصفح' : 'Geolocation is not supported in this browser',
+        variant: 'error',
+      });
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Math.round(pos.coords.latitude * 1_000_000) / 1_000_000;
+        const lng = Math.round(pos.coords.longitude * 1_000_000) / 1_000_000;
+        setLocatingGps(false);
+        if (!isWithinLebanonBounds(lat, lng)) {
+          setToast({
+            open: true,
+            title: locale === 'ar' ? 'الإحداثيات خارج لبنان' : 'Detected coordinates are outside Lebanon',
+            description: locale === 'ar' ? 'تعمل المنصة حصرياً ضمن الحدود اللبنانية.' : 'COS clinic coordinates must be inside Lebanon (33.04–34.72° N, 35.05–36.68° E).',
+            variant: 'error',
+          });
+          return;
+        }
+        setForm((prev) => ({ ...prev, map_lat: lat, map_lng: lng }));
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.map_lat;
+          delete next.map_lng;
+          return next;
+        });
+      },
+      () => {
+        setLocatingGps(false);
+        setToast({
+          open: true,
+          title: locale === 'ar' ? 'تعذّر تحديد الموقع' : 'Unable to detect current GPS location',
+          variant: 'error',
+        });
+      },
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !clinicId) return;
 
-    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'].includes(file.type)) {
-      setToast({ open: true, title: t('common.error'), description: 'Invalid file type', variant: 'error' });
+    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)) {
+      setToast({ open: true, title: t('common.error'), description: 'Invalid file type. Allowed: JPEG, PNG, GIF, WebP', variant: 'error' });
       return;
     }
 
@@ -196,13 +258,52 @@ export default function SettingsPage() {
         <p className="text-sm text-slate-500 dark:text-slate-400">Manage your clinic profile and preferences</p>
       </div>
 
-      <Card>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">{locale === 'ar' ? 'الخصوصية والتحكم بالبيانات' : 'Privacy and data controls'}</h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{locale === 'ar' ? 'إدارة وصول الدعم وتصدير بيانات العيادة وطلبات الحذف.' : 'Manage support access, clinic exports, and deletion requests.'}</p>
-        <Link href="/settings/privacy" className="mt-3 inline-flex rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-          {locale === 'ar' ? 'فتح إعدادات الخصوصية' : 'Open privacy controls'}
-        </Link>
-      </Card>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            href: '/settings/working-hours',
+            icon: Clock,
+            title: locale === 'ar' ? 'ساعات العمل' : 'Working Hours',
+            desc: locale === 'ar' ? 'أيام وساعات الدوام في العيادة' : 'Clinic operating schedule & shifts',
+          },
+          {
+            href: '/settings/holidays',
+            icon: CalendarOff,
+            title: locale === 'ar' ? 'العطلات والإجازات' : 'Holidays & Closures',
+            desc: locale === 'ar' ? 'إغلاق العيادة وأيام العطل الرسمية' : 'Manage holiday closures & off days',
+          },
+          {
+            href: '/settings/communication',
+            icon: MessageSquareText,
+            title: locale === 'ar' ? 'التواصل والرسائل' : 'Communication & SMS',
+            desc: locale === 'ar' ? 'التذكيرات، Twilio SMS وواتساب' : 'Reminders, Twilio SMS & WhatsApp',
+          },
+          {
+            href: '/settings/privacy',
+            icon: ShieldCheck,
+            title: locale === 'ar' ? 'الخصوصية والبيانات' : 'Privacy & Data',
+            desc: locale === 'ar' ? 'تصدير البيانات وطلبات الحذف' : 'Support access, exports & deletion',
+          },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-[#0E7A8B]/50 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0E7A8B]/10 text-[#0E7A8B] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+              </div>
+              <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">{item.title}</p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{item.desc}</p>
+            </Link>
+          );
+        })}
+      </div>
 
       <Card title="Clinic Logo">
         <div className="flex items-center gap-6">
@@ -217,7 +318,7 @@ export default function SettingsPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/gif,image/webp"
               className="hidden"
               onChange={handleFileSelect}
             />
@@ -227,10 +328,10 @@ export default function SettingsPage() {
               loading={uploading}
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload className="ml-2 h-4 w-4" />
+              <Upload className="me-2 h-4 w-4" />
               Upload Logo
             </Button>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPEG, PNG, GIF, WebP, SVG. Max 5MB.</p>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">JPEG, PNG, GIF, WebP. Max 5MB.</p>
           </div>
         </div>
       </Card>
@@ -261,30 +362,83 @@ export default function SettingsPage() {
             />
             <Input
               label="Country"
-              value={form.country ?? ''}
-              onChange={(e) => handleChange('country', e.target.value)}
+              value={LEBANON_COUNTRY_NAME}
+              disabled
+              readOnly
               error={errors.country}
             />
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-900 dark:text-white">
+                {locale === 'ar' ? 'المحافظة' : 'Governorate'}
+              </label>
+              <select
+                value={form.governorate ?? ''}
+                onChange={(e) => {
+                  const govId = e.target.value;
+                  handleChange('governorate', govId);
+                  const first = LEBANON_AREAS.find((a) => a.governorateId === govId);
+                  if (first) {
+                    handleChange('area', first.nameEn);
+                    handleChange('city', first.nameEn);
+                  }
+                }}
+                className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+              >
+                <option value="">{locale === 'ar' ? 'اختر المحافظة' : 'Select governorate'}</option>
+                {LEBANON_GOVERNORATES.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {locale === 'ar' ? g.nameAr : g.nameEn}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-900 dark:text-white">
+                {locale === 'ar' ? 'المنطقة' : 'Area'}
+              </label>
+              <select
+                value={form.area ?? ''}
+                onChange={(e) => {
+                  handleChange('area', e.target.value);
+                  if (!form.city || form.city === form.area) {
+                    handleChange('city', e.target.value);
+                  }
+                }}
+                className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+              >
+                <option value="">{locale === 'ar' ? 'اختر المنطقة' : 'Select area'}</option>
+                {LEBANON_AREAS.filter((a) => !form.governorate || a.governorateId === form.governorate).map((a) => (
+                  <option key={a.id} value={a.nameEn}>
+                    {locale === 'ar' ? a.nameAr : a.nameEn}
+                  </option>
+                ))}
+              </select>
+            </div>
             <Input
-              label="City"
+              label="City / Town"
               value={form.city ?? ''}
               onChange={(e) => handleChange('city', e.target.value)}
               error={errors.city}
             />
             <Input
               label="Timezone"
-              value={form.timezone}
-              onChange={(e) => handleChange('timezone', e.target.value)}
+              value={LEBANON_TIMEZONE}
+              disabled
+              readOnly
               error={errors.timezone}
-              required
             />
-            <Input
-              label="Currency"
-              value={form.currency}
-              onChange={(e) => handleChange('currency', e.target.value)}
-              error={errors.currency}
-              required
-            />
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-900 dark:text-white">Currency</label>
+              <select
+                value={form.currency}
+                onChange={(e) => handleChange('currency', e.target.value)}
+                className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+              >
+                <option value="USD">USD ($)</option>
+                <option value="LBP">LBP (ل.ل)</option>
+              </select>
+              {errors.currency && <p className="text-sm text-red-500">{errors.currency}</p>}
+            </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-slate-900 dark:text-white">Language</label>
               <select
@@ -305,6 +459,117 @@ export default function SettingsPage() {
             onChange={(e) => handleChange('address', e.target.value)}
             error={errors.address}
           />
+
+          {/* Clinic GPS Coordinates (Lebanon Only) */}
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                  <MapPin className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" />
+                  {locale === 'ar' ? 'إحداثيات GPS للعيادة (لبنان فقط)' : 'Clinic GPS Coordinates (Lebanon Only)'}
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                  {locale === 'ar'
+                    ? 'حدد خط العرض والطول ليظهر موقع العيادة الدقيق للمرضى في نتائج البحث والخرائط.'
+                    : 'Set exact latitude & longitude so patients see your clinic pin and distance in public search results.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const matched = findLebanonArea(form.area || form.city);
+                    if (matched) {
+                      setForm((prev) => ({ ...prev, map_lat: matched.lat, map_lng: matched.lng }));
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.map_lat;
+                        delete next.map_lng;
+                        return next;
+                      });
+                    }
+                  }}
+                >
+                  {locale === 'ar' ? 'استخدام مركز المنطقة' : 'Use Area Center'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  loading={locatingGps}
+                  onClick={handleDetectClinicGps}
+                >
+                  <LocateFixed className="me-1.5 h-3.5 w-3.5" />
+                  {locale === 'ar' ? 'تحديد موقعي الآن' : 'Detect Current GPS'}
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                id="clinic-map-lat"
+                label={locale === 'ar' ? 'خط العرض (Latitude °N)' : 'Latitude (°N, 33.04–34.72)'}
+                type="number"
+                step="0.000001"
+                min={33.04}
+                max={34.72}
+                placeholder="33.896600"
+                value={form.map_lat ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  handleChange('map_lat', raw === '' ? null : Number(raw));
+                }}
+                error={errors.map_lat}
+              />
+              <Input
+                id="clinic-map-lng"
+                label={locale === 'ar' ? 'خط الطول (Longitude °E)' : 'Longitude (°E, 35.05–36.68)'}
+                type="number"
+                step="0.000001"
+                min={35.05}
+                max={36.68}
+                placeholder="35.482300"
+                value={form.map_lng ?? ''}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  handleChange('map_lng', raw === '' ? null : Number(raw));
+                }}
+                error={errors.map_lng}
+              />
+            </div>
+
+            <LebanonClinicsMap
+              pickMode
+              heightClassName="h-[280px] sm:h-[320px]"
+              clinics={
+                typeof form.map_lat === 'number' && typeof form.map_lng === 'number'
+                  ? [
+                      {
+                        id: clinicId ?? 'current',
+                        name: form.name || 'Clinic',
+                        area: form.area ?? null,
+                        city: form.city ?? null,
+                        address: form.address ?? null,
+                        lat: form.map_lat,
+                        lng: form.map_lng,
+                        isCurrentClinic: true,
+                      },
+                    ]
+                  : []
+              }
+              onPickCoordinates={({ lat, lng }) => {
+                setForm((prev) => ({ ...prev, map_lat: lat, map_lng: lng }));
+                setErrors((prev) => {
+                  const next = { ...prev };
+                  delete next.map_lat;
+                  delete next.map_lng;
+                  return next;
+                });
+              }}
+            />
+          </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <Input

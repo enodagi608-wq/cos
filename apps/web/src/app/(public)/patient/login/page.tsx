@@ -3,17 +3,19 @@
 import { Suspense, useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Stethoscope, Eye, EyeOff } from 'lucide-react';
 import { Link } from '@/lib/i18n/config';
 
 function LoginInner() {
   const t = useTranslations('public.patient');
+  const authT = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -35,6 +37,12 @@ function LoginInner() {
     setLoading(true);
 
     try {
+      const requestedRedirect = searchParams.get('redirect');
+      const safeRedirect =
+        requestedRedirect && requestedRedirect.startsWith('/') && !requestedRedirect.startsWith('//')
+          ? requestedRedirect
+          : '/patient/dashboard';
+
       if (mode === 'login') {
         const res = await fetch('/api/public/auth', {
           method: 'PUT',
@@ -47,7 +55,7 @@ function LoginInner() {
           setLoading(false);
           return;
         }
-        router.push('/patient/appointments');
+        router.push(safeRedirect);
       } else {
         const res = await fetch('/api/public/auth', {
           method: 'POST',
@@ -69,7 +77,7 @@ function LoginInner() {
           setLoading(false);
           return;
         }
-        router.push('/patient/appointments');
+        router.push(safeRedirect);
       }
     } catch {
       setError(t('errors.network'));
@@ -78,17 +86,24 @@ function LoginInner() {
   };
 
   const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500';
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500';
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          {mode === 'login' ? t('signInTitle') : t('signUpTitle')}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          {mode === 'login' ? t('signInSubtitle') : t('signUpSubtitle')}
-        </p>
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0E7A8B] text-white shadow-sm">
+            <Stethoscope className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+              {mode === 'login' ? t('signInTitle') : t('signUpTitle')}
+            </h1>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+              {mode === 'login' ? t('signInSubtitle') : t('signUpSubtitle')}
+            </p>
+          </div>
+        </div>
 
         <div className="mt-4 flex rounded-xl bg-slate-100 p-1 text-sm font-medium dark:bg-slate-800" role="tablist" aria-label={t('mode')}>
           <button
@@ -154,26 +169,46 @@ function LoginInner() {
             <label htmlFor="password" className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
               {t('password')} *
             </label>
-            <input id="password" type="password" dir="ltr" className={inputClass} value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+            <div className="relative">
+              <input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                dir="ltr"
+                className={`${inputClass} pe-10`}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                minLength={8}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? authT('hidePassword') : authT('showPassword')}
+                className="absolute inset-y-0 end-0 flex items-center pe-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           {mode === 'signup' && (
-            <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-              <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
+              <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
                 <input
                   type="checkbox"
                   checked={consentTreatment}
                   onChange={e => setConsentTreatment(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700"
                 />
                 <span>{t('consentTreatment')}</span>
               </label>
-              <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+              <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
                 <input
                   type="checkbox"
                   checked={consentDataProcessing}
                   onChange={e => setConsentDataProcessing(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700"
                 />
                 <span>{t('consentDataProcessing')}</span>
               </label>
@@ -189,7 +224,7 @@ function LoginInner() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5E6B] disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {mode === 'login' ? t('signIn') : t('createAccount')}
@@ -197,11 +232,15 @@ function LoginInner() {
         </form>
 
         <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">{t('privacyNote')}</p>
-        <p className="mt-2 text-center text-sm">
-          <Link href="/search" className="font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-sm">
+          <Link href="/search" className="font-semibold text-[#0E7A8B] hover:text-[#0B5E6B] dark:text-[#3FA7B6]">
             {t('backToSearch')}
           </Link>
-        </p>
+          <span className="text-slate-300 dark:text-slate-700">•</span>
+          <Link href="/login" className="font-medium text-slate-600 hover:text-[#0E7A8B] dark:text-slate-400 dark:hover:text-[#3FA7B6]">
+            {t('staffLoginLink')}
+          </Link>
+        </div>
       </div>
     </div>
   );

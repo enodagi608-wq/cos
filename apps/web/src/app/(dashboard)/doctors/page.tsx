@@ -98,7 +98,7 @@ export default function DoctorsPage() {
         </div>
         {canCreate && (
           <Button onClick={() => router.push('/doctors/new')} className="shadow-sm">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             Add Doctor
           </Button>
         )}
@@ -106,17 +106,17 @@ export default function DoctorsPage() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input
             type="text"
             placeholder="Search doctors..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { setPage(1); loadDoctors(); } }}
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+            className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-10 pe-4 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:border-slate-800 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
           />
         </div>
-        <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab}
@@ -160,13 +160,13 @@ export default function DoctorsPage() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     <div
-                      className="flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-bold text-white shadow-sm"
-                      style={{ backgroundColor: doctor.color || '#2563EB' }}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-bold text-white shadow-sm"
+                      style={{ backgroundColor: doctor.color || '#0E7A8B' }}
                     >
                       {doctor.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="text-sm font-semibold text-slate-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">
+                      <p className="text-sm font-semibold text-slate-900 transition-colors group-hover:text-[#0E7A8B] dark:text-white dark:group-hover:text-[#3FA7B6]">
                         {doctor.name}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -181,7 +181,7 @@ export default function DoctorsPage() {
                 <div className="mt-4 flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
                   <div className="flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" />
-                    <span>{doctor.max_daily_appointments} patients/day</span>
+                    <span className="tabular-nums">{doctor.max_daily_appointments} patients/day</span>
                   </div>
                 </div>
               </div>
@@ -196,9 +196,9 @@ export default function DoctorsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="rtl-flip h-4 w-4" />
               </Button>
-              <span className="text-sm text-slate-500 dark:text-slate-400">
+              <span className="text-sm text-slate-500 tabular-nums dark:text-slate-400">
                 Page {page} of {totalPages}
               </span>
               <Button
@@ -207,7 +207,7 @@ export default function DoctorsPage() {
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="rtl-flip h-4 w-4" />
               </Button>
             </div>
           )}

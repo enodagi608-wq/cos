@@ -26,7 +26,7 @@ interface SearchResponse {
 type CategoryKey = keyof typeof CATEGORY_CONFIG;
 
 const CATEGORY_CONFIG = {
-  patients: { icon: Users, label: 'Patients', color: 'text-[#2563EB]' },
+  patients: { icon: Users, label: 'Patients', color: 'text-[#0E7A8B] dark:text-[#3FA7B6]' },
   doctors: { icon: Stethoscope, label: 'Doctors', color: 'text-[#10B981]' },
   services: { icon: FileText, label: 'Services', color: 'text-[#F59E0B]' },
   appointments: { icon: Calendar, label: 'Appointments', color: 'text-[#8B5CF6]' },
@@ -155,29 +155,29 @@ export function GlobalSearch({ open: controlledOpen, onOpenChange: controlledOnO
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
         <Dialog.Content
           className={cn(
-            'fixed z-50 w-full max-w-2xl rounded-2xl bg-white shadow-2xl focus:outline-none',
+            'fixed z-50 w-full max-w-2xl rounded-2xl bg-white shadow-2xl focus:outline-none dark:border dark:border-slate-800 dark:bg-slate-900',
             'left-1/2 -translate-x-1/2 top-[15vh]',
             'max-sm:inset-0 max-sm:top-0 max-sm:rounded-none',
           )}
           onKeyDown={handleKeyDown}
           dir={rtl ? 'rtl' : 'ltr'}
         >
-          <div className="flex items-center gap-3 border-b border-[#E2E8F0] px-4">
-            <Search className="h-5 w-5 shrink-0 text-[#64748B]" />
+          <div className="flex items-center gap-3 border-b border-slate-200 px-4 dark:border-slate-800">
+            <Search className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400" />
             <input
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search patients, doctors, services, appointments..."
-              className="h-14 w-full bg-transparent text-base text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+              className="h-14 w-full bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
               autoComplete="off"
             />
             {query && (
-              <button onClick={() => setQuery('')} className="shrink-0 text-[#64748B] hover:text-[#0F172A]">
+              <button onClick={() => setQuery('')} className="shrink-0 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
                 <X className="h-4 w-4" />
               </button>
             )}
-            <kbd className="hidden shrink-0 rounded-md border border-[#E2E8F0] px-2 py-0.5 text-xs text-[#64748B] sm:inline-block">
+            <kbd className="hidden shrink-0 rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400 sm:inline-block">
               ESC
             </kbd>
           </div>
@@ -185,22 +185,22 @@ export function GlobalSearch({ open: controlledOpen, onOpenChange: controlledOnO
           <div className="max-h-[60vh] overflow-y-auto p-2">
             {loading && (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#64748B]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0E7A8B] dark:text-[#3FA7B6]" />
               </div>
             )}
 
             {!loading && query.length >= 2 && !hasResults && (
               <div className="py-12 text-center">
-                <p className="text-sm text-[#64748B]">
+                <p className="text-sm text-slate-500 dark:text-slate-400">
                   No results found for{' '}
-                  <span className="font-medium text-[#0F172A]">&ldquo;{query}&rdquo;</span>
+                  <span className="font-medium text-slate-900 dark:text-slate-100">&ldquo;{query}&rdquo;</span>
                 </p>
               </div>
             )}
 
             {!loading && query.length < 2 && (
               <div className="py-12 text-center">
-                <p className="text-sm text-[#64748B]">Type at least 2 characters to search</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Type at least 2 characters to search</p>
               </div>
             )}
 
@@ -214,9 +214,9 @@ export function GlobalSearch({ open: controlledOpen, onOpenChange: controlledOnO
 
                   return (
                     <div key={category}>
-                      <div className={cn('flex items-center gap-2 px-3 py-2', rtl && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-2 px-3 py-2">
                         <Icon className={cn('h-4 w-4', config.color)} />
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                           {config.label}
                         </span>
                       </div>
@@ -232,16 +232,15 @@ export function GlobalSearch({ open: controlledOpen, onOpenChange: controlledOnO
                             onClick={() => navigateTo(item.url)}
                             onMouseEnter={() => setSelectedIndex(flatIdx)}
                             className={cn(
-                              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
-                              isSelected ? 'bg-[#F1F5F9]' : 'hover:bg-[#F8FAFC]',
-                              rtl && 'text-right',
+                              'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start transition-colors',
+                              isSelected ? 'bg-slate-100 dark:bg-slate-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800/60',
                             )}
                           >
                             <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium text-[#0F172A]">
+                              <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                                 <HighlightMatch text={item.name} query={query} />
                               </p>
-                              <p className="truncate text-xs text-[#64748B]">{item.subtitle}</p>
+                              <p className="truncate text-xs text-slate-500 dark:text-slate-400">{item.subtitle}</p>
                             </div>
                           </button>
                         );
@@ -267,7 +266,7 @@ function HighlightMatch({ text, query }: { text: string; query: string }) {
 
   return parts.map((part, i) =>
     i % 2 === 1 ? (
-      <strong key={i} className="font-semibold text-[#2563EB]">
+      <strong key={i} className="font-semibold text-[#0E7A8B] dark:text-[#3FA7B6]">
         {part}
       </strong>
     ) : (

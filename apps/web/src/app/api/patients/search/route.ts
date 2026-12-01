@@ -2,12 +2,15 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
+import { sanitizePostgrestTerm } from '@/lib/api/security';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 
 export async function GET(request: NextRequest) {
+  rateLimitOrThrow(request, 'patients-search', 60, 60_000);
   const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q');
+  const q = sanitizePostgrestTerm(searchParams.get('q'));
 
   if (!q || q.length < 2) {
     return NextResponse.json({ data: [] });
@@ -38,7 +41,7 @@ export async function GET(request: NextRequest) {
     .order('name');
 
   if (error) {
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: error.message }, { status: 500 });
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to search patients' }, { status: 500 });
   }
 
   return NextResponse.json({ data: data ?? [] });

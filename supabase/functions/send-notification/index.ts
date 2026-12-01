@@ -138,9 +138,36 @@ Deno.serve(async (req: Request) => {
         providerMessageId = `mock_email_${Date.now()}`;
       }
     } else if (channel === 'whatsapp') {
-      const metaToken = Deno.env.get('META_WHATSAPP_ACCESS_TOKEN');
-      const phoneId = Deno.env.get('META_WHATSAPP_PHONE_NUMBER_ID');
-      if (metaToken && phoneId) {
+      let metaToken = Deno.env.get('META_WHATSAPP_ACCESS_TOKEN');
+      let phoneId = Deno.env.get('META_WHATSAPP_PHONE_NUMBER_ID');
+      let clinicWaInactive = false;
+
+      if (clinicId) {
+        const { data: waConfig } = await supabase
+          .from('whatsapp_config')
+          .select('is_active, phone_number_id, api_key')
+          .eq('clinic_id', clinicId)
+          .maybeSingle();
+
+        if (waConfig) {
+          if (waConfig.is_active === false) {
+            clinicWaInactive = true;
+          } else {
+            if (typeof waConfig.api_key === 'string' && waConfig.api_key.trim().length > 0) {
+              metaToken = waConfig.api_key.trim();
+            }
+            if (typeof waConfig.phone_number_id === 'string' && waConfig.phone_number_id.trim().length > 0) {
+              phoneId = waConfig.phone_number_id.trim();
+            }
+          }
+        }
+      }
+
+      if (clinicWaInactive) {
+        providerName = 'meta';
+        dispatchSuccess = false;
+        dispatchError = 'WhatsApp integration is inactive for this clinic';
+      } else if (metaToken && phoneId) {
         providerName = 'meta';
         const formattedTo = to.replace(/[^0-9]/g, '');
         const res = await fetch(`https://graph.facebook.com/v18.0/${phoneId}/messages`, {

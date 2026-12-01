@@ -1,9 +1,10 @@
-export const runtime = 'nodejs';
-
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { requireAdmin } from '@/lib/admin/auth';
 import { badRequest } from '@/lib/admin/errors';
 import { USAGE_COUNTER_TYPES, USAGE_COUNTER_LABELS } from '@cos/shared';
+
+export const runtime = 'nodejs';
 
 const QUOTA_COLUMN: Record<string, string> = {
   appointments: '',
@@ -15,6 +16,7 @@ const QUOTA_COLUMN: Record<string, string> = {
 };
 
 const STORAGE_BYTES_PER_MB = 1024 * 1024;
+const uuidSchema = z.string().uuid();
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,7 +25,11 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const clinicId = url.searchParams.get('clinic_id');
     const counterType = url.searchParams.get('type');
-    const days = Math.min(366, Math.max(1, parseInt(url.searchParams.get('days') ?? '30')));
+    const days = Math.min(366, Math.max(1, parseInt(url.searchParams.get('days') ?? '30', 10) || 30));
+
+    if (clinicId && !uuidSchema.safeParse(clinicId).success) {
+      return badRequest('Invalid clinic ID');
+    }
 
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
@@ -38,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (counterType) query = query.eq('counter_type', counterType);
 
     const { data, error } = await query;
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to load usage metrics');
 
     const [subscriptionsResult, plansResult] = await Promise.all([
       supabase.from('subscriptions').select('clinic_id, plan_id, status'),

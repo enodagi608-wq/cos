@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { unauthorized, forbidden, badRequest } from './errors';
 
@@ -20,17 +21,31 @@ export async function requireClinicAccess(clinicId?: string) {
 
   if (!internalUser) throw await forbidden('No associated internal user');
 
-  if (clinicId) {
+  let targetClinicId = clinicId;
+  if (!targetClinicId) {
+    try {
+      const cookieStore = await cookies();
+      targetClinicId = cookieStore.get('cos-active-clinic')?.value || undefined;
+    } catch {
+      targetClinicId = undefined;
+    }
+  }
+
+  if (targetClinicId) {
     const { data: membership } = await supabase
       .from('clinic_users')
       .select('role')
-      .eq('clinic_id', clinicId)
+      .eq('clinic_id', targetClinicId)
       .eq('user_id', internalUser.id)
       .eq('status', 'active')
-      .single();
+      .maybeSingle();
 
-    if (!membership) throw await forbidden('No access to this clinic');
-    return { supabase, user, role: membership.role, clinicId, internalUserId: internalUser.id };
+    if (membership) {
+      return { supabase, user, role: membership.role, clinicId: targetClinicId, internalUserId: internalUser.id };
+    }
+    if (clinicId) {
+      throw await forbidden('No access to this clinic');
+    }
   }
 
   const { data: membership } = await supabase

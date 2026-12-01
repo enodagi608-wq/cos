@@ -2,6 +2,8 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
+import { sanitizePostgrestTerm } from '@/lib/api/security';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 
 interface SearchItem {
   id: string;
@@ -19,10 +21,11 @@ interface SearchResponse {
 }
 
 export async function GET(request: NextRequest) {
+  rateLimitOrThrow(request, 'clinic-search', 60, 60_000);
   const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q');
+  const q = sanitizePostgrestTerm(searchParams.get('q'));
 
   if (!q || q.length < 2) {
     return NextResponse.json({ patients: [], doctors: [], services: [], appointments: [] } satisfies SearchResponse);

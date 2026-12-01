@@ -7,8 +7,26 @@ export async function middleware(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+  const pathname = request.nextUrl.pathname;
+  const isStaticOrLogin =
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/api/auth/login') ||
+    pathname.startsWith('/_next') ||
+    pathname === '/favicon.ico';
+
+  // Fail closed if auth configuration is missing
   if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn('[admin-middleware] NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY is not defined. Skipping auth check.');
+    if (pathname.startsWith('/api')) {
+      return NextResponse.json(
+        { code: 'AUTH_UNCONFIGURED', message: 'Authentication service unavailable' },
+        { status: 503 },
+      );
+    }
+    if (!pathname.startsWith('/login')) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      return NextResponse.redirect(url);
+    }
     return supabaseResponse;
   }
 
@@ -35,12 +53,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-  const isPublic =
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/api') ||
-    pathname === '/favicon.ico';
+  const isPublic = isStaticOrLogin || pathname.startsWith('/api');
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
@@ -55,18 +68,19 @@ export async function middleware(request: NextRequest) {
       .eq('auth_uid', user.id)
       .maybeSingle();
 
-    const memberships = internalUser
+    const platformStaff = internalUser
       ? (
           await supabase
-            .from('clinic_users')
+            .from('platform_staff')
             .select('role')
             .eq('user_id', internalUser.id)
+            .eq('status', 'active')
+            .maybeSingle()
         ).data
       : null;
 
-    const isStaff = (memberships ?? []).some(
-      (m) => m.role === 'super_admin' || m.role === 'support',
-    );
+    const isStaff =
+      platformStaff?.role === 'super_admin' || platformStaff?.role === 'support';
 
     if (!isStaff) {
       const url = request.nextUrl.clone();

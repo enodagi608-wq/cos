@@ -3,16 +3,20 @@ export const runtime = 'nodejs';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireClinicAccess, parseBody } from '@/lib/api/utils';
+import { assertSameOrigin, sanitizePostgrestTerm } from '@/lib/api/security';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
+import { can, type UserRole } from '@/lib/permissions/roles';
 import { patientSchema } from '@/lib/validators/patient';
-import { fromZodError, conflict } from '@/lib/api/errors';
+import { fromZodError, conflict, forbidden } from '@/lib/api/errors';
 import { writeAuditLog } from '@/lib/audit';
 import { enforceQuota, trackUsage, QuotaExceededError } from '@/lib/billing/enforce';
 
 export async function GET(request: NextRequest) {
+  rateLimitOrThrow(request, 'patients-list', 60, 60_000);
   const { supabase, clinicId, role } = await requireClinicAccess();
 
   const { searchParams } = new URL(request.url);
-  const q = searchParams.get('q');
+  const q = sanitizePostgrestTerm(searchParams.get('q'));
   const status = searchParams.get('status');
   const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
   const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('page_size') ?? '20', 10)));
@@ -54,14 +58,20 @@ export async function GET(request: NextRequest) {
     .range(from, to);
 
   if (error) {
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: error.message }, { status: 500 });
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to load patients' }, { status: 500 });
   }
 
   return NextResponse.json({ data: data ?? [], total: count ?? 0, page, page_size: pageSize });
 }
 
 export async function POST(request: NextRequest) {
+  assertSameOrigin(request);
+  rateLimitOrThrow(request, 'patients-create', 30, 60_000);
   const { supabase, clinicId, role } = await requireClinicAccess();
+
+  if (!can(role as UserRole).manage('patient') && !can(role as UserRole).create('patient')) {
+    return forbidden('Your role cannot create patient records');
+  }
 
   const body = await parseBody<Record<string, unknown>>(request);
 
@@ -154,7 +164,7 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ code: 'INTERNAL_ERROR', message: error.message }, { status: 500 });
+    return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Failed to create patient' }, { status: 500 });
   }
 
   await trackUsage(clinicId, 'patients');

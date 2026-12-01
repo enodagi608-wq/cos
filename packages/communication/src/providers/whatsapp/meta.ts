@@ -46,11 +46,16 @@ export class MetaWhatsAppProvider implements IWhatsAppProvider {
     }
   }
 
+  private formatRecipient(phone: string): string {
+    const digits = phone.replace(/[^\d]/g, '');
+    return digits || phone.trim();
+  }
+
   async sendTemplate(options: SendOptions): Promise<SendResult> {
     const [templateName, ...langParts] = (options.templateId ?? '').split('|');
     return this.postMessage({
       messaging_product: 'whatsapp',
-      to: options.to,
+      to: this.formatRecipient(options.to),
       type: 'template',
       template: {
         name: templateName || undefined,
@@ -62,7 +67,7 @@ export class MetaWhatsAppProvider implements IWhatsAppProvider {
   async sendText(options: SendOptions): Promise<SendResult> {
     return this.postMessage({
       messaging_product: 'whatsapp',
-      to: options.to,
+      to: this.formatRecipient(options.to),
       type: 'text',
       text: { body: options.body },
     });

@@ -22,6 +22,7 @@ export default function AddServicesPage() {
     { name: '', duration: '30', price: '', category: '' },
   ]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const updateService = (index: number, field: keyof ServiceEntry, value: string) => {
     setServices((prev) => prev.map((s, i) => (i === index ? { ...s, [field]: value } : s)));
@@ -37,35 +38,54 @@ export default function AddServicesPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setLoading(true);
 
-    const validServices = services.filter((s) => s.name.trim());
-
-    await fetch('/api/services/bulk', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ services: validServices }),
-    });
-
-    router.push('/onboarding/invite-staff');
+    try {
+      const validServices = services.filter((s) => s.name.trim());
+      if (validServices.length > 0) {
+        const res = await fetch('/api/services/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ services: validServices }),
+        });
+        if (!res.ok) {
+          const json = (await res.json().catch(() => ({}))) as { message?: string };
+          setError(json.message || t('common.error'));
+          return;
+        }
+      }
+      router.push('/onboarding/invite-staff');
+    } catch {
+      setError(t('common.error'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <Card className="border border-slate-200 shadow-md shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none" title={t('onboarding.addServices.title')} description={t('onboarding.addServices.description')}>
+    <Card
+      className="border border-slate-200 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+      title={t('onboarding.addServices.title')}
+      description={t('onboarding.addServices.description')}
+    >
       <form onSubmit={handleSubmit} className="space-y-6">
         {services.map((service, index) => (
-          <div key={index} className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">
+          <div
+            key={index}
+            className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-[#0F172A]">
+              <span className="text-sm font-medium text-slate-900 dark:text-white">
                 {t('onboarding.addServices.serviceNumber', { number: index + 1 })}
               </span>
               {services.length > 1 && (
-                <Button variant="ghost" size="sm" onClick={() => removeService(index)}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => removeService(index)}>
                   {t('common.remove')}
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Input
                 label={t('onboarding.addServices.name')}
                 value={service.name}
@@ -99,12 +119,18 @@ export default function AddServicesPage() {
           </div>
         ))}
 
-        <Button variant="secondary" className="w-full" onClick={addService}>
+        <Button type="button" variant="secondary" className="w-full" onClick={addService}>
           {t('onboarding.addServices.addAnother')}
         </Button>
 
+        {error && (
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+            {error}
+          </p>
+        )}
+
         <div className="flex justify-between">
-          <Button variant="ghost" onClick={() => router.push('/onboarding/add-doctors')}>
+          <Button type="button" variant="ghost" onClick={() => router.push('/onboarding/add-doctors')}>
             {t('common.back')}
           </Button>
           <Button type="submit" loading={loading}>

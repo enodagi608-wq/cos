@@ -91,17 +91,17 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
   }
 
   const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500';
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500';
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('title')}>
       <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-        <BellRing className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('title')}
+        <BellRing className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('title')}
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{t('hint', { service: serviceName })}</p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="wl_first_name" className="block text-xs font-medium text-slate-700 dark:text-slate-300">{t('firstName')} *</label>
             <input
@@ -165,7 +165,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
               type="checkbox"
               checked={consentTreatment}
               onChange={e => setConsentTreatment(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 dark:border-slate-700"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700"
             />
             <span>{t('consentTreatment')}</span>
           </label>
@@ -175,7 +175,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
               type="checkbox"
               checked={consentDataProcessing}
               onChange={e => setConsentDataProcessing(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 dark:border-slate-700"
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700"
             />
             <span>{t('consentDataProcessing')}</span>
           </label>
@@ -193,7 +193,7 @@ export function WaitlistCard({ clinicSlug, doctorId, serviceId, serviceName }: W
         <button
           type="submit"
           disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5E6B] disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {t('join')}

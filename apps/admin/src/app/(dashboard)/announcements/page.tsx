@@ -111,7 +111,7 @@ export default function AnnouncementsPage() {
         description="Platform-wide notices shown in the web app (Arabic + English)"
         actions={
           <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" /> New announcement
+            <Plus className="me-2 h-4 w-4" /> New announcement
           </Button>
         }
       />
@@ -124,48 +124,50 @@ export default function AnnouncementsPage() {
         ) : data.data.length === 0 ? (
           <p className="text-sm text-[#64748B]">No announcements.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
-                <th className="pb-2 pr-4">Title</th>
-                <th className="pb-2 pr-4">Severity</th>
-                <th className="pb-2 pr-4">Status</th>
-                <th className="pb-2 pr-4">Window</th>
-                <th className="pb-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.data.map((a) => (
-                <tr key={a.id} className="border-b border-[#1E293B]/50 last:border-0">
-                  <td className="py-2.5 pr-4">
-                    <p className="text-[#F1F5F9]">{a.title}</p>
-                    <p className="text-xs text-[#64748B]">{a.title_ar}</p>
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <Badge variant={SEVERITY_VARIANT[a.severity] ?? 'default'}>{a.severity}</Badge>
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <Badge variant={a.is_active ? 'success' : 'default'}>
-                      {a.is_active ? 'active' : 'inactive'}
-                    </Badge>
-                  </td>
-                  <td className="py-2.5 pr-4 text-xs text-[#94A3B8]">
-                    {formatDate(a.starts_at)} → {formatDate(a.ends_at)}
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="secondary" onClick={() => openEdit(a)}>
-                        <Pencil className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button size="sm" variant="ghost" onClick={() => deleteMutation.mutate(a.id)}>
-                        <Trash2 className="h-3.5 w-3.5 text-[#F87171]" />
-                      </Button>
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-start text-sm">
+              <thead>
+                <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
+                  <th className="pb-2 pe-4">Title</th>
+                  <th className="pb-2 pe-4">Severity</th>
+                  <th className="pb-2 pe-4">Status</th>
+                  <th className="pb-2 pe-4">Window</th>
+                  <th className="pb-2 text-end">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.data.map((a) => (
+                  <tr key={a.id} className="border-b border-[#1E293B]/50 last:border-0">
+                    <td className="py-2.5 pe-4">
+                      <p className="text-[#F1F5F9]">{a.title}</p>
+                      <p className="text-xs text-[#64748B]">{a.title_ar}</p>
+                    </td>
+                    <td className="py-2.5 pe-4">
+                      <Badge variant={SEVERITY_VARIANT[a.severity] ?? 'default'}>{a.severity}</Badge>
+                    </td>
+                    <td className="py-2.5 pe-4">
+                      <Badge variant={a.is_active ? 'success' : 'default'}>
+                        {a.is_active ? 'active' : 'inactive'}
+                      </Badge>
+                    </td>
+                    <td className="py-2.5 pe-4 text-xs tabular-nums text-[#94A3B8]">
+                      {formatDate(a.starts_at)} → {formatDate(a.ends_at)}
+                    </td>
+                    <td className="py-2.5 text-end">
+                      <div className="inline-flex gap-2">
+                        <Button size="sm" variant="secondary" onClick={() => openEdit(a)}>
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => deleteMutation.mutate(a.id)}>
+                          <Trash2 className="h-3.5 w-3.5 text-[#F87171]" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
 
@@ -213,7 +215,7 @@ export default function AnnouncementsPage() {
               type="checkbox"
               checked={form.is_active}
               onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
-              className="h-4 w-4 accent-[#3B82F6]"
+              className="h-4 w-4 accent-[#0E7A8B]"
             />
             Active
           </label>

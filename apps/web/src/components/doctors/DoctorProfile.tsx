@@ -50,7 +50,7 @@ export default function DoctorProfile({ doctor }: DoctorProfileProps) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold text-white shadow-sm" style={{ backgroundColor: doctor.color || '#2563EB' }}>
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold text-white shadow-sm" style={{ backgroundColor: doctor.color || '#0E7A8B' }}>
               {doctor.name.charAt(0).toUpperCase()}
             </div>
             <div>
@@ -64,7 +64,7 @@ export default function DoctorProfile({ doctor }: DoctorProfileProps) {
         </div>
         <div className="flex gap-2">
           <Button onClick={handleEdit}>
-            <Stethoscope className="mr-2 h-4 w-4" /> {t('common.edit')}
+            <Stethoscope className="me-2 h-4 w-4" /> {t('common.edit')}
           </Button>
           <Button variant="outline" onClick={() => router.push('/doctors')}>
             {t('common.back')}

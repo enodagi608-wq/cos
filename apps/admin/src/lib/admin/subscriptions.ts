@@ -126,7 +126,7 @@ export async function applySubscriptionAction(
     .update(update)
     .eq('id', action.subscriptionId);
 
-  if (updateError) return { status: 'error', message: updateError.message };
+  if (updateError) return { status: 'error', message: 'Unable to update subscription right now' };
 
   await logBillingEvent(supabase, {
     clinic_id: subscription.clinic_id,

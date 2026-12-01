@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Toast } from '@/components/ui/Toast';
 import { TableSkeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { PatientAvatar } from '@/components/ui/PatientAvatar';
 import { Users, Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Patient {
@@ -160,9 +161,7 @@ export default function PatientsPage() {
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
-                      {patient.name?.charAt(0)?.toUpperCase() ?? '?'}
-                    </div>
+                    <PatientAvatar name={patient.name} seed={patient.id} size="md" shape="rounded" />
                     <div>
                       <p className="text-sm font-semibold text-slate-900 transition-colors group-hover:text-primary-600 dark:text-white dark:group-hover:text-primary-400">
                         {patient.name}

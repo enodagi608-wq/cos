@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/Card';
 import { Modal } from '@/components/ui/Modal';
 import { Toast } from '@/components/ui/Toast';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PatientAvatar } from '@/components/ui/PatientAvatar';
 import { Calendar, Clock, User, Stethoscope, Scissors, ChevronLeft, ChevronRight, Check, Search } from 'lucide-react';
 
 interface Patient {
@@ -71,6 +72,8 @@ export default function NewAppointmentPage() {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [notes, setNotes] = useState('');
+  const [prefilledServiceId, setPrefilledServiceId] = useState<string | null>(null);
+  const [suggestedDuration, setSuggestedDuration] = useState<number | null>(null);
   const [patientResults, setPatientResults] = useState<Patient[]>([]);
   const [searchingPatients, setSearchingPatients] = useState(false);
 
@@ -80,16 +83,42 @@ export default function NewAppointmentPage() {
   const canCreate = can.manage('appointment') || can.create('patient');
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const svcParam = params.get('serviceId');
+    const durParam = Number(params.get('duration'));
+    const notesParam = params.get('notes');
+    const urgencyParam = params.get('urgency');
+
+    if (svcParam) setPrefilledServiceId(svcParam);
+    if (Number.isFinite(durParam) && durParam >= 5 && durParam <= 180) {
+      setSuggestedDuration(Math.round(durParam));
+    }
+    if (notesParam || urgencyParam) {
+      const prefix = urgencyParam ? `[Triage: ${urgencyParam.toUpperCase()}] ` : '';
+      setNotes(`${prefix}${notesParam ?? ''}`.trim());
+    }
+  }, []);
+
+  useEffect(() => {
     if (!profile?.clinic_id) return;
     fetch('/api/services?page_size=500')
       .then((r) => r.json())
-      .then((d) => { if (Array.isArray(d.data)) setServices(d.data); })
+      .then((d) => {
+        if (Array.isArray(d.data)) {
+          setServices(d.data);
+          if (prefilledServiceId) {
+            const matched = (d.data as Service[]).find((s) => s.id === prefilledServiceId);
+            if (matched) setSelectedService(matched);
+          }
+        }
+      })
       .catch(() => {});
     fetch('/api/doctors?page_size=500')
       .then((r) => r.json())
       .then((d) => { if (Array.isArray(d.data)) setDoctors(d.data); })
       .catch(() => {});
-  }, [profile]);
+  }, [profile, prefilledServiceId]);
 
   const searchPatients = async (q: string) => {
     if (!q || q.length < 2) { setPatientResults([]); return; }
@@ -157,10 +186,17 @@ export default function NewAppointmentPage() {
     }
   };
 
+  const effectiveDurationMinutes = suggestedDuration ?? selectedService?.duration_minutes ?? 30;
+
   const handleSubmit = async () => {
     if (!selectedPatient || !selectedService || !selectedSlot) return;
     setSaving(true);
     try {
+      const startMs = new Date(selectedSlot.start_time).getTime();
+      const endIso = suggestedDuration
+        ? new Date(startMs + suggestedDuration * 60_000).toISOString()
+        : selectedSlot.end_time;
+
       const res = await fetch('/api/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -169,7 +205,7 @@ export default function NewAppointmentPage() {
           doctor_id: selectedDoctor!.id,
           service_id: selectedService.id,
           start_time: selectedSlot.start_time,
-          end_time: selectedSlot.end_time,
+          end_time: endIso,
           notes,
           source: 'reception',
         }),
@@ -188,10 +224,10 @@ export default function NewAppointmentPage() {
   if (!canCreate) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#0F172A]">New Appointment</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">New Appointment</h1>
         <Card className="py-8 text-center">
-          <Calendar className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to create appointments.</p>
+          <Calendar className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to create appointments.</p>
         </Card>
       </div>
     );
@@ -200,20 +236,24 @@ export default function NewAppointmentPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">New Appointment</h1>
-        <p className="text-sm text-[#64748B]">Schedule a new appointment for a patient</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">New Appointment</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Schedule a new appointment for a patient</p>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {STEPS.map((label, i) => (
           <div key={label} className="flex items-center gap-2">
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium ${
-              i < step ? 'bg-[#22C55E] text-white' : i === step ? 'bg-[#2563EB] text-white' : 'bg-[#F1F5F9] text-[#64748B]'
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium tabular-nums ${
+              i < step
+                ? 'bg-emerald-500 text-white'
+                : i === step
+                  ? 'bg-[#0E7A8B] text-white'
+                  : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
             }`}>
               {i < step ? <Check className="h-4 w-4" /> : i + 1}
             </div>
-            <span className={`text-sm font-medium ${i === step ? 'text-[#0F172A]' : 'text-[#64748B]'}`}>{label}</span>
-            {i < STEPS.length - 1 && <div className="mx-1 h-px w-6 bg-[#E2E8F0]" />}
+            <span className={`text-sm font-medium ${i === step ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>{label}</span>
+            {i < STEPS.length - 1 && <div className="mx-1 hidden h-px w-6 bg-slate-200 dark:bg-slate-700 sm:block" />}
           </div>
         ))}
       </div>
@@ -221,15 +261,15 @@ export default function NewAppointmentPage() {
       <Card>
         {step === 0 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Select Patient</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Select Patient</h3>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
               <input
                 type="text"
                 placeholder="Search patients by name, phone, or email..."
                 value={patientSearch}
                 onChange={(e) => setPatientSearch(e.target.value)}
-                className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-10 pe-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus-visible:ring-[#3FA7B6]"
               />
             </div>
             {searchingPatients && (
@@ -244,36 +284,34 @@ export default function NewAppointmentPage() {
                   <button
                     key={p.id}
                     onClick={() => { setSelectedPatient(p); setPatientSearch(''); setPatientResults([]); }}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
-                      selectedPatient?.id === p.id ? 'border-[#2563EB] bg-[#2563EB]/5' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-start transition-colors ${
+                      selectedPatient?.id === p.id
+                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/5 dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/15'
+                        : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
                     }`}
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB]/10 text-sm font-bold text-[#2563EB]">
-                      {p.name.charAt(0).toUpperCase()}
+                    <PatientAvatar name={p.name} seed={p.id} size="sm" shape="circle" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{p.name}</p>
+                      <p className="truncate text-xs text-slate-500 tabular-nums dark:text-slate-400">{p.phone || p.email || 'No contact'}</p>
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-[#0F172A]">{p.name}</p>
-                      <p className="text-xs text-[#64748B]">{p.phone || p.email || 'No contact'}</p>
-                    </div>
-                    {selectedPatient?.id === p.id && <Check className="h-5 w-5 text-[#2563EB]" />}
+                    {selectedPatient?.id === p.id && <Check className="h-5 w-5 shrink-0 text-[#0E7A8B] dark:text-[#3FA7B6]" />}
                   </button>
                 ))}
               </div>
             )}
             {selectedPatient && patientSearch === '' && (
-              <div className="flex items-center gap-3 rounded-xl border border-[#2563EB] bg-[#2563EB]/5 p-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB]/10 text-sm font-bold text-[#2563EB]">
-                  {selectedPatient.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-[#0F172A]">{selectedPatient.name}</p>
-                  <p className="text-xs text-[#64748B]">{selectedPatient.phone || selectedPatient.email || 'No contact'}</p>
+              <div className="flex items-center gap-3 rounded-xl border border-[#0E7A8B] bg-[#0E7A8B]/5 p-3 dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/15">
+                <PatientAvatar name={selectedPatient.name} seed={selectedPatient.id} size="sm" shape="circle" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{selectedPatient.name}</p>
+                  <p className="truncate text-xs text-slate-500 tabular-nums dark:text-slate-400">{selectedPatient.phone || selectedPatient.email || 'No contact'}</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setSelectedPatient(null)}>Change</Button>
               </div>
             )}
             <Button variant="secondary" onClick={() => setNewPatientModal(true)}>
-              <User className="mr-2 h-4 w-4" />
+              <User className="me-2 h-4 w-4" />
               Create New Patient
             </Button>
           </div>
@@ -281,7 +319,7 @@ export default function NewAppointmentPage() {
 
         {step === 1 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Select Service</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Select Service</h3>
             {services.length === 0 ? (
               <Skeleton className="h-20 w-full" />
             ) : (
@@ -290,18 +328,20 @@ export default function NewAppointmentPage() {
                   <button
                     key={svc.id}
                     onClick={() => setSelectedService(svc)}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
-                      selectedService?.id === svc.id ? 'border-[#2563EB] bg-[#2563EB]/5' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-start transition-colors ${
+                      selectedService?.id === svc.id
+                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/5 dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/15'
+                        : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
                     }`}
                   >
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ backgroundColor: svc.color + '20' }}>
-                      <div className="h-3 w-3 rounded-full" style={{ backgroundColor: svc.color }} />
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: (svc.color || '#0E7A8B') + '20' }}>
+                      <div className="h-3 w-3 rounded-full" style={{ backgroundColor: svc.color || '#0E7A8B' }} />
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-[#0F172A]">{svc.name}</p>
-                      <p className="text-xs text-[#64748B]">{svc.duration_minutes} min | ${svc.price}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{svc.name}</p>
+                      <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">{svc.duration_minutes} min | ${svc.price}</p>
                     </div>
-                    {selectedService?.id === svc.id && <Check className="h-5 w-5 text-[#2563EB]" />}
+                    {selectedService?.id === svc.id && <Check className="h-5 w-5 shrink-0 text-[#0E7A8B] dark:text-[#3FA7B6]" />}
                   </button>
                 ))}
               </div>
@@ -311,7 +351,7 @@ export default function NewAppointmentPage() {
 
         {step === 2 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Select Doctor</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Select Doctor</h3>
             {doctors.length === 0 ? (
               <Skeleton className="h-20 w-full" />
             ) : (
@@ -320,20 +360,22 @@ export default function NewAppointmentPage() {
                   <button
                     key={doc.id}
                     onClick={() => setSelectedDoctor(doc)}
-                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${
-                      selectedDoctor?.id === doc.id ? 'border-[#2563EB] bg-[#2563EB]/5' : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'
+                    className={`flex w-full items-center gap-3 rounded-xl border p-3 text-start transition-colors ${
+                      selectedDoctor?.id === doc.id
+                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/5 dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/15'
+                        : 'border-slate-200 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
                     }`}
                   >
                     <div
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-white"
-                      style={{ backgroundColor: doc.color || '#2563EB' }}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                      style={{ backgroundColor: doc.color || '#0E7A8B' }}
                     >
                       {doc.name.charAt(0).toUpperCase()}
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-[#0F172A]">{doc.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{doc.name}</p>
                     </div>
-                    {selectedDoctor?.id === doc.id && <Check className="h-5 w-5 text-[#2563EB]" />}
+                    {selectedDoctor?.id === doc.id && <Check className="h-5 w-5 shrink-0 text-[#0E7A8B] dark:text-[#3FA7B6]" />}
                   </button>
                 ))}
               </div>
@@ -343,13 +385,13 @@ export default function NewAppointmentPage() {
 
         {step === 3 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Select Date & Time</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Select Date & Time</h3>
             <input
               type="date"
               value={selectedDate}
               min={new Date().toISOString().split('T')[0]}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
             />
             {loadingSlots ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -358,9 +400,9 @@ export default function NewAppointmentPage() {
                 ))}
               </div>
             ) : slots.length === 0 ? (
-              <div className="rounded-xl border border-[#E2E8F0] p-6 text-center">
-                <Clock className="mx-auto mb-2 h-8 w-8 text-[#64748B]" />
-                <p className="text-sm text-[#64748B]">No available slots for this date.</p>
+              <div className="rounded-xl border border-slate-200 p-6 text-center dark:border-slate-800">
+                <Clock className="mx-auto mb-2 h-8 w-8 text-slate-400 dark:text-slate-500" />
+                <p className="text-sm text-slate-500 dark:text-slate-400">No available slots for this date.</p>
               </div>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
@@ -371,10 +413,10 @@ export default function NewAppointmentPage() {
                     <button
                       key={i}
                       onClick={() => setSelectedSlot(slot)}
-                      className={`rounded-xl border p-2 text-center text-sm transition-colors ${
+                      className={`rounded-xl border p-2 text-center text-sm tabular-nums transition-colors ${
                         selectedSlot?.start_time === slot.start_time
-                          ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                          : 'border-[#E2E8F0] hover:border-[#2563EB] hover:bg-[#F8FAFC]'
+                          ? 'border-[#0E7A8B] bg-[#0E7A8B] text-white'
+                          : 'border-slate-200 text-slate-900 hover:border-[#0E7A8B] hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:border-[#3FA7B6] dark:hover:bg-slate-800'
                       }`}
                     >
                       <span className="font-medium">{startTime}</span>
@@ -389,47 +431,47 @@ export default function NewAppointmentPage() {
 
         {step === 4 && (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-[#0F172A]">Confirm Appointment</h3>
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Confirm Appointment</h3>
             <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3">
-                <User className="h-5 w-5 text-[#64748B]" />
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <User className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Patient</p>
-                  <p className="text-sm font-medium text-[#0F172A]">{selectedPatient?.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Patient</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{selectedPatient?.name}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3">
-                <Scissors className="h-5 w-5 text-[#64748B]" />
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <Scissors className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Service</p>
-                  <p className="text-sm font-medium text-[#0F172A]">{selectedService?.name} ({selectedService?.duration_minutes} min)</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Service</p>
+                  <p className="text-sm font-medium text-slate-900 tabular-nums dark:text-white">{selectedService?.name} ({effectiveDurationMinutes} min)</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3">
-                <Stethoscope className="h-5 w-5 text-[#64748B]" />
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <Stethoscope className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Doctor</p>
-                  <p className="text-sm font-medium text-[#0F172A]">{selectedDoctor?.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Doctor</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{selectedDoctor?.name}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-xl border border-[#E2E8F0] p-3">
-                <Calendar className="h-5 w-5 text-[#64748B]" />
+              <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                <Calendar className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" />
                 <div>
-                  <p className="text-xs text-[#64748B]">Date & Time</p>
-                  <p className="text-sm font-medium text-[#0F172A]">
-                    {selectedDate} · {selectedSlot ? new Date(selectedSlot.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''} - {selectedSlot ? new Date(selectedSlot.end_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Date & Time</p>
+                  <p className="text-sm font-medium text-slate-900 tabular-nums dark:text-white">
+                    {selectedDate} · {selectedSlot ? new Date(selectedSlot.start_time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''} - {selectedSlot ? new Date(new Date(selectedSlot.start_time).getTime() + effectiveDurationMinutes * 60_000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }) : ''}
                   </p>
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#0F172A]">Notes (optional)</label>
+                <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Notes (optional)</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
                   maxLength={2000}
                   placeholder="Any additional notes for this appointment..."
-                  className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                 />
               </div>
             </div>
@@ -442,17 +484,17 @@ export default function NewAppointmentPage() {
           variant="secondary"
           onClick={() => { if (step === 0) router.back(); else setStep((s) => s - 1); }}
         >
-          <ChevronLeft className="mr-2 h-4 w-4" />
+          <ChevronLeft className="rtl-flip me-2 h-4 w-4" />
           {step === 0 ? 'Cancel' : 'Back'}
         </Button>
         {step < STEPS.length - 1 ? (
           <Button disabled={!canProceed()} onClick={() => setStep((s) => s + 1)}>
             Next
-            <ChevronRight className="ml-2 h-4 w-4" />
+            <ChevronRight className="rtl-flip ms-2 h-4 w-4" />
           </Button>
         ) : (
           <Button disabled={!canProceed()} loading={saving} onClick={handleSubmit}>
-            <Check className="mr-2 h-4 w-4" />
+            <Check className="me-2 h-4 w-4" />
             Book Appointment
           </Button>
         )}
@@ -462,7 +504,7 @@ export default function NewAppointmentPage() {
         open={newPatientModal}
         onOpenChange={setNewPatientModal}
         title="Create New Patient"
-        description="Enter the patient&apos;s basic information to create a quick profile."
+        description="Enter the patient's basic information to create a quick profile."
       >
         <div className="space-y-4">
           <Input

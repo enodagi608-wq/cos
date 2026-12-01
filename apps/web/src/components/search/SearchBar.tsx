@@ -39,7 +39,7 @@ export function SearchBar({
       } else {
         const params = new URLSearchParams();
         if (query) params.set('q', query);
-        if (location) params.set('location', location);
+        if (location) params.set('area', location);
         router.push(`/search?${params.toString()}`);
       }
       setSubmitting(false);
@@ -78,8 +78,19 @@ export function SearchBar({
           onChange={(e) => setLocation(e.target.value)}
           placeholder={t('locationPlaceholder')}
           leftIcon={false}
+          list="lebanon-search-areas"
           className="pl-10 text-base"
         />
+        <datalist id="lebanon-search-areas">
+          <option value="Hamra, Beirut" />
+          <option value="Achrafieh, Beirut" />
+          <option value="Hazmieh" />
+          <option value="Jounieh" />
+          <option value="Jbeil (Byblos)" />
+          <option value="Tripoli" />
+          <option value="Sidon (Saida)" />
+          <option value="Zahle" />
+        </datalist>
       </div>
 
       <div className="flex items-end gap-2 sm:flex-col sm:w-auto sm:items-stretch">

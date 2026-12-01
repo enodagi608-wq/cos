@@ -1,9 +1,14 @@
-export const runtime = 'nodejs';
-
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/admin/auth';
+import {
+  assertAdminJsonRequest,
+  assertAdminOrigin,
+  requireAdmin,
+  requireSuperAdmin,
+} from '@/lib/admin/auth';
 import { maintenanceSchema, impersonateSchema } from '@/lib/admin/validators';
 import { fromZodError, badRequest } from '@/lib/admin/errors';
+
+export const runtime = 'nodejs';
 
 export async function GET() {
   try {
@@ -16,9 +21,7 @@ export async function GET() {
     ]);
 
     if (statusResult.error || eventsResult.error || sessionsResult.error) {
-      return badRequest(
-        'Unable to load system metadata',
-      );
+      return badRequest('Unable to load system metadata');
     }
 
     return NextResponse.json({
@@ -34,7 +37,10 @@ export async function GET() {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const { supabase, user } = await requireAdmin();
+    assertAdminOrigin(request);
+    assertAdminJsonRequest(request);
+    const { supabase, user } = await requireSuperAdmin();
+
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 
@@ -76,7 +82,7 @@ export async function PATCH(request: NextRequest) {
         .single();
     }
 
-    if (result.error) return badRequest(result.error.message);
+    if (result.error) return badRequest('Unable to update system status');
 
     await supabase.from('platform_events').insert({
       event_type: 'system_status_updated',
@@ -94,7 +100,10 @@ export async function PATCH(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase } = await requireAdmin();
+    assertAdminOrigin(request);
+    assertAdminJsonRequest(request);
+    const { supabase } = await requireSuperAdmin();
+
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 

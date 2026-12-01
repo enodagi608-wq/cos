@@ -47,7 +47,7 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16">
       {/* Cover */}
-      <div className="relative mt-4 h-44 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 sm:h-60 shadow-xs">
+      <div className="relative mt-4 h-44 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E7A8B] to-[#0B5E6B] sm:h-60 shadow-xs">
         {profile.cover_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -74,7 +74,7 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
               className="h-16 w-16 rounded-xl border border-slate-200 bg-white object-cover shadow-xs dark:border-slate-800 dark:bg-slate-900"
             />
           ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-blue-600 text-xl font-bold text-white shadow-xs">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#0E7A8B] text-xl font-bold text-white shadow-xs">
               {profile.name.charAt(0)}
             </div>
           )}
@@ -95,23 +95,23 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
         </div>
         <Link
           href={`/clinic/${profile.slug}/book`}
-          className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+          className="inline-flex items-center justify-center rounded-xl bg-[#0E7A8B] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5E6B]"
         >
           {t('bookNow')}
         </Link>
       </div>
 
       {/* Contact + Hours */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('contact')}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Phone className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('contact')}
+            <Phone className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('contact')}
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
             {profile.phone && (
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-                <a href={`tel:${profile.phone}`} dir="ltr" className="hover:text-blue-600 dark:hover:text-blue-400">{profile.phone}</a>
+                <a href={`tel:${profile.phone}`} dir="ltr" className="hover:text-[#0E7A8B] dark:hover:text-[#3FA7B6]">{profile.phone}</a>
               </li>
             )}
             {profile.whatsapp_phone && (
@@ -131,7 +131,13 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
             {profile.email && (
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-                <a href={`mailto:${profile.email}`} dir="ltr" className="break-all hover:text-blue-600 dark:hover:text-blue-400">{profile.email}</a>
+                <a href={`mailto:${profile.email}`} dir="ltr" className="break-all hover:text-[#0E7A8B] dark:hover:text-[#3FA7B6]">{profile.email}</a>
+              </li>
+            )}
+            {(profile.address || profile.city) && (
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+                <span>{[profile.address, profile.city, profile.country].filter(Boolean).join(', ')}</span>
               </li>
             )}
           </ul>
@@ -139,23 +145,10 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
 
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('workingHours')}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('workingHours')}
+            <Clock className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('workingHours')}
           </h2>
           <div className="mt-3">
             <WorkingHoursList hours={profile.working_hours} />
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('map')}>
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('location')}
-          </h2>
-          <div className="mt-3 flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center dark:border-slate-700 dark:bg-slate-800/50">
-            <MapPin className="h-8 w-8 text-slate-400 dark:text-slate-500" aria-hidden="true" />
-            <p className="mt-2 px-4 text-xs text-slate-600 dark:text-slate-300">
-              {[profile.address, profile.city].filter(Boolean).join(', ')}
-            </p>
-            <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">{t('mapComingSoon')}</p>
           </div>
         </section>
       </div>
@@ -172,11 +165,11 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
       {profile.languages.length > 0 && (
         <section className="mt-6" aria-label={t('languages')}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Languages className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('languages')}
+            <Languages className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('languages')}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {profile.languages.map(lang => (
-              <span key={lang} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span key={lang} className="rounded-xl bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {lang}
               </span>
             ))}
@@ -188,14 +181,14 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
       {profile.specialties.length > 0 && (
         <section className="mt-6" aria-label={t('specialties')}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('specialties')}
+            <Briefcase className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('specialties')}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
             {profile.specialties.map(s => (
               <Link
                 key={s.id}
                 href={`/clinic/${profile.slug}/book?specialty=${encodeURIComponent(s.id)}`}
-                className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-900/40"
+                className="rounded-xl border border-[#0E7A8B]/25 bg-[#0E7A8B]/8 px-3 py-1 text-xs font-medium text-[#0E7A8B] transition-colors hover:bg-[#0E7A8B]/15 dark:border-[#3FA7B6]/30 dark:bg-[#0E7A8B]/15 dark:text-[#3FA7B6] dark:hover:bg-[#0E7A8B]/25"
               >
                 {s.name}
               </Link>
@@ -207,7 +200,7 @@ export default async function ClinicPage({ params }: ClinicPageProps) {
       {/* Doctors */}
       <section className="mt-8" aria-label={t('doctors')}>
         <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-          <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('doctors')}
+          <Users className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('doctors')}
         </h2>
         {profile.doctors.length === 0 ? (
           <p className="mt-3 text-sm text-slate-400 dark:text-slate-500">{t('noDoctors')}</p>

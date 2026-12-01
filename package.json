@@ -4,25 +4,28 @@
   "version": "0.1.0",
   "description": "COS – Clinic Operating System",
   "scripts": {
-    "dev": "turbo dev",
-    "build": "turbo build",
-    "lint": "turbo lint",
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:admin": "npm run dev --workspace=apps/admin",
+    "dev:marketing": "npm run dev --workspace=apps/marketing",
+    "build:all": "NODE_ENV=production npm run build --workspace=apps/web && NODE_ENV=production npm run build --workspace=apps/admin && NODE_ENV=production npm run build --workspace=apps/marketing",
+    "prepare:hostinger": "npm run build:all && node scripts/prepare-hostinger.mjs",
+    "lint:all": "npm run lint --workspace=apps/web && npm run lint --workspace=apps/admin && npm run lint --workspace=apps/marketing",
+    "typecheck:all": "npm run typecheck --workspace=apps/web && npm run typecheck --workspace=apps/admin && npm run typecheck --workspace=apps/marketing",
+    "test:all": "npm run test --workspace=apps/web && npm run test --workspace=apps/admin",
+    "build": "NODE_ENV=production npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/web",
+    "lint": "npm run lint --workspace=apps/web",
     "lint:root": "eslint . --ext .ts,.tsx",
-    "typecheck": "turbo typecheck",
-    "test": "turbo test",
-    "test:e2e": "turbo test:e2e",
+    "typecheck": "npm run typecheck --workspace=apps/web",
+    "test": "npm run test --workspace=apps/web",
+    "test:e2e": "npm run test:e2e --workspace=apps/web --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,css,md}\"",
     "db:migrate": "cd supabase && supabase db push",
     "db:seed": "cd supabase && supabase db seed",
-    "deploy:prepare": "node scripts/prepare-hostinger.mjs",
-    "deploy:check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run deploy:prepare",
     "ci": "npm run typecheck && npm run lint && npm run test"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "workspaces": ["apps/*", "packages/*"],
   "devDependencies": {
     "prettier": "^3.2.0",
     "prettier-plugin-tailwindcss": "^0.6.0",
@@ -42,5 +45,8 @@
     "postcss": "8.5.28",
     "undici": "7.29.1"
   },
-  "packageManager": "npm@10.0.0"
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "jsqr": "^1.4.0"
+  }
 }

@@ -44,7 +44,7 @@ export function ConfirmDialog({
     ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
     : variant === 'warning'
       ? 'bg-amber-500 hover:bg-amber-600 focus:ring-amber-400'
-      : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500';
+      : 'bg-[#0E7A8B] hover:bg-[#0B5E6B] focus:ring-[#0E7A8B]';
 
   return (
     <div

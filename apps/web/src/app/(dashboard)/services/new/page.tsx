@@ -41,7 +41,7 @@ export default function NewServicePage() {
     after_buffer_minutes: 0,
     price: 0,
     tax_percent: 0,
-    color: '#3B82F6',
+    color: '#0E7A8B',
     category_id: null,
     is_active: true,
     booking_visibility: 'visible',
@@ -72,10 +72,10 @@ export default function NewServicePage() {
   if (!canCreate) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#0F172A]">Add Service</h1>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Add Service</h1>
         <Card className="py-8 text-center">
-          <Stethoscope className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to add services.</p>
+          <Stethoscope className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to add services.</p>
         </Card>
       </div>
     );
@@ -141,8 +141,8 @@ export default function NewServicePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">Add Service</h1>
-        <p className="text-sm text-[#64748B]">Create a new service offering</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Add Service</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Create a new service offering</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -164,14 +164,14 @@ export default function NewServicePage() {
             />
           </div>
           <div className="mt-4 space-y-1.5">
-            <label className="text-sm font-medium text-[#0F172A]">Description</label>
+            <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Description</label>
             <textarea
               value={form.description ?? ''}
               onChange={(e) => handleChange('description', e.target.value)}
               rows={3}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
             />
-            {errors.description && <p className="text-sm text-[#EF4444]">{errors.description}</p>}
+            {errors.description && <p className="text-sm text-red-500">{errors.description}</p>}
           </div>
         </Card>
 
@@ -242,14 +242,14 @@ export default function NewServicePage() {
           <div className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#0F172A]">Category</label>
+                <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Category</label>
                 {loadingCategories ? (
                   <Skeleton className="h-10 w-full" />
                 ) : (
                   <select
                     value={form.category_id ?? ''}
                     onChange={(e) => handleChange('category_id', e.target.value || null)}
-                    className="flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                   >
                     <option value="">No category</option>
                     {categories.map((cat) => (
@@ -269,24 +269,24 @@ export default function NewServicePage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-[#0F172A]">Booking Visibility</label>
+                <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Booking Visibility</label>
                 <select
                   value={form.booking_visibility}
                   onChange={(e) => handleChange('booking_visibility', e.target.value)}
-                  className="flex h-10 w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                 >
                   <option value="visible">Visible</option>
                   <option value="hidden">Hidden</option>
                 </select>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 pt-6">
+              <label className="flex cursor-pointer items-center gap-2 pt-2 md:pt-6">
                 <input
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => handleChange('is_active', e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
                 />
-                <span className="text-sm text-[#0F172A]">Active</span>
+                <span className="text-sm text-slate-900 dark:text-slate-100">Active</span>
               </label>
             </div>
           </div>
@@ -295,12 +295,12 @@ export default function NewServicePage() {
         <Card title="Additional">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-sm font-medium text-[#0F172A]">Required Documents</label>
+              <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Required Documents</label>
               <textarea
                 value={form.required_documents ?? ''}
                 onChange={(e) => handleChange('required_documents', e.target.value)}
                 rows={2}
-                className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                 placeholder="List required documents, one per line"
               />
             </div>
@@ -309,9 +309,9 @@ export default function NewServicePage() {
                 type="checkbox"
                 checked={form.requires_consent}
                 onChange={(e) => handleChange('requires_consent', e.target.checked)}
-                className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+                className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
               />
-              <span className="text-sm text-[#0F172A]">Requires patient consent</span>
+              <span className="text-sm text-slate-900 dark:text-slate-100">Requires patient consent</span>
             </label>
           </div>
         </Card>

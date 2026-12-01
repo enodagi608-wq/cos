@@ -6,6 +6,11 @@ import { fromZodError, unauthorized, badRequest, notFound, conflict, internalErr
 import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 import { assertJsonRequest, assertSameOrigin } from '@/lib/api/security';
 import { verifySlotAvailability } from '@/lib/public/booking';
+import { notifyPatientOnAppointmentStatusChange } from '@/lib/communication/status-notifications';
+import {
+  cancelPendingAppointmentReminders,
+  scheduleAppointmentReminders,
+} from '@/lib/communication/schedule-reminders';
 
 export const runtime = 'nodejs';
 
@@ -89,6 +94,30 @@ export async function POST(
       .eq('id', appointmentId);
 
     if (updateError) return internalError(updateError.message);
+
+    try {
+      await notifyPatientOnAppointmentStatusChange(serviceClient, {
+        clinicId: appointment.clinic_id,
+        appointmentId,
+        fromStatus: appointment.status,
+        toStatus: 'rescheduled',
+        startTime: start.toISOString(),
+        patientId: appointment.patient_id,
+        doctorId: appointment.doctor_id,
+        serviceId: appointment.service_id,
+        appointmentNumber: appointment.appointment_number ?? null,
+      });
+      await cancelPendingAppointmentReminders(serviceClient, appointment.clinic_id, appointmentId, 'Patient rescheduled');
+      await scheduleAppointmentReminders(serviceClient, {
+        clinicId: appointment.clinic_id,
+        appointmentId,
+        patientId: appointment.patient_id,
+        startTime: start.toISOString(),
+        status: appointment.status,
+      });
+    } catch {
+      // Non-fatal.
+    }
 
     return NextResponse.json({
       data: {

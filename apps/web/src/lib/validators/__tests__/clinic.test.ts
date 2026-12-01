@@ -46,11 +46,64 @@ describe('clinicSettingsSchema', () => {
   it('accepts optional fields', () => {
     const result = clinicSettingsSchema.safeParse({
       name: 'Clinic',
-      timezone: 'UTC',
+      timezone: 'Asia/Beirut',
       currency: 'USD',
       language: 'en',
     });
     expect(result.success).toBe(true);
+  });
+
+  it('accepts valid Lebanon GPS coordinates', () => {
+    const result = clinicSettingsSchema.safeParse({
+      name: 'Beirut Medical Center',
+      country: 'Lebanon',
+      governorate: 'Beirut',
+      area: 'Hamra',
+      city: 'Hamra',
+      map_lat: 33.8966,
+      map_lng: 35.4823,
+      timezone: 'Asia/Beirut',
+      currency: 'USD',
+      language: 'en',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects out-of-Lebanon GPS coordinates', () => {
+    const result = clinicSettingsSchema.safeParse({
+      name: 'Paris Clinic',
+      country: 'Lebanon',
+      map_lat: 48.8566,
+      map_lng: 2.3522,
+      timezone: 'Asia/Beirut',
+      currency: 'USD',
+      language: 'en',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects unpaired GPS coordinates (latitude without longitude)', () => {
+    const result = clinicSettingsSchema.safeParse({
+      name: 'Half Coord Clinic',
+      country: 'Lebanon',
+      map_lat: 33.8966,
+      map_lng: null,
+      timezone: 'Asia/Beirut',
+      currency: 'USD',
+      language: 'en',
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects non-Lebanon country', () => {
+    const result = clinicSettingsSchema.safeParse({
+      name: 'Outside Clinic',
+      country: 'France',
+      timezone: 'Asia/Beirut',
+      currency: 'USD',
+      language: 'en',
+    });
+    expect(result.success).toBe(false);
   });
 });
 

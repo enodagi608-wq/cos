@@ -197,7 +197,7 @@ export default function ServicesPage() {
         <h2 className="text-lg font-semibold text-slate-900 dark:text-white">{t('services.categories') || 'Categories'}</h2>
         {canCreate && (
           <Button size="sm" onClick={openCreateCategory}>
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus className="me-1 h-4 w-4" />
             Add
           </Button>
         )}
@@ -212,9 +212,9 @@ export default function ServicesPage() {
         <div className="space-y-1">
           <button
             onClick={() => setSelectedCategoryId(null)}
-            className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+            className={`w-full rounded-xl px-3 py-2 text-start text-sm transition-colors ${
               selectedCategoryId === null
-                ? 'bg-primary-50 text-primary-600 font-semibold dark:bg-primary-950/40 dark:text-primary-400'
+                ? 'bg-[#0E7A8B]/10 font-semibold text-[#0E7A8B] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'
             }`}
           >
@@ -225,23 +225,23 @@ export default function ServicesPage() {
               key={cat.id}
               className={`group flex items-center justify-between rounded-xl transition-colors ${
                 selectedCategoryId === cat.id
-                  ? 'bg-primary-50 dark:bg-primary-950/40'
+                  ? 'bg-[#0E7A8B]/10 dark:bg-[#0E7A8B]/20'
                   : 'hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
               <button
                 onClick={() => setSelectedCategoryId(cat.id)}
-                className="flex flex-1 items-center gap-2.5 px-3 py-2 text-left"
+                className="flex flex-1 items-center gap-2.5 px-3 py-2 text-start"
               >
                 <Circle className="h-3 w-3 shrink-0" fill={cat.color} stroke="none" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-slate-900 dark:text-white">{cat.name}</p>
                   <p className="truncate text-xs text-slate-500 dark:text-slate-400">{cat.name_ar}</p>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{services.filter((s) => s.category_id === cat.id).length}</span>
+                <span className="text-xs text-slate-500 tabular-nums dark:text-slate-400">{services.filter((s) => s.category_id === cat.id).length}</span>
               </button>
               {canEdit && (
-                <div className="hidden shrink-0 items-center gap-0.5 pr-1 group-hover:flex">
+                <div className="hidden shrink-0 items-center gap-0.5 pe-1 group-hover:flex">
                   <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); openEditCategory(cat); }}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
@@ -272,7 +272,7 @@ export default function ServicesPage() {
         </div>
         {canCreate && (
           <Button onClick={() => router.push('/services/new')} className="shadow-sm">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             Add Service
           </Button>
         )}
@@ -289,57 +289,59 @@ export default function ServicesPage() {
         </Card>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
-                <th className="px-4 py-3.5">{t('common.name') || 'Name'}</th>
-                <th className="px-4 py-3.5">{t('common.duration') || 'Duration'}</th>
-                <th className="px-4 py-3.5">{t('common.price') || 'Price'}</th>
-                <th className="px-4 py-3.5">{t('common.status') || 'Status'}</th>
-                <th className="px-4 py-3.5">{t('common.visibility') || 'Visibility'}</th>
-                {(canEdit || canDelete) && <th className="px-4 py-3.5 text-right">{t('common.actions') || 'Actions'}</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {filteredServices.map((svc) => (
-                <tr key={svc.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-3">
-                      <div className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: svc.color || '#3B82F6' }} />
-                      <div>
-                        <p className="text-sm font-medium text-slate-900 dark:text-white">{svc.name}</p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{svc.name_ar}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5 text-sm text-slate-500 dark:text-slate-400">{svc.duration_minutes} min</td>
-                  <td className="px-4 py-3.5 text-sm font-semibold text-slate-900 dark:text-white">${svc.price.toFixed(2)}</td>
-                  <td className="px-4 py-3.5">
-                    <Badge variant={svc.is_active ? 'success' : 'warning'} size="sm">
-                      {svc.is_active ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3.5 text-sm capitalize text-slate-500 dark:text-slate-400">{svc.booking_visibility}</td>
-                  {(canEdit || canDelete) && (
-                    <td className="px-4 py-3.5 text-right">
-                      <div className="flex justify-end gap-1">
-                        {canEdit && (
-                          <Button variant="ghost" size="icon" onClick={() => router.push(`/services/${svc.id}/edit`)}>
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                        )}
-                        {canDelete && (
-                          <Button variant="ghost" size="icon" onClick={() => setDeleteConfirm({ type: 'service', id: svc.id, name: svc.name })}>
-                            <Trash2 className="h-4 w-4 text-red-500" />
-                          </Button>
-                        )}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px]">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-start text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+                  <th className="px-4 py-3.5">{t('common.name') || 'Name'}</th>
+                  <th className="px-4 py-3.5">{t('common.duration') || 'Duration'}</th>
+                  <th className="px-4 py-3.5">{t('common.price') || 'Price'}</th>
+                  <th className="px-4 py-3.5">{t('common.status') || 'Status'}</th>
+                  <th className="px-4 py-3.5">{t('common.visibility') || 'Visibility'}</th>
+                  {(canEdit || canDelete) && <th className="px-4 py-3.5 text-end">{t('common.actions') || 'Actions'}</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {filteredServices.map((svc) => (
+                  <tr key={svc.id} className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: svc.color || '#0E7A8B' }} />
+                        <div>
+                          <p className="text-sm font-medium text-slate-900 dark:text-white">{svc.name}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{svc.name_ar}</p>
+                        </div>
                       </div>
                     </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    <td className="px-4 py-3.5 text-sm text-slate-500 tabular-nums dark:text-slate-400">{svc.duration_minutes} min</td>
+                    <td className="px-4 py-3.5 text-sm font-semibold text-slate-900 tabular-nums dark:text-white">${svc.price.toFixed(2)}</td>
+                    <td className="px-4 py-3.5">
+                      <Badge variant={svc.is_active ? 'success' : 'warning'} size="sm">
+                        {svc.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3.5 text-sm capitalize text-slate-500 dark:text-slate-400">{svc.booking_visibility}</td>
+                    {(canEdit || canDelete) && (
+                      <td className="px-4 py-3.5 text-end">
+                        <div className="flex justify-end gap-1">
+                          {canEdit && (
+                            <Button variant="ghost" size="icon" onClick={() => router.push(`/services/${svc.id}/edit`)}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {canDelete && (
+                            <Button variant="ghost" size="icon" onClick={() => setDeleteConfirm({ type: 'service', id: svc.id, name: svc.name })}>
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
@@ -348,16 +350,18 @@ export default function ServicesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">{t('nav.services') || 'Services'}</h1>
-        <p className="text-sm text-[#64748B]">Manage your service catalog and categories</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('nav.services') || 'Services'}</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Manage your service catalog and categories</p>
       </div>
 
       {/* Mobile tabs */}
-      <div className="flex gap-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 lg:hidden">
+      <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
         <button
           onClick={() => setMobileTab('categories')}
           className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-            mobileTab === 'categories' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B]'
+            mobileTab === 'categories'
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
         >
           Categories
@@ -365,7 +369,9 @@ export default function ServicesPage() {
         <button
           onClick={() => setMobileTab('services')}
           className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-            mobileTab === 'services' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-[#64748B]'
+            mobileTab === 'services'
+              ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
         >
           Services
@@ -405,12 +411,12 @@ export default function ServicesPage() {
             required
           />
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-[#0F172A]">Description</label>
+            <label className="text-sm font-medium text-slate-900 dark:text-slate-100">Description</label>
             <textarea
               value={categoryForm.description ?? ''}
               onChange={(e) => setCategoryForm((prev) => ({ ...prev, description: e.target.value }))}
               rows={2}
-              className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -428,7 +434,7 @@ export default function ServicesPage() {
               onChange={(e) => setCategoryForm((prev) => ({ ...prev, sort_order: parseInt(e.target.value, 10) || 0 }))}
             />
           </div>
-          {categoryErrors.description && <p className="text-sm text-[#EF4444]">{categoryErrors.description}</p>}
+          {categoryErrors.description && <p className="text-sm text-red-500">{categoryErrors.description}</p>}
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="secondary" type="button" onClick={() => setCategoryModalOpen(false)}>
               Cancel
@@ -446,8 +452,8 @@ export default function ServicesPage() {
         onOpenChange={(open) => { if (!open) setDeleteConfirm(null); }}
         title={`Delete ${deleteConfirm?.type === 'category' ? 'Category' : 'Service'}`}
       >
-        <p className="text-sm text-[#64748B]">
-          Are you sure you want to delete <strong className="text-[#0F172A]">{deleteConfirm?.name}</strong>? This action cannot be undone.
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          Are you sure you want to delete <strong className="text-slate-900 dark:text-white">{deleteConfirm?.name}</strong>? This action cannot be undone.
         </p>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setDeleteConfirm(null)}>

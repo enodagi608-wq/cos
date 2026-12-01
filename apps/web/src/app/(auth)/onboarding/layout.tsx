@@ -19,10 +19,10 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
   const pathname = usePathname();
   const router = useRouter();
   const t = useTranslations();
-  const supabase = createClient();
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    const supabase = createClient();
     const checkStatus = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
@@ -40,18 +40,18 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
           return;
         }
       } catch {
-        // ignore
+        // Ignore transient checks
       } finally {
         setChecking(false);
       }
     };
-    checkStatus();
-  }, [router, supabase]);
+    void checkStatus();
+  }, [router]);
 
   if (checking) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-        <div className="text-slate-500">Loading...</div>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-sm text-slate-500 dark:text-slate-400">{t('common.loading')}</div>
       </div>
     );
   }
@@ -62,75 +62,73 @@ export default function OnboardingLayout({ children }: { children: React.ReactNo
   const activeLabel = steps[activeIndex] ? t(steps[activeIndex].label) : '';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC]">
-      <div className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:py-12">
-        <div className="mb-6 text-center">
-          <span className="inline-block rounded-full bg-blue-100/80 px-3 py-1 text-xs font-semibold text-[#2563EB]">
-            Clinic Setup
-          </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
-            {t('onboarding.title')}
-          </h1>
-          <p className="mt-1 text-sm text-[#64748B]">{t('onboarding.subtitle')}</p>
-        </div>
-
-        {/* Mobile Step Header */}
-        <div className="mb-6 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-xs sm:hidden">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#0F172A]">
-              Step {activeIndex + 1} of {steps.length}
-            </span>
-            <span className="font-medium text-[#2563EB]">{activeLabel}</span>
-          </div>
-          <div className="mt-2 h-2 rounded-full bg-[#E2E8F0]">
-            <div
-              className="h-2 rounded-full bg-[#2563EB] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Desktop / Tablet Stepper */}
-        <div className="mb-8 hidden sm:block">
-          <div className="flex items-center justify-between">
-            {steps.map((step, i) => {
-              const isCompleted = i < activeIndex;
-              const isCurrent = i === activeIndex;
-
-              return (
-                <div key={step.key} className="flex flex-col items-center">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-all ${
-                      isCompleted
-                        ? 'bg-emerald-600 text-white'
-                        : isCurrent
-                        ? 'bg-[#2563EB] text-white ring-4 ring-blue-100'
-                        : 'bg-[#E2E8F0] text-[#64748B]'
-                    }`}
-                  >
-                    {isCompleted ? <Check className="h-4 w-4" /> : i + 1}
-                  </div>
-                  <span
-                    className={`mt-2 text-xs font-medium ${
-                      isCurrent ? 'font-semibold text-[#2563EB]' : 'text-[#64748B]'
-                    }`}
-                  >
-                    {t(step.label)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-3 h-1.5 rounded-full bg-[#E2E8F0]">
-            <div
-              className="h-1.5 rounded-full bg-[#2563EB] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        {children}
+    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
+      <div className="mb-6 text-center">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#0E7A8B] dark:text-[#3FA7B6]">
+          {t('app.fullName')}
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+          {t('onboarding.title')}
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('onboarding.subtitle')}</p>
       </div>
+
+      {/* Mobile Step Header */}
+      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:hidden">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold text-slate-900 dark:text-white">
+            {activeIndex + 1} / {steps.length}
+          </span>
+          <span className="font-medium text-[#0E7A8B] dark:text-[#3FA7B6]">{activeLabel}</span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="h-2 rounded-full bg-[#0E7A8B] transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Desktop / Tablet Stepper */}
+      <div className="mb-8 hidden sm:block">
+        <div className="flex items-center justify-between">
+          {steps.map((step, i) => {
+            const isCompleted = i < activeIndex;
+            const isCurrent = i === activeIndex;
+
+            return (
+              <div key={step.key} className="flex flex-col items-center">
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-all ${
+                    isCompleted
+                      ? 'bg-emerald-600 text-white'
+                      : isCurrent
+                      ? 'bg-[#0E7A8B] text-white ring-4 ring-[#0E7A8B]/20'
+                      : 'bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                  }`}
+                >
+                  {isCompleted ? <Check className="h-4 w-4" /> : i + 1}
+                </div>
+                <span
+                  className={`mt-2 text-xs font-medium ${
+                    isCurrent ? 'font-semibold text-[#0E7A8B] dark:text-[#3FA7B6]' : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {t(step.label)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="h-1.5 rounded-full bg-[#0E7A8B] transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      </div>
+
+      {children}
     </div>
   );
 }

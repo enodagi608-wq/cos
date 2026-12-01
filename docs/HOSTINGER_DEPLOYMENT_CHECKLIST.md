@@ -1,10 +1,10 @@
 # COS – HOSTINGER DEPLOYMENT CHECKLIST
 
-> **Historical checklist.** Environment variable names below are outdated. Use [HOSTINGER_GO_LIVE_GUIDE.md](HOSTINGER_GO_LIVE_GUIDE.md) and [.env.example](../.env.example) for the current Hostinger deployment checklist.
+> **Active Hostinger Go-Live Checklist.** Build all standalone apps and copy static/public assets with `npm run prepare:hostinger`, then launch via `pm2 start ecosystem.config.js`. Verify health on `:3000/api/health`, `:3001/api/health`, and `:3002/api/health`.
 
-**Status**: ✅ READY FOR DEPLOYMENT  
-**Target**: Hostinger + Supabase + Cloudflare  
-**Estimated Time**: 2-3 hours  
+**Status**: ✅ READY FOR HOSTINGER DEPLOYMENT  
+**Target**: Hostinger Node.js + PM2 + Supabase Cloud  
+**Estimated Time**: 30-45 minutes
 
 ---
 

@@ -139,11 +139,11 @@ export default function WorkingHoursPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Working Hours</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Working Hours</h1>
         </div>
         <Card className="py-8 text-center">
-          <Calendar className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to manage working hours.</p>
+          <Calendar className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to manage working hours.</p>
         </Card>
       </div>
     );
@@ -152,8 +152,8 @@ export default function WorkingHoursPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">Working Hours</h1>
-        <p className="text-sm text-[#64748B]">Set your clinic&apos;s operating hours for each day of the week</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Working Hours</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Set your clinic&apos;s operating hours for each day of the week</p>
       </div>
 
       <Card>
@@ -161,16 +161,16 @@ export default function WorkingHoursPage() {
           {schedule.map((day) => (
             <div
               key={day.day_of_week}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E2E8F0] p-3"
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
             >
               <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
                   checked={day.is_active}
                   onChange={(e) => updateDay(day.day_of_week, 'is_active', e.target.checked)}
-                  className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
                 />
-                <span className="w-28 text-sm font-medium text-[#0F172A]">
+                <span className="w-28 text-sm font-medium text-slate-900 dark:text-slate-100">
                   {t(`onboarding.workingHours.days.${DAY_NAMES[day.day_of_week]}`)}
                 </span>
               </label>
@@ -181,32 +181,32 @@ export default function WorkingHoursPage() {
                     type="time"
                     value={day.start_time}
                     onChange={(e) => updateDay(day.day_of_week, 'start_time', e.target.value)}
-                    className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                   />
-                  <span className="text-[#64748B]">—</span>
+                  <span className="text-slate-400 dark:text-slate-500">—</span>
                   <input
                     type="time"
                     value={day.end_time}
                     onChange={(e) => updateDay(day.day_of_week, 'end_time', e.target.value)}
-                    className="h-9 rounded-xl border border-[#E2E8F0] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                    className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus-visible:ring-[#3FA7B6]"
                   />
                 </div>
               )}
 
               {validationErrors[`day_${day.day_of_week}`] && (
-                <p className="w-full text-xs text-[#EF4444]">{validationErrors[`day_${day.day_of_week}`]}</p>
+                <p className="w-full text-xs text-red-500">{validationErrors[`day_${day.day_of_week}`]}</p>
               )}
             </div>
           ))}
 
           {validationErrors.global && (
-            <div className="flex items-center gap-2 rounded-xl bg-[#FEF2F2] p-3 text-sm text-[#EF4444]">
-              <AlertCircle className="h-4 w-4" />
+            <div className="flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-400">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               {validationErrors.global}
             </div>
           )}
 
-          <div className="flex justify-end border-t border-[#E2E8F0] pt-4">
+          <div className="flex justify-end border-t border-slate-200 pt-4 dark:border-slate-800">
             <Button type="submit" loading={saving}>
               Save Working Hours
             </Button>

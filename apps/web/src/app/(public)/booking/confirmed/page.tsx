@@ -7,6 +7,7 @@ import { CalendarPlus, CheckCircle2, Loader2, Download } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from '@/lib/i18n/config';
 import { generateIcs } from '@/lib/public/ics';
+import { buildBookingVerificationUrl, buildQrPngFilename, dataUrlToPngBlob } from '@/lib/public/qr';
 
 interface ConfirmationData {
   id: string;
@@ -32,6 +33,7 @@ function ConfirmationInner() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [downloadingQr, setDownloadingQr] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -54,14 +56,23 @@ function ConfirmationInner() {
   useEffect(() => {
     if (!data || !token) return;
     let cancelled = false;
-    void import('qrcode').then(({ toCanvas }) => {
+    void import('qrcode').then(async ({ toCanvas, toDataURL }) => {
       if (cancelled || !canvasRef.current) return;
-      const verifyUrl = `${window.location.origin}/booking/confirmed?token=${encodeURIComponent(token)}`;
-      toCanvas(canvasRef.current, verifyUrl, { width: 180, margin: 1, errorCorrectionLevel: 'M' })
-        .then(() => {
-          setQrDataUrl(canvasRef.current?.toDataURL() ?? '');
-        })
-        .catch(() => undefined);
+      const verifyUrl = buildBookingVerificationUrl(window.location.origin, token);
+      try {
+        await toCanvas(canvasRef.current, verifyUrl, { width: 180, margin: 1, errorCorrectionLevel: 'M' });
+        const highResPng = await toDataURL(verifyUrl, {
+          width: 512,
+          margin: 2,
+          errorCorrectionLevel: 'M',
+          type: 'image/png',
+        }).catch(() => canvasRef.current?.toDataURL('image/png') ?? '');
+        if (!cancelled && highResPng) {
+          setQrDataUrl(highResPng);
+        }
+      } catch {
+        // Ignore transient canvas errors
+      }
     });
     return () => { cancelled = true; };
   }, [data, token]);
@@ -90,6 +101,40 @@ function ConfirmationInner() {
     URL.revokeObjectURL(url);
   };
 
+  const handleQrPngDownload = async () => {
+    if (!data || !token || downloadingQr) return;
+    setDownloadingQr(true);
+    try {
+      let pngDataUrl = qrDataUrl;
+      if (!pngDataUrl) {
+        const { toDataURL } = await import('qrcode');
+        const verifyUrl = buildBookingVerificationUrl(window.location.origin, token);
+        pngDataUrl = await toDataURL(verifyUrl, {
+          width: 512,
+          margin: 2,
+          errorCorrectionLevel: 'M',
+          type: 'image/png',
+        }).catch(() => canvasRef.current?.toDataURL('image/png') ?? '');
+        if (pngDataUrl) {
+          setQrDataUrl(pngDataUrl);
+        }
+      }
+      if (!pngDataUrl) return;
+
+      const blob = dataUrlToPngBlob(pngDataUrl);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = buildQrPngFilename(data.appointment_number);
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      URL.revokeObjectURL(url);
+    } finally {
+      setDownloadingQr(false);
+    }
+  };
+
   const recordEvent = () => {
     if (!data) return;
     void fetch('/api/public/events', {
@@ -110,7 +155,7 @@ function ConfirmationInner() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-blue-600 dark:text-blue-400" aria-label={t('loading')} />
+        <Loader2 className="h-6 w-6 animate-spin text-[#0E7A8B] dark:text-[#3FA7B6]" aria-label={t('loading')} />
       </div>
     );
   }
@@ -121,7 +166,7 @@ function ConfirmationInner() {
         <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">{t('errors.title')}</p>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{error}</p>
-          <Link href="/search" className="mt-6 inline-block rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">
+          <Link href="/search" className="mt-6 inline-block rounded-xl bg-[#0E7A8B] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0B5E6B]">
             {t('backToSearch')}
           </Link>
         </div>
@@ -141,9 +186,9 @@ function ConfirmationInner() {
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div>
             <p className="text-xs text-slate-500 dark:text-slate-400">{t('appointmentNumber')}</p>
-            <p className="text-lg font-bold text-slate-900 dark:text-slate-100" dir="ltr">{data.appointment_number}</p>
+            <p className="font-mono text-lg font-bold text-slate-900 dark:text-slate-100" dir="ltr">{data.appointment_number}</p>
           </div>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+          <span className="rounded-xl bg-[#0E7A8B]/10 px-3 py-1 text-xs font-semibold text-[#0E7A8B] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]">
             {t('status.' + data.status, { defaultValue: data.status })}
           </span>
         </div>
@@ -184,17 +229,10 @@ function ConfirmationInner() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (!qrDataUrl) return;
-              const anchor = document.createElement('a');
-              anchor.href = qrDataUrl;
-              anchor.download = `appointment-${data.appointment_number}-qr.png`;
-              document.body.appendChild(anchor);
-              anchor.click();
-              document.body.removeChild(anchor);
-            }}
-            disabled={!qrDataUrl}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            onClick={() => void handleQrPngDownload()}
+            disabled={downloadingQr}
+            aria-label={t('downloadQr')}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#0E7A8B]/30 bg-[#0E7A8B]/5 px-4 py-2.5 text-sm font-medium text-[#0E7A8B] transition-colors hover:bg-[#0E7A8B]/10 disabled:opacity-50 dark:border-[#3FA7B6]/30 dark:bg-[#0E7A8B]/15 dark:text-[#3FA7B6] dark:hover:bg-[#0E7A8B]/25"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             {t('downloadQr')}
@@ -205,10 +243,10 @@ function ConfirmationInner() {
       <div className="mt-6 space-y-2 text-center">
         {data.clinic?.phone && (
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t('needHelp')} <a href={`tel:${data.clinic.phone}`} dir="ltr" className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">{data.clinic.phone}</a>
+            {t('needHelp')} <a href={`tel:${data.clinic.phone}`} dir="ltr" className="font-medium text-[#0E7A8B] hover:text-[#0B5E6B] dark:text-[#3FA7B6]">{data.clinic.phone}</a>
           </p>
         )}
-        <Link href={data.clinic ? `/clinic/${data.clinic.slug}` : '/search'} className="text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
+        <Link href={data.clinic ? `/clinic/${data.clinic.slug}` : '/search'} className="text-sm font-semibold text-[#0E7A8B] hover:text-[#0B5E6B] dark:text-[#3FA7B6]">
           {t('backToClinic')}
         </Link>
       </div>

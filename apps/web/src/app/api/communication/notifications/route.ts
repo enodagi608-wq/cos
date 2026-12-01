@@ -11,10 +11,11 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const channel = url.searchParams.get('channel');
     const status = url.searchParams.get('status');
+    const unreadOnly = url.searchParams.get('unread_only') === 'true';
     const dateFrom = url.searchParams.get('from');
     const dateTo = url.searchParams.get('to');
-    const page = parseInt(url.searchParams.get('page') || '1');
-    const pageSize = parseInt(url.searchParams.get('page_size') || '20');
+    const page = Math.max(1, parseInt(url.searchParams.get('page') || '1', 10));
+    const pageSize = Math.min(100, Math.max(1, parseInt(url.searchParams.get('page_size') || '20', 10)));
 
     let query = supabase
       .from('notifications')
@@ -29,13 +30,28 @@ export async function GET(request: NextRequest) {
 
     if (channel) query = query.eq('channel', channel);
     if (status) query = query.eq('status', status);
+    if (unreadOnly) query = query.eq('is_read', false);
     if (dateFrom) query = query.gte('created_at', dateFrom);
     if (dateTo) query = query.lte('created_at', dateTo);
 
-    const { data, count, error } = await query;
+    const [{ data, count, error }, unreadRes] = await Promise.all([
+      query,
+      supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('clinic_id', clinicId)
+        .eq('is_read', false),
+    ]);
+
     if (error) return badRequest(error.message);
 
-    return NextResponse.json({ data: data ?? [], total: count ?? 0, page, page_size: pageSize });
+    return NextResponse.json({
+      data: data ?? [],
+      total: count ?? 0,
+      unread_count: unreadRes.count ?? 0,
+      page,
+      page_size: pageSize,
+    });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });

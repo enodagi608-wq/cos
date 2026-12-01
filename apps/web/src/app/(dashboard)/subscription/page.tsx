@@ -372,9 +372,14 @@ export default function SubscriptionPage() {
                     <td className="py-2.5 pr-4 font-semibold text-slate-900 dark:text-white">{inv.amount.toFixed(2)} {inv.currency}</td>
                     <td className="py-2.5 pr-4"><Badge variant="default">{t(`billing.invoices.statuses.${inv.status}`)}</Badge></td>
                     <td className="py-2.5 text-right">
-                      <Button variant="ghost" size="sm" onClick={() => window.open(`/api/invoices/${inv.id}/download`, '_blank')}>
+                      <a
+                        href={`/api/invoices/${inv.id}/download`}
+                        download={`invoice-${inv.invoice_number ?? inv.id.slice(0, 8)}.pdf`}
+                        aria-label={t('billing.invoices.download')}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                      >
                         <Download className="h-4 w-4" />
-                      </Button>
+                      </a>
                     </td>
                   </tr>
                 ))}

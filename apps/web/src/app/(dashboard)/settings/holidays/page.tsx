@@ -134,11 +134,11 @@ export default function HolidaysPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Holidays</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Holidays</h1>
         </div>
         <Card className="py-8 text-center">
-          <CalendarDays className="mx-auto mb-3 h-10 w-10 text-[#64748B]" />
-          <p className="text-sm text-[#64748B]">You do not have permission to manage holidays.</p>
+          <CalendarDays className="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
+          <p className="text-sm text-slate-500 dark:text-slate-400">You do not have permission to manage holidays.</p>
         </Card>
       </div>
     );
@@ -146,13 +146,13 @@ export default function HolidaysPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">Holidays</h1>
-          <p className="text-sm text-[#64748B]">Manage clinic holidays and closures</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Holidays</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">Manage clinic holidays and closures</p>
         </div>
         <Button onClick={() => setModalOpen(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="me-2 h-4 w-4" />
           Add Holiday
         </Button>
       </div>
@@ -160,7 +160,7 @@ export default function HolidaysPage() {
       {holidays.length === 0 ? (
         <Card>
           <EmptyState
-            icon={<CalendarDays className="h-10 w-10" />}
+            icon={<CalendarDays className="h-10 w-10 text-slate-400 dark:text-slate-500" />}
             title="No holidays configured"
             description="Add clinic holidays to block appointments on specific dates."
             action={{ label: 'Add Holiday', onClick: () => setModalOpen(true) }}
@@ -171,15 +171,15 @@ export default function HolidaysPage() {
           {holidays.map((holiday) => (
             <div
               key={holiday.id}
-              className="flex items-center justify-between rounded-xl border border-[#E2E8F0] bg-white p-4"
+              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
             >
-              <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1F5F9]">
-                  <CalendarDays className="h-5 w-5 text-[#64748B]" />
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
+                  <CalendarDays className="h-5 w-5 text-slate-500 dark:text-slate-400" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-[#0F172A]">{holiday.name}</p>
-                  <p className="text-xs text-[#64748B]">{holiday.date}</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-white">{holiday.name}</p>
+                  <p className="text-xs text-slate-500 tabular-nums dark:text-slate-400">{holiday.date}</p>
                 </div>
                 {holiday.is_recurring && (
                   <Badge variant="purple" size="sm">Recurring yearly</Badge>
@@ -190,7 +190,7 @@ export default function HolidaysPage() {
                 size="icon"
                 onClick={() => setDeleteConfirm(holiday.id)}
               >
-                <Trash2 className="h-4 w-4 text-[#EF4444]" />
+                <Trash2 className="h-4 w-4 text-red-500" />
               </Button>
             </div>
           ))}
@@ -235,9 +235,9 @@ export default function HolidaysPage() {
               type="checkbox"
               checked={newHoliday.is_recurring}
               onChange={(e) => setNewHoliday((prev) => ({ ...prev, is_recurring: e.target.checked }))}
-              className="h-4 w-4 rounded border-[#E2E8F0] text-[#2563EB]"
+              className="h-4 w-4 rounded border-slate-300 text-[#0E7A8B] accent-[#0E7A8B] dark:border-slate-600"
             />
-            <span className="text-sm text-[#0F172A]">Recurring yearly</span>
+            <span className="text-sm text-slate-900 dark:text-slate-100">Recurring yearly</span>
           </label>
           <div className="flex justify-end gap-3 pt-2">
             <Button variant="secondary" type="button" onClick={() => setModalOpen(false)}>

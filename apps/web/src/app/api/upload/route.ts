@@ -2,17 +2,19 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
-import { uploadFile, validateFile } from '@/lib/upload';
+import { uploadFile, validateFileSignature } from '@/lib/upload';
 import { writeAuditLog } from '@/lib/audit';
 import { badRequest, forbidden, internalError, notFound } from '@/lib/api/errors';
 import { enforceQuota, trackUsage, QuotaExceededError } from '@/lib/billing/enforce';
 import { assertSameOrigin } from '@/lib/api/security';
+import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 
 const ALLOWED_BUCKETS = ['clinic-logos', 'doctor-photos', 'patient-documents', 'patient-consents'] as const;
 
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
+    rateLimitOrThrow(request, 'file-upload', 20, 60_000);
 
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest) {
       if (!doctor) return notFound('Doctor not found');
     }
 
-    const validationError = validateFile(file, bucket);
+    const validationError = await validateFileSignature(file, bucket);
     if (validationError) return badRequest(validationError);
 
     try {

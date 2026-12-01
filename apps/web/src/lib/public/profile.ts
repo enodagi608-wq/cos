@@ -8,6 +8,8 @@ export interface PublicClinicProfile {
   cover_image_url: string | null;
   about: string | null;
   address: string | null;
+  governorate: string | null;
+  area: string | null;
   city: string | null;
   country: string | null;
   phone: string | null;
@@ -47,9 +49,10 @@ export async function getPublicClinicProfile(
 ): Promise<PublicClinicProfile | null> {
   const { data: clinic } = await supabase
     .from('clinics')
-    .select('id, name, slug, logo_url, cover_image_url, about, address, city, country, phone, whatsapp_phone, email, timezone, languages, map_lat, map_lng')
+    .select('id, name, slug, logo_url, cover_image_url, about, address, governorate, area, city, country, phone, whatsapp_phone, email, timezone, languages, map_lat, map_lng')
     .eq('slug', slug)
     .eq('is_published', true)
+    .eq('country', 'Lebanon')
     .is('deleted_at', null)
     .maybeSingle();
 
@@ -111,6 +114,8 @@ export async function getPublicClinicProfile(
     cover_image_url: clinic.cover_image_url,
     about: clinic.about,
     address: clinic.address,
+    governorate: clinic.governorate ?? null,
+    area: clinic.area ?? null,
     city: clinic.city,
     country: clinic.country,
     phone: clinic.phone,

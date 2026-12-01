@@ -113,18 +113,18 @@ export function PatientMergeModal({ open, onOpenChange, sourcePatientId, onMerge
           {!selectedTarget ? (
             <>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
+                <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search for a patient to merge into..."
                   value={search}
                   onChange={(e) => handleSearch(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-10 pe-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
 
               {searching && (
-                <p className="text-sm text-[#64748B] text-center py-4">Searching...</p>
+                <p className="text-sm text-slate-500 text-center py-4">Searching...</p>
               )}
 
               {!searching && results.length > 0 && (
@@ -133,10 +133,10 @@ export function PatientMergeModal({ open, onOpenChange, sourcePatientId, onMerge
                     <button
                       key={patient.id}
                       onClick={() => setSelectedTarget(patient)}
-                      className="w-full rounded-xl border border-[#E2E8F0] p-3 text-left transition-colors hover:border-[#2563EB] hover:bg-[#2563EB]/5"
+                      className="w-full rounded-xl border border-slate-200 p-3 text-start transition-colors hover:border-[#0E7A8B] hover:bg-[#0E7A8B]/5 dark:border-slate-700 dark:hover:border-[#3FA7B6]"
                     >
-                      <p className="text-sm font-medium text-[#0F172A]">{patient.name}</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{patient.name}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {patient.phone || ''}
                         {patient.gender && patient.gender !== 'unspecified' ? ` · ${patient.gender}` : ''}
                         {patient.birth_date ? ` · ${calculateAge(patient.birth_date)} yrs` : ''}
@@ -147,25 +147,25 @@ export function PatientMergeModal({ open, onOpenChange, sourcePatientId, onMerge
               )}
 
               {!searching && search.length >= 2 && results.length === 0 && (
-                <p className="text-sm text-[#64748B] text-center py-4">No patients found.</p>
+                <p className="text-sm text-slate-500 text-center py-4">No patients found.</p>
               )}
             </>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-[#0F172A]">Merge Preview</p>
-              <div className="grid grid-cols-2 gap-3">
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Merge Preview</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-[#EF4444] bg-[#EF4444]/5 p-3">
                   <Badge variant="danger" size="sm" className="mb-2">Source (will be inactivated)</Badge>
-                  <p className="text-sm font-medium text-[#0F172A]">{sourcePatientId.slice(0, 8)}...</p>
-                  <p className="text-xs text-[#64748B]">Current patient</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{sourcePatientId.slice(0, 8)}...</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Current patient</p>
                 </div>
                 <div className="rounded-xl border border-[#22C55E] bg-[#22C55E]/5 p-3">
                   <Badge variant="success" size="sm" className="mb-2">Target (will be kept)</Badge>
-                  <p className="text-sm font-medium text-[#0F172A]">{selectedTarget.name}</p>
-                  <p className="text-xs text-[#64748B]">{selectedTarget.phone || ''}</p>
+                  <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{selectedTarget.name}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{selectedTarget.phone || ''}</p>
                 </div>
               </div>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Empty fields in the target record will be filled with data from the source. All related records (appointments, medical records, etc.) will be transferred.
               </p>
             </div>

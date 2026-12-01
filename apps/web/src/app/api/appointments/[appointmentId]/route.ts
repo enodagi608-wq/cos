@@ -2,11 +2,18 @@ export const runtime = 'nodejs';
 
 import { NextRequest, NextResponse } from 'next/server';
 import { requireClinicAccess } from '@/lib/api/utils';
+import { assertSameOrigin, assertUuid } from '@/lib/api/security';
+import { can, type UserRole } from '@/lib/permissions/roles';
 import { updateAppointmentSchema, isValidTransition } from '@/lib/validators/appointment';
-import { fromZodError, badRequest, notFound } from '@/lib/api/errors';
+import { fromZodError, badRequest, forbidden, notFound } from '@/lib/api/errors';
 import { writeAuditLog } from '@/lib/audit';
 import { getServiceClient } from '@/lib/supabase/service';
 import { notifyWaitlistForCancellation } from '@/lib/public/waitlist';
+import { notifyPatientOnAppointmentStatusChange } from '@/lib/communication/status-notifications';
+import {
+  cancelPendingAppointmentReminders,
+  scheduleAppointmentReminders,
+} from '@/lib/communication/schedule-reminders';
 
 export async function GET(
   _request: NextRequest,
@@ -15,6 +22,7 @@ export async function GET(
   try {
     const { supabase, clinicId, role } = await requireClinicAccess();
     const { appointmentId } = await params;
+    assertUuid(appointmentId, 'appointment ID');
 
     const appointmentSelect = role === 'receptionist'
       ? `*, doctors:doctor_id (id, name, email, phone, color, specialty_id, license_number), services:service_id (id, name, name_ar, duration_minutes, price, color)`
@@ -44,13 +52,31 @@ export async function GET(
       appointment = { ...appointment, patients: directory?.data?.[0] ?? null };
     }
 
-    const { data: history } = await supabase
-      .from('appointment_status_history')
-      .select('*')
-      .eq('appointment_id', appointmentId)
-      .order('created_at', { ascending: true });
+    const [{ data: statusHistory }, { data: rescheduleHistory }] = await Promise.all([
+      supabase
+        .from('appointment_status_history')
+        .select('*')
+        .eq('appointment_id', appointmentId)
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('appointment_reschedule_history')
+        .select('*')
+        .eq('appointment_id', appointmentId)
+        .order('created_at', { ascending: true }),
+    ]);
 
-    return NextResponse.json({ ...appointment, status_history: history ?? [] });
+    const reschedules = rescheduleHistory ?? [];
+    const originalStartTime =
+      (reschedules[0] as { old_start_time?: string } | undefined)?.old_start_time ??
+      (appointment.start_time as string | undefined) ??
+      null;
+
+    return NextResponse.json({
+      ...appointment,
+      status_history: statusHistory ?? [],
+      reschedule_history: reschedules,
+      original_start_time: originalStartTime,
+    });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
@@ -62,8 +88,17 @@ export async function PUT(
   { params }: { params: Promise<{ appointmentId: string }> },
 ) {
   try {
-    const { supabase, clinicId } = await requireClinicAccess();
+    assertSameOrigin(request);
+    const { supabase, clinicId, role, internalUserId } = await requireClinicAccess();
     const { appointmentId } = await params;
+    assertUuid(appointmentId, 'appointment ID');
+
+    const perms = can(role as UserRole);
+    const canManageAll = perms.manage('appointment');
+    const canManageOwn = perms.manage('own_appointment');
+    if (!canManageAll && !canManageOwn) {
+      return forbidden('You do not have permission to update appointments');
+    }
 
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
@@ -80,6 +115,24 @@ export async function PUT(
       .single();
 
     if (!existing) return notFound('Appointment not found');
+
+    if (!canManageAll) {
+      if (parsed.data.start_time || parsed.data.end_time || parsed.data.doctor_id) {
+        return forbidden('Only clinic reception or managers can reschedule or reassign appointments');
+      }
+      if (role === 'doctor') {
+        const { data: ownDoctor } = await supabase
+          .from('doctors')
+          .select('id')
+          .eq('clinic_id', clinicId)
+          .eq('user_id', internalUserId)
+          .is('deleted_at', null)
+          .maybeSingle();
+        if (ownDoctor && ownDoctor.id !== existing.doctor_id) {
+          return forbidden('Doctors can only update their own appointments');
+        }
+      }
+    }
 
     if (parsed.data.status && parsed.data.status !== existing.status) {
       if (!isValidTransition(existing.status, parsed.data.status)) {
@@ -110,13 +163,65 @@ export async function PUT(
       .select()
       .single();
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to update appointment');
 
-    if (parsed.data.status && parsed.data.status !== existing.status) {
-      if (parsed.data.status === 'cancelled') {
-        // Notify waitlisted patients when a slot opens up.
+    const statusChanged = Boolean(parsed.data.status && parsed.data.status !== existing.status);
+    const timeChanged = Boolean(
+      parsed.data.start_time &&
+        new Date(parsed.data.start_time).getTime() !== new Date(existing.start_time).getTime(),
+    );
+
+    if (statusChanged || timeChanged) {
+      const serviceClient = getServiceClient();
+      const targetStatus = statusChanged ? parsed.data.status! : 'rescheduled';
+      const sourceStatus = statusChanged
+        ? existing.status
+        : existing.status === 'rescheduled'
+          ? null
+          : existing.status;
+
+      try {
+        await notifyPatientOnAppointmentStatusChange(serviceClient, {
+          clinicId,
+          appointmentId,
+          fromStatus: sourceStatus,
+          toStatus: targetStatus,
+          startTime: updated.start_time ?? existing.start_time,
+          patientId: existing.patient_id,
+          doctorId: updated.doctor_id ?? existing.doctor_id,
+          serviceId: updated.service_id ?? existing.service_id,
+          appointmentNumber: updated.appointment_number ?? existing.appointment_number,
+          cancellationReason: parsed.data.cancellation_reason ?? null,
+        });
+      } catch {
+        // Patient SMS alerts must never block the appointment status update.
+      }
+
+      try {
+        const nextStatus = updated.status ?? existing.status;
+        if (timeChanged || nextStatus === 'cancelled' || nextStatus === 'completed' || nextStatus === 'no_show') {
+          await cancelPendingAppointmentReminders(
+            serviceClient,
+            clinicId,
+            appointmentId,
+            timeChanged ? 'Appointment rescheduled' : `Status changed to ${nextStatus}`,
+          );
+        }
+        if (nextStatus === 'pending' || nextStatus === 'confirmed') {
+          await scheduleAppointmentReminders(serviceClient, {
+            clinicId,
+            appointmentId,
+            patientId: existing.patient_id,
+            startTime: updated.start_time ?? existing.start_time,
+            status: nextStatus,
+          });
+        }
+      } catch {
+        // Reminder sync must never block the appointment status update.
+      }
+
+      if (statusChanged && parsed.data.status === 'cancelled') {
         try {
-          const serviceClient = getServiceClient();
           await notifyWaitlistForCancellation(serviceClient, {
             id: appointmentId,
             clinic_id: clinicId,
@@ -148,12 +253,18 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ appointmentId: string }> },
 ) {
   try {
-    const { supabase, clinicId, user } = await requireClinicAccess();
+    assertSameOrigin(request);
+    const { supabase, clinicId, user, role } = await requireClinicAccess();
     const { appointmentId } = await params;
+    assertUuid(appointmentId, 'appointment ID');
+
+    if (!can(role as UserRole).manage('appointment')) {
+      return forbidden('Only authorized clinic staff can delete appointments');
+    }
 
     const { data: existing } = await supabase
       .from('appointments')
@@ -172,9 +283,10 @@ export async function DELETE(
         deleted_by: user.id,
         deletion_reason: 'Manual deletion',
       })
-      .eq('id', appointmentId);
+      .eq('id', appointmentId)
+      .eq('clinic_id', clinicId);
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to delete appointment');
 
     await writeAuditLog({
       clinic_id: clinicId,

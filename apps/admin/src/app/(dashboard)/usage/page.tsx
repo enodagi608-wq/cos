@@ -48,12 +48,12 @@ export default function UsagePage() {
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-64">
+          <div className="w-full sm:w-64">
             <Field label="Clinic ID">
               <Input value={clinicId} onChange={(e) => setClinicId(e.target.value)} placeholder="UUID (optional)" />
             </Field>
           </div>
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <Field label="Counter type">
               <Select value={type} onChange={(e) => setType(e.target.value)}>
                 <option value="">All types</option>
@@ -63,7 +63,7 @@ export default function UsagePage() {
               </Select>
             </Field>
           </div>
-          <div className="w-40">
+          <div className="w-full sm:w-40">
             <Field label="Window (days)">
               <Select value={days} onChange={(e) => setDays(e.target.value)}>
                 {['7', '30', '90', '365'].map((d) => (
@@ -92,49 +92,51 @@ export default function UsagePage() {
         ) : data.data.length === 0 ? (
           <p className="text-sm text-[#64748B]">No usage counters in this window.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
-                <th className="pb-2 pr-4">Clinic</th>
-                <th className="pb-2 pr-4">Counter</th>
-                <th className="pb-2 pr-4">Value</th>
-                <th className="pb-2 pr-4">Quota</th>
-                <th className="pb-2 pr-4">Consumed</th>
-                <th className="pb-2">Period</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.data.map((row) => {
-                const ratio = usageRatio(row);
-                return (
-                  <tr key={row.id} className="border-b border-[#1E293B]/50 last:border-0">
-                    <td className="py-2.5 pr-4 font-mono text-xs text-[#94A3B8]">{row.clinic_id.slice(0, 8)}…</td>
-                    <td className="py-2.5 pr-4 text-[#E2E8F0]">{row.counter_label}</td>
-                    <td className="py-2.5 pr-4 font-semibold text-[#F1F5F9]">{row.quantity}</td>
-                    <td className="py-2.5 pr-4 text-[#94A3B8]">{row.max_value ?? '∞'}</td>
-                    <td className="py-2.5 pr-4">
-                      {ratio == null ? (
-                        <span className="text-xs text-[#64748B]">—</span>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#1E293B]">
-                            <div
-                              className={`h-full rounded-full ${ratio >= 90 ? 'bg-[#EF4444]' : ratio >= 70 ? 'bg-[#F59E0B]' : 'bg-[#22C55E]'}`}
-                              style={{ width: `${ratio}%` }}
-                            />
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-start text-sm">
+              <thead>
+                <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
+                  <th className="pb-2 pe-4">Clinic</th>
+                  <th className="pb-2 pe-4">Counter</th>
+                  <th className="pb-2 pe-4">Value</th>
+                  <th className="pb-2 pe-4">Quota</th>
+                  <th className="pb-2 pe-4">Consumed</th>
+                  <th className="pb-2">Period</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.data.map((row) => {
+                  const ratio = usageRatio(row);
+                  return (
+                    <tr key={row.id} className="border-b border-[#1E293B]/50 last:border-0">
+                      <td className="py-2.5 pe-4 font-mono text-xs text-[#94A3B8]">{row.clinic_id.slice(0, 8)}…</td>
+                      <td className="py-2.5 pe-4 text-[#E2E8F0]">{row.counter_label}</td>
+                      <td className="py-2.5 pe-4 font-semibold tabular-nums text-[#F1F5F9]">{row.quantity}</td>
+                      <td className="py-2.5 pe-4 tabular-nums text-[#94A3B8]">{row.max_value ?? '∞'}</td>
+                      <td className="py-2.5 pe-4">
+                        {ratio == null ? (
+                          <span className="text-xs text-[#64748B]">—</span>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#1E293B]">
+                              <div
+                                className={`h-full rounded-full ${ratio >= 90 ? 'bg-[#EF4444]' : ratio >= 70 ? 'bg-[#F59E0B]' : 'bg-[#0E7A8B]'}`}
+                                style={{ width: `${ratio}%` }}
+                              />
+                            </div>
+                            <span className="text-xs tabular-nums text-[#64748B]">{Math.round(ratio)}%</span>
                           </div>
-                          <span className="text-xs text-[#64748B]">{Math.round(ratio)}%</span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 text-xs text-[#64748B]">
-                      {formatDate(row.period_start)} → {formatDate(row.period_end)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        )}
+                      </td>
+                      <td className="py-2.5 text-xs tabular-nums text-[#64748B]">
+                        {formatDate(row.period_start)} → {formatDate(row.period_end)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </Card>
     </div>

@@ -36,7 +36,7 @@ const badgeVariants = cva(
 
 const dotColorMap: Record<string, string> = {
   default: 'bg-slate-400',
-  primary: 'bg-blue-600',
+  primary: 'bg-[#0E7A8B]',
   success: 'bg-emerald-600',
   warning: 'bg-amber-600',
   danger: 'bg-red-600',

@@ -43,7 +43,7 @@ export default function DoctorEditForm({ doctor }: DoctorEditFormProps) {
     phone: doctor.phone ?? '',
     license_number: doctor.license_number ?? '',
     biography: doctor.biography ?? '',
-    color: doctor.color ?? '#2563EB',
+    color: doctor.color ?? '#0E7A8B',
     status: doctor.status,
     max_daily_appointments: doctor.max_daily_appointments,
     before_buffer_minutes: doctor.before_buffer_minutes,
@@ -60,7 +60,7 @@ export default function DoctorEditForm({ doctor }: DoctorEditFormProps) {
       phone: doctor.phone ?? '',
       license_number: doctor.license_number ?? '',
       biography: doctor.biography ?? '',
-      color: doctor.color ?? '#2563EB',
+      color: doctor.color ?? '#0E7A8B',
       status: doctor.status,
       max_daily_appointments: doctor.max_daily_appointments,
       before_buffer_minutes: doctor.before_buffer_minutes,
@@ -106,7 +106,7 @@ export default function DoctorEditForm({ doctor }: DoctorEditFormProps) {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => router.push(`/doctors/${doctor.id}`)}>
-            <ArrowLeft className="mr-2 h-4 w-4" /> {t('common.back')}
+            <ArrowLeft className="me-2 h-4 w-4 rtl-flip" /> {t('common.back')}
           </Button>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function DoctorEditForm({ doctor }: DoctorEditFormProps) {
               {t('common.cancel')}
             </Button>
             <Button type="submit" disabled={loading} className="shadow-sm">
-              {loading ? <Stethoscope className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{t('doctors.saveChanges')}
+              {loading ? <Stethoscope className="me-2 h-4 w-4 animate-spin" /> : <Plus className="me-2 h-4 w-4" />}{t('doctors.saveChanges')}
             </Button>
           </div>
         </form>

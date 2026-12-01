@@ -213,17 +213,17 @@ export default function CalendarPage() {
           </Button>
           <div className="flex items-center">
             <Button variant="ghost" size="icon" onClick={() => navigate('prev')}>
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="rtl-flip h-4 w-4" />
             </Button>
             <Button variant="ghost" size="icon" onClick={() => navigate('next')}>
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="rtl-flip h-4 w-4" />
             </Button>
           </div>
           <h2 className="text-lg font-semibold text-slate-900 whitespace-nowrap dark:text-white">
             {formatDateRange(displayDays, locale)}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!isMobile && (
             <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-0.5 dark:border-slate-800 dark:bg-slate-900">
               <button
@@ -251,7 +251,7 @@ export default function CalendarPage() {
           <select
             value={doctorFilter}
             onChange={(e) => setDoctorFilter(e.target.value)}
-            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
+            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7A8B] dark:border-slate-800 dark:bg-slate-900 dark:text-white"
           >
             <option value="">All Doctors</option>
             {doctors.map((doc) => (
@@ -281,14 +281,14 @@ export default function CalendarPage() {
                 return (
                   <div
                     key={i}
-                    className={`px-2 py-2 text-center border-l border-slate-200 first:border-l-0 dark:border-slate-800 ${
-                      isToday ? 'bg-primary-500/10' : ''
+                    className={`border-s border-slate-200 px-2 py-2 text-center first:border-s-0 dark:border-slate-800 ${
+                      isToday ? 'bg-[#0E7A8B]/10' : ''
                     }`}
                   >
                     <div className="text-xs text-slate-500 font-medium uppercase dark:text-slate-400">
                       {day.toLocaleDateString(locale === 'ar' ? 'ar-SA' : 'en-US', { weekday: 'short' })}
                     </div>
-                    <div className={`text-sm font-semibold mt-0.5 ${isToday ? 'text-primary-600 dark:text-primary-400' : 'text-slate-900 dark:text-white'}`}>
+                    <div className={`text-sm font-semibold tabular-nums mt-0.5 ${isToday ? 'text-[#0E7A8B] dark:text-[#3FA7B6]' : 'text-slate-900 dark:text-white'}`}>
                       {day.getDate()}
                     </div>
                   </div>
@@ -303,7 +303,7 @@ export default function CalendarPage() {
                 {HOURS.map((h) => (
                   <div
                     key={h}
-                    className="absolute right-0 left-0 flex items-start justify-end pr-2 text-xs text-slate-400 dark:text-slate-500 leading-none"
+                    className="absolute inset-x-0 flex items-start justify-end pe-2 text-xs text-slate-400 tabular-nums dark:text-slate-500 leading-none"
                     style={{ top: h * HOUR_HEIGHT, height: HOUR_HEIGHT }}
                   >
                     {formatHour(h, locale)}
@@ -318,7 +318,7 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={dayIdx}
-                      className="relative border-l border-slate-200 first:border-l-0 dark:border-slate-800"
+                      className="relative border-s border-slate-200 first:border-s-0 dark:border-slate-800"
                       style={{ height: gridHeight }}
                     >
                       {HOURS.map((h) => (
@@ -420,16 +420,16 @@ function AppointmentBlock({
   const serviceName = locale.startsWith('ar') && appointment.services.name_ar
     ? appointment.services.name_ar
     : appointment.services.name;
-  const doctorColor = appointment.doctors.color || '#2563EB';
+  const doctorColor = appointment.doctors.color || '#0E7A8B';
 
   return (
     <div
       onClick={onClick}
-      className="absolute left-0.5 right-0.5 rounded-lg cursor-pointer transition-all hover:brightness-95 overflow-hidden group shadow-xs"
+      className="absolute inset-x-0.5 rounded-lg cursor-pointer transition-all hover:brightness-95 overflow-hidden group shadow-xs"
       style={{
         top,
         height,
-        borderLeft: `3px solid ${doctorColor}`,
+        borderInlineStart: `3px solid ${doctorColor}`,
         backgroundColor: `${doctorColor}15`,
       }}
     >

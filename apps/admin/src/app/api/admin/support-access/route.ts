@@ -6,6 +6,9 @@ import { badRequest } from '@/lib/admin/errors';
 export const runtime = 'nodejs';
 
 function validateBrowserMutation(request: NextRequest): NextResponse | null {
+  if (request.headers.get('sec-fetch-site') === 'cross-site') {
+    return NextResponse.json({ code: 'FORBIDDEN', message: 'Cross-origin request rejected' }, { status: 403 });
+  }
   if (!(request.headers.get('content-type') ?? '').toLowerCase().includes('application/json')) {
     return badRequest('Content-Type must be application/json');
   }

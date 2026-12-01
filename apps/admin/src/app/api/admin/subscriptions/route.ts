@@ -1,10 +1,15 @@
-export const runtime = 'nodejs';
-
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/admin/auth';
+import {
+  assertAdminJsonRequest,
+  assertAdminOrigin,
+  requireAdmin,
+  requireSuperAdmin,
+} from '@/lib/admin/auth';
 import { subscriptionActionSchema } from '@/lib/admin/validators';
 import { applySubscriptionAction } from '@/lib/admin/subscriptions';
 import { fromZodError, badRequest } from '@/lib/admin/errors';
+
+export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,8 +18,8 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
     const search = url.searchParams.get('search')?.trim();
-    const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1'));
-    const pageSize = Math.min(50, Math.max(10, parseInt(url.searchParams.get('page_size') ?? '20')));
+    const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
+    const pageSize = Math.min(50, Math.max(10, parseInt(url.searchParams.get('page_size') ?? '20', 10) || 20));
 
     let query = supabase
       .from('subscriptions')
@@ -32,7 +37,7 @@ export async function GET(request: NextRequest) {
     if (status) query = query.eq('status', status);
 
     const { data, count, error } = await query;
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to load subscriptions');
 
     let rows = data ?? [];
     if (search) {
@@ -53,7 +58,9 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const { supabase, internalUserId } = await requireAdmin();
+    assertAdminOrigin(request);
+    assertAdminJsonRequest(request);
+    const { supabase, internalUserId } = await requireSuperAdmin();
 
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');

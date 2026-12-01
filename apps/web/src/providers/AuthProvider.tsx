@@ -1,9 +1,16 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import type { UserRole } from '@/lib/permissions/roles';
+
+export interface ClinicMembership {
+  clinic_id: string;
+  name: string;
+  role: UserRole;
+  is_owner: boolean;
+}
 
 interface UserProfile {
   id: string;
@@ -14,7 +21,9 @@ interface UserProfile {
   clinic_name: string | null;
   organization_id: string | null;
   avatar_url: string | null;
+  preferred_language: 'ar' | 'en' | null;
   is_owner: boolean;
+  clinics: ClinicMembership[];
 }
 
 interface AuthContextValue {
@@ -24,6 +33,7 @@ interface AuthContextValue {
   error: string | null;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  switchClinic: (clinicId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -33,7 +43,14 @@ const AuthContext = createContext<AuthContextValue>({
   error: null,
   signOut: async () => {},
   refreshProfile: async () => {},
+  switchClinic: async () => {},
 });
+
+function readActiveClinicCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(/(?:^|;\s*)cos-active-clinic=([^;]+)/);
+  return match?.[1] ? decodeURIComponent(match[1]) : null;
+}
 
 async function fetchProfile(authUid: string): Promise<UserProfile | null> {
   const supabase = createClient();
@@ -48,34 +65,43 @@ async function fetchProfile(authUid: string): Promise<UserProfile | null> {
   if (userError) throw userError;
   if (!userRow) return null;
 
-  const { data: clinicUser, error: clinicUserError } = await supabase
+  const { data: clinicUsers, error: clinicUserError } = await supabase
     .from('clinic_users')
-    .select('role, is_owner, clinic_id')
+    .select('role, is_owner, clinic_id, clinics:clinic_id(id, name, organization_id)')
     .eq('user_id', userRow.id)
-    .maybeSingle();
+    .eq('status', 'active');
   if (clinicUserError) throw clinicUserError;
 
-  let clinicName: string | null = null;
-  if (clinicUser?.clinic_id) {
-    const { data: clinic, error: clinicError } = await supabase
-      .from('clinics')
-      .select('name, organization_id')
-      .eq('id', clinicUser.clinic_id)
-      .single();
-    if (clinicError) throw clinicError;
-    clinicName = clinic?.name ?? null;
-  }
+  const memberships: ClinicMembership[] = (clinicUsers ?? []).map((row: Record<string, unknown>) => {
+    const clinicObj = Array.isArray(row.clinics) ? row.clinics[0] : row.clinics;
+    const c = (clinicObj as { id?: string; name?: string } | null) ?? null;
+    return {
+      clinic_id: row.clinic_id as string,
+      name: c?.name ?? 'Clinic',
+      role: (row.role as UserRole) || 'owner',
+      is_owner: Boolean(row.is_owner),
+    };
+  });
+
+  const cookieClinicId = readActiveClinicCookie();
+  const activeMembership =
+    memberships.find((m) => m.clinic_id === cookieClinicId) ?? memberships[0] ?? null;
 
   return {
     id: userRow.id,
     email: userRow.email,
     display_name: userRow.display_name,
-    role: (clinicUser?.role as UserRole) || 'owner',
-    clinic_id: clinicUser?.clinic_id ?? null,
-    clinic_name: clinicName,
+    role: activeMembership?.role || 'owner',
+    clinic_id: activeMembership?.clinic_id ?? null,
+    clinic_name: activeMembership?.name ?? null,
     organization_id: null,
     avatar_url: userRow.avatar,
-    is_owner: clinicUser?.is_owner ?? false,
+    preferred_language:
+      userRow.preferred_language === 'ar' || userRow.preferred_language === 'en'
+        ? userRow.preferred_language
+        : null,
+    is_owner: activeMembership?.is_owner ?? false,
+    clinics: memberships,
   };
 }
 
@@ -86,14 +112,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const supabase = createClient();
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     if (!user) {
       setProfile(null);
       return;
     }
     const fetched = await fetchProfile(user.id);
     setProfile(fetched);
-  };
+  }, [user]);
+
+  const switchClinic = useCallback(
+    async (clinicId: string) => {
+      const res = await fetch('/api/clinics/switch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clinic_id: clinicId }),
+      });
+      if (!res.ok) throw new Error('Failed to switch clinic');
+      await refreshProfile();
+    },
+    [refreshProfile],
+  );
 
   useEffect(() => {
     let active = true;
@@ -148,7 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, error, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user, profile, loading, error, signOut, refreshProfile, switchClinic }}>
       {children}
     </AuthContext.Provider>
   );

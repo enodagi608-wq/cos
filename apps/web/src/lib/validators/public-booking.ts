@@ -58,8 +58,13 @@ export const publicReviewSchema = z.object({
 export type PublicReviewInput = z.infer<typeof publicReviewSchema>;
 
 export const publicSearchSchema = z.object({
-  q: z.string().min(1).max(120).default(''),
+  q: z.string().max(120).optional().default(''),
   location: z.string().max(120).optional(),
+  governorate: z.string().max(100).optional(),
+  area: z.string().max(100).optional(),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  radius_km: z.coerce.number().min(1).max(200).optional(),
   type: z.enum(['all', 'clinic', 'doctor', 'specialty', 'service']).default('all'),
   page: z.coerce.number().int().min(1).max(100).default(1),
   page_size: z.coerce.number().int().min(1).max(50).default(20),
@@ -106,6 +111,9 @@ export const patientPreferencesSchema = z.object({
     whatsapp: z.boolean(),
   }),
   consent_for_contact: z.boolean(),
+  governorate: z.string().max(100).nullable().optional(),
+  area: z.string().max(100).nullable().optional(),
+  city: z.string().max(100).nullable().optional(),
 }).strict();
 
 export type PatientPreferencesInput = z.infer<typeof patientPreferencesSchema>;

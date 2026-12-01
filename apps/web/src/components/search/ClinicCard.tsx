@@ -1,5 +1,4 @@
 'use client';
-/* eslint-disable @next/next/no-img-element -- Remote clinic images use caller-provided URLs. */
 
 import { Star, MapPin, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -12,12 +11,15 @@ export interface SearchCardResult {
   name: string;
   name_ar?: string | null;
   city?: string | null;
+  area?: string | null;
+  governorate?: string | null;
   address?: string | null;
   specialty?: string | null;
   rating?: number | null;
   review_count?: number | null;
   price?: number | null;
   duration_minutes?: number | null;
+  distance_km?: number | null;
   verified?: boolean;
   image_url?: string | null;
   clinic_slug?: string | null;
@@ -81,25 +83,29 @@ export function ClinicCard({ result }: ClinicCardProps) {
           </div>
         )}
         {result.price != null && (
-          <span className="ml-auto text-xs font-semibold text-slate-500 dark:text-slate-400">
-            SAR {result.price}
+          <span className="ml-auto text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+            ${result.price} USD
           </span>
         )}
       </div>
 
-      <div className="mt-3 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-        {result.city && (
-          <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="truncate">{result.city}</span>
+      <div className="mt-3 flex items-center justify-between gap-2 text-sm text-slate-500 dark:text-slate-400">
+        {(result.area || result.city) && (
+          <span className="flex items-center gap-1 min-w-0">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{[result.area || result.city, 'Lebanon'].filter(Boolean).join(', ')}</span>
           </span>
         )}
-        {result.duration_minutes != null && (
-          <span className="flex items-center gap-1">
+        {result.distance_km != null ? (
+          <span className="shrink-0 text-xs font-medium tabular-nums text-[#0E7A8B] dark:text-[#3FA7B6]">
+            {result.distance_km} km
+          </span>
+        ) : result.duration_minutes != null ? (
+          <span className="flex items-center gap-1 shrink-0">
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
             {result.duration_minutes} min
           </span>
-        )}
+        ) : null}
       </div>
 
       <Link

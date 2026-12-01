@@ -5,7 +5,9 @@ import { requireClinicAccess } from '@/lib/api/utils';
 import { createAppointmentSchema, appointmentQuerySchema } from '@/lib/validators/appointment';
 import { fromZodError, badRequest, notFound, conflict } from '@/lib/api/errors';
 import { writeAuditLog } from '@/lib/audit';
-import { trackUsage } from '@/lib/billing/enforce';
+import { enforceQuota, trackUsage, QuotaExceededError } from '@/lib/billing/enforce';
+import { getServiceClient } from '@/lib/supabase/service';
+import { scheduleAppointmentReminders } from '@/lib/communication/schedule-reminders';
 
 export async function GET(request: NextRequest) {
   try {
@@ -140,6 +142,36 @@ export async function POST(request: NextRequest) {
       return conflict('This time slot is already booked');
     }
 
+    try {
+      await enforceQuota(clinicId, 'appointments_per_month');
+    } catch (quotaError) {
+      if (quotaError instanceof QuotaExceededError) {
+        return NextResponse.json(
+          {
+            code: 'QUOTA_EXCEEDED',
+            message: 'Monthly appointment limit reached for your plan. Upgrade to schedule more appointments.',
+          },
+          { status: 403 },
+        );
+      }
+      throw quotaError;
+    }
+
+    try {
+      await enforceQuota(clinicId, 'appointments_per_month');
+    } catch (quotaError) {
+      if (quotaError instanceof QuotaExceededError) {
+        return NextResponse.json(
+          {
+            code: 'QUOTA_EXCEEDED',
+            message: 'Monthly appointment limit reached for your plan. Upgrade to schedule more appointments.',
+          },
+          { status: 403 },
+        );
+      }
+      throw quotaError;
+    }
+
     const { data: seqResult } = await supabase.rpc('generate_appointment_number', {
       p_clinic_id: clinicId,
     });
@@ -178,6 +210,19 @@ export async function POST(request: NextRequest) {
     }
 
     await trackUsage(clinicId, 'appointments');
+
+    try {
+      const serviceClient = getServiceClient();
+      await scheduleAppointmentReminders(serviceClient, {
+        clinicId,
+        appointmentId: data.id,
+        patientId: data.patient_id,
+        startTime: data.start_time,
+        status: data.status ?? 'pending',
+      });
+    } catch {
+      // Reminder scheduling is best-effort and must not fail appointment creation.
+    }
 
     await writeAuditLog({
       clinic_id: clinicId,

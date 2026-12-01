@@ -34,23 +34,21 @@ export async function POST(request: NextRequest) {
       return badRequest(`Reminders can only be scheduled for pending or confirmed appointments (status: ${appointment.status})`);
     }
 
-    let settings: {
-      reminder_enabled: boolean;
-      reminder_lead_times: number[];
-      reminder_channels: string[];
-    } | null = null;
-
     const { data: existingSettings } = await supabase
       .from('clinic_communication_settings')
       .select('reminder_enabled, reminder_lead_times, reminder_channels')
       .eq('clinic_id', clinicId)
       .single();
 
-    if (existingSettings) {
-      settings = existingSettings;
-    } else {
-      settings = { reminder_enabled: true, reminder_lead_times: DEFAULT_LEAD_TIMES, reminder_channels: [...DEFAULT_CHANNELS] };
-    }
+    const settings: {
+      reminder_enabled: boolean;
+      reminder_lead_times: number[];
+      reminder_channels: string[];
+    } = existingSettings ?? {
+      reminder_enabled: true,
+      reminder_lead_times: DEFAULT_LEAD_TIMES,
+      reminder_channels: [...DEFAULT_CHANNELS],
+    };
 
     if (!settings.reminder_enabled) {
       return NextResponse.json({ data: [], message: 'Reminders are disabled for this clinic' });

@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Loader2, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Loader2, Sparkles, Star } from 'lucide-react';
 import { addDays, format } from 'date-fns';
 import { publicPatientInfoSchema } from '@/lib/validators/public-booking';
 
@@ -32,6 +32,9 @@ interface BookingWizardProps {
   initialSpecialtyId?: string;
   initialDoctorId?: string;
   initialServiceId?: string;
+  initialUrgency?: 'routine' | 'priority' | 'urgent';
+  initialSuggestedDuration?: number;
+  initialNotes?: string;
 }
 
 type StepKey = 'specialty' | 'doctor' | 'service' | 'date' | 'patient' | 'review';
@@ -46,9 +49,30 @@ function trackEvent(clinicSlug: string, eventType: string, data: Record<string, 
   }).catch(() => undefined);
 }
 
-export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId, initialServiceId }: BookingWizardProps) {
+export function BookingWizard({
+  clinicSlug,
+  initialSpecialtyId,
+  initialDoctorId,
+  initialServiceId,
+  initialUrgency,
+  initialSuggestedDuration,
+  initialNotes,
+}: BookingWizardProps) {
   const t = useTranslations('public.wizard');
   const router = useRouter();
+
+  const initialCombinedNotes = useMemo(() => {
+    const parts: string[] = [];
+    if (initialUrgency || initialSuggestedDuration) {
+      parts.push(
+        `[AI Triage: ${(initialUrgency ?? 'routine').toUpperCase()}${
+          initialSuggestedDuration ? ` · Suggested ${initialSuggestedDuration}m` : ''
+        }]`,
+      );
+    }
+    if (initialNotes) parts.push(initialNotes);
+    return parts.join(' ').trim();
+  }, [initialUrgency, initialSuggestedDuration, initialNotes]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const [specialties, setSpecialties] = useState<{ id: string; name: string }[]>([]);
@@ -68,7 +92,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
     last_name: '',
     phone: '',
     email: '',
-    notes: '',
+    notes: initialCombinedNotes,
     consent_for_treatment: false,
     consent_for_data_processing: false,
   });
@@ -77,10 +101,9 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
-  const idempotencyKey = useRef<string | null>(null);
-  if (!idempotencyKey.current && typeof crypto !== 'undefined') {
-    idempotencyKey.current = crypto.randomUUID();
-  }
+  const [idempotencyKey] = useState<string>(() =>
+    typeof crypto !== 'undefined' ? crypto.randomUUID() : '',
+  );
 
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(new Date(), i)), []);
 
@@ -101,6 +124,23 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
       }
       setSpecialties([...specSet.values()]);
     }).catch(() => undefined);
+
+    void fetch('/api/public/auth/me', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { data?: { patient?: { name?: string | null; phone?: string | null; email?: string | null } | null } } | null) => {
+        const patient = json?.data?.patient;
+        if (!patient) return;
+        const fullName = (patient.name ?? '').trim();
+        const [first, ...rest] = fullName.split(/\s+/);
+        setForm((prev) => ({
+          ...prev,
+          first_name: prev.first_name || first || '',
+          last_name: prev.last_name || rest.join(' ') || '',
+          phone: prev.phone || patient.phone || '',
+          email: prev.email || patient.email || '',
+        }));
+      })
+      .catch(() => undefined);
   }, [clinicSlug]);
 
   useEffect(() => {
@@ -205,7 +245,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
 
   const handleSubmit = async () => {
     if (honeypot !== '') return;
-    if (!validatePatient() || !doctorId || !serviceId || !selectedSlot || !date || !idempotencyKey.current) return;
+    if (!validatePatient() || !doctorId || !serviceId || !selectedSlot || !date || !idempotencyKey) return;
 
     setSubmitting(true);
     setSubmitError('');
@@ -230,7 +270,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
             consent_for_treatment: form.consent_for_treatment,
             consent_for_data_processing: form.consent_for_data_processing,
           },
-          idempotency_key: idempotencyKey.current,
+          idempotency_key: idempotencyKey,
           source: 'online_booking',
         }),
       });
@@ -257,7 +297,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
       : '';
 
   const inputClass = (hasError: boolean) =>
-    `w-full rounded-xl border ${hasError ? 'border-red-400' : 'border-[#E2E8F0]'} bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20`;
+    `w-full rounded-xl border ${hasError ? 'border-red-400 dark:border-red-700' : 'border-slate-200 dark:border-slate-700'} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500`;
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16">
@@ -266,29 +306,48 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-1" aria-current={i === stepIndex ? 'step' : undefined}>
             <span
-              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${
                 i < stepIndex
-                  ? 'bg-[#2563EB] text-white'
+                  ? 'bg-[#0E7A8B] text-white'
                   : i === stepIndex
-                    ? 'border-2 border-[#2563EB] text-[#2563EB]'
-                    : 'border border-[#CBD5E1] text-[#94A3B8]'
+                    ? 'border-2 border-[#0E7A8B] text-[#0E7A8B] dark:border-[#3FA7B6] dark:text-[#3FA7B6]'
+                    : 'border border-slate-300 text-slate-400 dark:border-slate-700 dark:text-slate-500'
               }`}
               aria-hidden="true"
             >
               {i < stepIndex ? <Check className="h-3.5 w-3.5" /> : i + 1}
             </span>
-            {i < STEPS.length - 1 && <span className={`h-0.5 flex-1 ${i < stepIndex ? 'bg-[#2563EB]' : 'bg-[#E2E8F0]'}`} aria-hidden="true" />}
+            {i < STEPS.length - 1 && <span className={`h-0.5 flex-1 ${i < stepIndex ? 'bg-[#0E7A8B]' : 'bg-slate-200 dark:bg-slate-800'}`} aria-hidden="true" />}
           </li>
         ))}
       </ol>
 
-      <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5">
+      {(initialUrgency || initialSuggestedDuration) && (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0E7A8B]/25 bg-[#0E7A8B]/5 px-4 py-3 text-xs dark:border-[#3FA7B6]/30 dark:bg-[#0E7A8B]/15">
+          <div className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-100">
+            <Sparkles className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" />
+            <span>
+              {t('triageBanner', {
+                urgency: (initialUrgency ?? 'routine').toUpperCase(),
+                minutes: initialSuggestedDuration ?? 30,
+              })}
+            </span>
+          </div>
+          {initialSuggestedDuration && (
+            <span className="rounded-lg bg-white px-2.5 py-0.5 font-semibold tabular-nums text-[#0E7A8B] dark:bg-slate-900 dark:text-[#3FA7B6]">
+              {t('durationMinutes', { minutes: initialSuggestedDuration })}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
         {/* STEP: Specialty */}
         {step === 'specialty' && (
           <section aria-label={t('stepSpecialty')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepSpecialty')}</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepSpecialty')}</h2>
             {specialties.length === 0 ? (
-              <p className="mt-3 text-sm text-[#94A3B8]">{t('noSpecialties')}</p>
+              <p className="mt-3 text-sm text-slate-400 dark:text-slate-500">{t('noSpecialties')}</p>
             ) : (
               <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 {specialties.map(s => (
@@ -296,7 +355,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                     key={s.id}
                     type="button"
                     onClick={() => { setSpecialtyId(s.id); setDoctorId(null); setServiceId(null); goNext(); }}
-                    className="rounded-xl border border-[#E2E8F0] px-4 py-3 text-left text-sm font-medium text-[#0F172A] transition-colors hover:border-[#2563EB]/50 hover:bg-[#F8FAFC]"
+                    className="rounded-xl border border-slate-200 px-4 py-3 text-start text-sm font-medium text-slate-900 transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-100 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                   >
                     {s.name}
                   </button>
@@ -304,7 +363,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                 <button
                   type="button"
                   onClick={goNext}
-                  className="rounded-xl border border-dashed border-[#CBD5E1] px-4 py-3 text-left text-sm font-medium text-[#64748B] transition-colors hover:border-[#2563EB]/40 hover:bg-[#F8FAFC]"
+                  className="rounded-xl border border-dashed border-slate-300 px-4 py-3 text-start text-sm font-medium text-slate-500 transition-colors hover:border-[#0E7A8B]/40 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:border-[#3FA7B6]/40 dark:hover:bg-slate-800"
                 >
                   {t('allDoctors')}
                 </button>
@@ -316,27 +375,27 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {/* STEP: Doctor */}
         {step === 'doctor' && (
           <section aria-label={t('stepDoctor')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepDoctor')}</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepDoctor')}</h2>
             <div className="mt-4 space-y-2">
-              {filteredDoctors.length === 0 && <p className="text-sm text-[#94A3B8]">{t('noDoctors')}</p>}
+              {filteredDoctors.length === 0 && <p className="text-sm text-slate-400 dark:text-slate-500">{t('noDoctors')}</p>}
               {filteredDoctors.map(d => (
                 <button
                   key={d.id}
                   type="button"
                   onClick={() => { setDoctorId(d.id); setServiceId(null); goNext(); }}
-                  className="flex w-full items-center gap-3 rounded-xl border border-[#E2E8F0] px-4 py-3 text-left transition-colors hover:border-[#2563EB]/50 hover:bg-[#F8FAFC]"
+                  className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                 >
                   {d.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={d.photo_url} alt="" className="h-11 w-11 rounded-full object-cover" />
                   ) : (
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2563EB] text-sm font-bold text-white" aria-hidden="true">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0E7A8B] text-sm font-bold text-white" aria-hidden="true">
                       {d.name.charAt(0)}
                     </span>
                   )}
                   <span>
-                    <span className="block text-sm font-semibold text-[#0F172A]">{d.name}</span>
-                    <span className="block text-xs text-[#64748B]">{d.specialty?.name ?? t('generalPractitioner')}</span>
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{d.name}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{d.specialty?.name ?? t('generalPractitioner')}</span>
                   </span>
                 </button>
               ))}
@@ -347,22 +406,22 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {/* STEP: Service */}
         {step === 'service' && (
           <section aria-label={t('stepService')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepService')}</h2>
-            <p className="mt-1 text-sm text-[#64748B]">{selectedDoctor?.name}</p>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepService')}</h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{selectedDoctor?.name}</p>
             <div className="mt-4 space-y-2">
-              {doctorServices.length === 0 && <p className="text-sm text-[#94A3B8]">{t('noServices')}</p>}
+              {doctorServices.length === 0 && <p className="text-sm text-slate-400 dark:text-slate-500">{t('noServices')}</p>}
               {doctorServices.map(s => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => { setServiceId(s.id); goNext(); }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] px-4 py-3 text-left transition-colors hover:border-[#2563EB]/50 hover:bg-[#F8FAFC]"
+                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                 >
                   <span>
-                    <span className="block text-sm font-semibold text-[#0F172A]">{s.name}</span>
-                    <span className="block text-xs text-[#64748B]">{t('durationMinutes', { minutes: s.duration_minutes })}</span>
+                    <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{s.name}</span>
+                    <span className="block text-xs text-slate-500 dark:text-slate-400">{t('durationMinutes', { minutes: s.duration_minutes })}</span>
                   </span>
-                  {formatPrice(s.price) && <span className="text-sm font-semibold text-[#0F172A]">{formatPrice(s.price)}</span>}
+                  {formatPrice(s.price) && <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">{formatPrice(s.price)}</span>}
                 </button>
               ))}
             </div>
@@ -372,7 +431,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {/* STEP: Date */}
         {step === 'date' && (
           <section aria-label={t('stepDate')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepDate')}</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepDate')}</h2>
             <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="radiogroup" aria-label={t('stepDate')}>
               {days.map(day => {
                 const iso = format(day, 'yyyy-MM-dd');
@@ -386,13 +445,13 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                     onClick={() => { setDate(iso); setSlots([]); setSelectedSlot(null); goNext(); }}
                     className={`flex shrink-0 flex-col items-center rounded-xl border px-4 py-2.5 transition-colors ${
                       selected
-                        ? 'border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]'
-                        : 'border-[#E2E8F0] text-[#475569] hover:border-[#2563EB]/40'
+                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/10 text-[#0E7A8B] dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]'
+                        : 'border-slate-200 text-slate-600 hover:border-[#0E7A8B]/40 dark:border-slate-700 dark:text-slate-400 dark:hover:border-[#3FA7B6]/40'
                     }`}
                   >
-                    <span className="text-[11px] text-inherit opacity-70">{format(day, 'EEE')}</span>
-                    <span className="text-sm font-bold">{format(day, 'd')}</span>
-                    <span className="text-[10px] text-inherit opacity-70">{format(day, 'MMM')}</span>
+                    <span className="text-[11px] opacity-70">{format(day, 'EEE')}</span>
+                    <span className="text-sm font-bold tabular-nums">{format(day, 'd')}</span>
+                    <span className="text-[10px] opacity-70">{format(day, 'MMM')}</span>
                   </button>
                 );
               })}
@@ -404,13 +463,13 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {step === 'date' && date && (
           <section className="mt-6" aria-label={t('stepSlots')}>
             {loadingSlots && (
-              <div className="flex items-center gap-2 text-sm text-[#64748B]">
+              <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t('loadingSlots')}
               </div>
             )}
-            {!loadingSlots && slotError && <p className="text-sm text-red-600">{slotError}</p>}
+            {!loadingSlots && slotError && <p className="text-sm text-red-600 dark:text-red-400">{slotError}</p>}
             {!loadingSlots && !slotError && slots.length === 0 && (
-              <p className="text-sm text-[#64748B]">{t('noSlots')}</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{t('noSlots')}</p>
             )}
             {!loadingSlots && slots.length > 0 && (
               <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={t('stepSlots')}>
@@ -424,10 +483,10 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setSelectedSlot(slot.start_time)}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors ${
+                      className={`rounded-xl border px-3 py-2.5 text-sm font-semibold tabular-nums transition-colors ${
                         selected
-                          ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
-                          : 'border-slate-200 text-slate-800 hover:border-blue-500/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800'
+                          ? 'border-[#0E7A8B] bg-[#0E7A8B] text-white shadow-xs'
+                          : 'border-slate-200 text-slate-800 hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800'
                       }`}
                     >
                       {time}
@@ -437,7 +496,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
               </div>
             )}
             {!loadingSlots && !slotError && slots.length > 0 && !selectedSlot && (
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-[#94A3B8]">
+              <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> {t('selectSlotHint')}
               </p>
             )}
@@ -447,11 +506,11 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {/* STEP: Patient */}
         {step === 'patient' && (
           <section aria-label={t('stepPatient')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepPatient')}</h2>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepPatient')}</h2>
             <form className="mt-4 space-y-4" onSubmit={e => { e.preventDefault(); if (validatePatient()) goNext(); }}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="first_name" className="mb-1 block text-xs font-medium text-[#475569]">
+                  <label htmlFor="first_name" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
                     {t('firstName')} *
                   </label>
                   <input
@@ -462,10 +521,10 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                     autoComplete="given-name"
                     required
                   />
-                  {formErrors.first_name && <p className="mt-1 text-xs text-red-600">{formErrors.first_name}</p>}
+                  {formErrors.first_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{formErrors.first_name}</p>}
                 </div>
                 <div>
-                  <label htmlFor="last_name" className="mb-1 block text-xs font-medium text-[#475569]">
+                  <label htmlFor="last_name" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
                     {t('lastName')} *
                   </label>
                   <input
@@ -476,11 +535,11 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                     autoComplete="family-name"
                     required
                   />
-                  {formErrors.last_name && <p className="mt-1 text-xs text-red-600">{formErrors.last_name}</p>}
+                  {formErrors.last_name && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{formErrors.last_name}</p>}
                 </div>
               </div>
               <div>
-                <label htmlFor="phone" className="mb-1 block text-xs font-medium text-[#475569]">
+                <label htmlFor="phone" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
                   {t('phone')} *
                 </label>
                 <input
@@ -494,10 +553,10 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                   placeholder="+961 3 123 456"
                   required
                 />
-                {formErrors.phone && <p className="mt-1 text-xs text-red-600">{formErrors.phone}</p>}
+                {formErrors.phone && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{formErrors.phone}</p>}
               </div>
               <div>
-                <label htmlFor="email" className="mb-1 block text-xs font-medium text-[#475569]">
+                <label htmlFor="email" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
                   {t('email')}
                 </label>
                 <input
@@ -509,10 +568,10 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                   onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
                   autoComplete="email"
                 />
-                {formErrors.email && <p className="mt-1 text-xs text-red-600">{formErrors.email}</p>}
+                {formErrors.email && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{formErrors.email}</p>}
               </div>
               <div>
-                <label htmlFor="notes" className="mb-1 block text-xs font-medium text-[#475569]">
+                <label htmlFor="notes" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
                   {t('notes')}
                 </label>
                 <textarea
@@ -525,28 +584,28 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                 />
               </div>
 
-              <div className="space-y-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
+                <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
                   <input
                     type="checkbox"
                     checked={form.consent_for_treatment}
                     onChange={e => setForm(f => ({ ...f, consent_for_treatment: e.target.checked }))}
-                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
                   />
                   <span>{t('consentTreatment')}</span>
                 </label>
-                {formErrors.consent_for_treatment && <p className="text-xs text-red-600">{formErrors.consent_for_treatment}</p>}
+                {formErrors.consent_for_treatment && <p className="text-xs text-red-600 dark:text-red-400">{formErrors.consent_for_treatment}</p>}
 
-                <label className="flex items-start gap-3 text-sm text-[#0F172A]">
+                <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
                   <input
                     type="checkbox"
                     checked={form.consent_for_data_processing}
                     onChange={e => setForm(f => ({ ...f, consent_for_data_processing: e.target.checked }))}
-                    className="mt-0.5 h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB] focus:ring-[#2563EB]"
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
                   />
                   <span>{t('consentDataProcessing')}</span>
                 </label>
-                {formErrors.consent_for_data_processing && <p className="text-xs text-red-600">{formErrors.consent_for_data_processing}</p>}
+                {formErrors.consent_for_data_processing && <p className="text-xs text-red-600 dark:text-red-400">{formErrors.consent_for_data_processing}</p>}
               </div>
               {/* Honeypot — hidden from real users */}
               <div className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
@@ -560,8 +619,8 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         {/* STEP: Review */}
         {step === 'review' && (
           <section aria-label={t('stepReview')}>
-            <h2 className="text-lg font-bold text-[#0F172A]">{t('stepReview')}</h2>
-            <dl className="mt-4 divide-y divide-[#F1F5F9] rounded-xl border border-[#E2E8F0]">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepReview')}</h2>
+            <dl className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 dark:divide-slate-800 dark:border-slate-800">
               {[
                 [t('doctor'), selectedDoctor?.name],
                 [t('service'), selectedService?.name],
@@ -573,14 +632,14 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
                 form.email ? [t('email'), form.email] : null,
               ].filter((row): row is string[] => row !== null).map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <dt className="text-sm text-[#64748B]">{label}</dt>
-                  <dd className="text-sm font-medium text-[#0F172A]">{value}</dd>
+                  <dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt>
+                  <dd className="text-sm font-medium text-slate-900 dark:text-slate-100">{value}</dd>
                 </div>
               ))}
             </dl>
 
             {submitError && (
-              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
                 {submitError}
               </p>
             )}
@@ -589,7 +648,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
               {submitting ? t('submitting') : t('confirmBooking')}
@@ -604,7 +663,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
               type="button"
               onClick={() => setStepIndex(i => Math.max(0, i - 1))}
               disabled={stepIndex === 0}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] disabled:invisible"
+              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:invisible dark:text-slate-400 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('back')}
             </button>
@@ -612,7 +671,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
               type="button"
               onClick={goNext}
               disabled={!canAdvance}
-              className="flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t('continue')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
@@ -624,14 +683,14 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
             <button
               type="button"
               onClick={() => setStepIndex(i => Math.max(0, i - 1))}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9]"
+              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('back')}
             </button>
             <button
               type="button"
               onClick={() => { if (validatePatient()) goNext(); }}
-              className="flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              className="flex items-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B]"
             >
               {t('reviewBooking')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
@@ -639,7 +698,7 @@ export function BookingWizard({ clinicSlug, initialSpecialtyId, initialDoctorId,
         )}
       </div>
 
-      <p className="mt-4 flex items-center justify-center gap-1 text-xs text-[#94A3B8]">
+      <p className="mt-4 flex items-center justify-center gap-1 text-xs text-slate-400 dark:text-slate-500">
         <Star className="h-3.5 w-3.5" aria-hidden="true" /> {t('secureBooking')}
       </p>
     </div>

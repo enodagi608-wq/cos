@@ -2,45 +2,208 @@
   "nav": {
     "features": "Features",
     "pricing": "Pricing",
+    "findClinic": "Find a Clinic",
     "contact": "Contact",
-    "login": "Login",
-    "register": "Start Free Trial"
+    "login": "Sign in",
+    "register": "Start Free Trial",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "hero": {
-    "title": "Run Your Entire Clinic From One Platform",
-    "subtitle": "Smart appointments, intelligent scheduling, patient communication and clinic management.",
-    "ctaPrimary": "Start Free Trial",
-    "ctaSecondary": "Book Demo"
+    "eyebrow": "Clinic Operating System",
+    "title": "Clinical operations built for speed, clarity, and bilingual care.",
+    "subtitle": "Unify appointment scheduling, live reception queues, doctor workspaces, patient portals, and real-time WhatsApp & SMS workflows in one multi-tenant platform.",
+    "ctaPrimary": "Start 14-Day Free Trial",
+    "ctaSecondary": "Book a Walkthrough",
+    "previewTitle": "Today's Clinic Flow",
+    "previewDoctor": "Dr. Layla Mansour · Cardiology",
+    "previewStatuses": {
+      "inProgress": "In Consultation",
+      "checkedIn": "Checked In",
+      "confirmed": "Confirmed"
+    }
+  },
+  "pillars": {
+    "heading": "Designed around real clinic teams",
+    "subheading": "Every front-desk handoff, room transition, and patient reminder stays synchronized in real time.",
+    "items": {
+      "scheduling": {
+        "title": "Conflict-Free Scheduling",
+        "description": "Database-level exclusion rules prevent double-booking across doctors, rooms, breaks, and clinic holidays."
+      },
+      "reception": {
+        "title": "Live Reception Queue",
+        "description": "Check in arrivals, manage walk-ins, assign waiting slots, and track waitlist openings without refreshing."
+      },
+      "doctor": {
+        "title": "Focused Doctor Workspace",
+        "description": "Doctors see today's active consultation, checked-in queue, medical notes, and one-click visit transitions."
+      },
+      "communication": {
+        "title": "Real-Time Patient Chat & Alerts",
+        "description": "Live conversation inbox with file attachments, presence typing indicators, and automated WhatsApp/SMS reminders."
+      },
+      "rtl": {
+        "title": "Native Arabic RTL & English LTR",
+        "description": "Built from day one for bilingual clinical teams and patients across the MENA region and beyond."
+      },
+      "security": {
+        "title": "Tenant Isolation & Audit Vault",
+        "description": "Row-level security boundaries, role-based access, consent records, and immutable clinical access logs."
+      }
+    }
+  },
+  "workflow": {
+    "eyebrow": "Connected Journey",
+    "heading": "One uninterrupted operational timeline",
+    "steps": {
+      "book": {
+        "step": "01",
+        "title": "Online or Front-Desk Booking",
+        "description": "Patients reserve available doctor slots in Arabic or English while staff manage phone and walk-in requests."
+      },
+      "checkin": {
+        "step": "02",
+        "title": "Instant Reception Check-In",
+        "description": "Reception verifies arrival, updates status to checked in, and triggers live visibility for the assigned physician."
+      },
+      "consult": {
+        "step": "03",
+        "title": "Clinical Visit & Follow-Up",
+        "description": "Doctors record clinical notes, wrap up the visit, and queue automated post-visit communication."
+      }
+    }
   },
   "features": {
-    "title": "Everything your clinic needs",
-    "subtitle": "From patient booking to clinical workflows, COS handles the details."
+    "eyebrow": "Platform Capabilities",
+    "title": "Everything clinics need to operate reliably at scale.",
+    "subtitle": "Purpose-built modules engineered for clinics, medical centers, and multi-branch healthcare groups.",
+    "cta": "Explore Pricing",
+    "groups": {
+      "scheduling": {
+        "title": "Scheduling & Waitlist Engine",
+        "description": "Custom doctor working hours, breaks, recurring holidays, public booking pages, and automated waitlist backfill."
+      },
+      "operations": {
+        "title": "Reception & Doctor Workspaces",
+        "description": "Dedicated live queues for front-desk coordinators and physicians with instant status changes and room readiness."
+      },
+      "patients": {
+        "title": "Patient Profiles & Self-Service Portal",
+        "description": "Unified patient records, duplicate merge protection, consent tracking, and portal access to upcoming visits."
+      },
+      "messaging": {
+        "title": "Omnichannel Communication Hub",
+        "description": "Real-time two-way patient chat, reusable bilingual message templates, delivery job retries, and notification center."
+      },
+      "billing": {
+        "title": "Subscriptions, Invoicing & Plans",
+        "description": "Transparent plan quotas, downloadable clinic invoices, trial lifecycle handling, and usage counters."
+      },
+      "governance": {
+        "title": "Privacy Vault & Role Governance",
+        "description": "Granular permissions for owners, managers, doctors, receptionists, and time-boxed support access grants."
+      }
+    }
   },
   "pricing": {
-    "title": "Simple, transparent pricing",
-    "subtitle": "Choose the plan that fits your clinic. Cancel anytime.",
-    "starter": "Starter",
-    "growth": "Growth",
-    "scale": "Scale",
-    "cta": "Start Free Trial"
+    "eyebrow": "Transparent Plans",
+    "title": "Simple pricing that grows with your clinic.",
+    "subtitle": "Every plan includes a 14-day free trial, bilingual Arabic & English interfaces, and real-time updates.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "saveLabel": "Save 2 months",
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "popular": "Most Popular",
+    "cta": "Start 14-Day Trial",
+    "contactCta": "Talk to Sales",
+    "tiers": {
+      "starter": {
+        "name": "Starter",
+        "description": "Built for solo practitioners and boutique clinics digitizing appointments.",
+        "features": {
+          "f1": "Up to 1 doctor & 3 staff users",
+          "f2": "100 patients & 200 monthly appointments",
+          "f3": "Online booking page & waitlist",
+          "f4": "500 monthly notifications & invoices"
+        }
+      },
+      "professional": {
+        "name": "Professional",
+        "description": "Ideal for growing medical centers running busy multi-doctor schedules.",
+        "features": {
+          "f1": "Up to 3 doctors & 10 staff users",
+          "f2": "1,000 patients & 2,000 monthly appointments",
+          "f3": "Operational reports, inventory & data export",
+          "f4": "5,000 monthly notifications & live chat"
+        }
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Designed for multi-branch clinics and medical groups requiring custom governance.",
+        "features": {
+          "f1": "Unlimited doctors, staff & patients",
+          "f2": "Multi-branch management & custom roles",
+          "f3": "API access & unlimited notifications",
+          "f4": "Dedicated onboarding & SLA support"
+        }
+      }
+    }
   },
   "contact": {
-    "title": "Contact us",
-    "email": "hello@cos.example"
+    "eyebrow": "Contact & Onboarding",
+    "title": "Schedule a guided walkthrough for your clinic.",
+    "subtitle": "Share your clinic workflow and branch setup. Our onboarding team responds within one business day.",
+    "name": "Full Name",
+    "namePlaceholder": "Dr. Kareem Nassar",
+    "clinicName": "Clinic or Medical Center",
+    "clinicPlaceholder": "Nile Care Medical Center",
+    "email": "Work Email",
+    "emailPlaceholder": "kareem@clinic.example",
+    "phone": "Phone or WhatsApp",
+    "phonePlaceholder": "+20 100 000 0000",
+    "message": "How can we help?",
+    "messagePlaceholder": "Tell us about your doctors, specialties, and current scheduling setup...",
+    "submit": "Request Walkthrough",
+    "submitting": "Sending request...",
+    "successTitle": "Request received",
+    "successBody": "Thank you. Our team has logged your request and will reach out shortly.",
+    "errorGeneric": "Unable to submit your request. Please check your details and try again.",
+    "directTitle": "Direct Implementation Support",
+    "directEmailLabel": "Email",
+    "directEmail": "hello@cos.example",
+    "directHoursLabel": "Response Window",
+    "directHours": "Sunday – Thursday, 9:00 AM – 6:00 PM (UTC+2)"
   },
   "login": {
-    "title": "Welcome back",
-    "email": "Email",
-    "password": "Password",
-    "cta": "Sign in",
-    "noAccount": "Need an account?",
-    "create": "Create one"
+    "title": "Sign in to your clinic workspace",
+    "subtitle": "Enter your credentials to continue to your COS clinic portal.",
+    "email": "Work Email",
+    "emailPlaceholder": "you@clinic.example",
+    "cta": "Continue to Sign In",
+    "noAccount": "New clinic?",
+    "create": "Start your 14-day trial"
   },
   "register": {
-    "title": "Create your clinic",
-    "cta": "Create account",
+    "title": "Create your clinic account",
+    "subtitle": "Launch your bilingual clinic workspace in minutes with a 14-day trial.",
+    "clinicName": "Clinic Name",
+    "clinicPlaceholder": "Al-Shifa Specialty Clinic",
+    "email": "Work Email",
+    "emailPlaceholder": "owner@clinic.example",
+    "cta": "Continue to Setup",
     "haveAccount": "Already have an account?",
-    "login": "Login"
+    "login": "Sign in"
+  },
+  "footer": {
+    "tagline": "Multi-tenant clinic operating system built for speed, reliability, and bilingual workflows.",
+    "product": "Product",
+    "company": "Access",
+    "legal": "Legal",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "copyright": "COS — Clinic Operating System. All rights reserved."
   },
   "notFound": {
     "title": "Page not found",
@@ -49,7 +212,6 @@
   },
   "common": {
     "language": "Language",
-    "en": "English",
-    "ar": "العربية"
+    "switchTo": "العربية"
   }
 }

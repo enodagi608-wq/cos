@@ -6,6 +6,9 @@ import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 import { assertJsonRequest, assertSameOrigin, assertHoneypotEmpty } from '@/lib/api/security';
 import { hashIp, resolvePublicClinic, resolveBookingEntities, findOrCreatePatient } from '@/lib/public/booking';
 import { getClientIp } from '@/lib/api/utils';
+import { notifyPatientOnBookingConfirmation } from '@/lib/communication/status-notifications';
+import { scheduleAppointmentReminders } from '@/lib/communication/schedule-reminders';
+import { enforceQuota, trackUsage, QuotaExceededError } from '@/lib/billing/enforce';
 
 export const runtime = 'nodejs';
 
@@ -36,6 +39,21 @@ export async function POST(request: NextRequest) {
       serviceId: parsed.data.service_id,
     });
     if (!entities) return badRequest('Doctor or service is not available for online booking');
+
+    try {
+      await enforceQuota(clinic.id, 'appointments_per_month');
+    } catch (quotaError) {
+      if (quotaError instanceof QuotaExceededError) {
+        return NextResponse.json(
+          {
+            code: 'QUOTA_EXCEEDED',
+            message: 'This clinic has reached its monthly online booking limit.',
+          },
+          { status: 403 },
+        );
+      }
+      throw quotaError;
+    }
 
     // 3. Find or create the patient record
     const { id: patientId } = await findOrCreatePatient(supabase, clinic.id, parsed.data.patient);
@@ -103,6 +121,37 @@ export async function POST(request: NextRequest) {
       event_data: { appointment_number: booking.appointment_number },
       ip_hash: ipHash,
     });
+
+    if (booking.created) {
+      await trackUsage(clinic.id, 'appointments').catch(() => undefined);
+      try {
+        await notifyPatientOnBookingConfirmation(supabase, {
+          clinicId: clinic.id,
+          appointmentId: booking.appointment_id,
+          startTime: booking.start_time,
+          patientId: booking.patient_id,
+          doctorId: parsed.data.doctor_id,
+          serviceId: parsed.data.service_id,
+          appointmentNumber: booking.appointment_number,
+        });
+      } catch {
+        // Patient WhatsApp/SMS alerts must never block online booking confirmation.
+      }
+    }
+
+    if (booking.created && (booking.status === 'pending' || booking.status === 'confirmed')) {
+      try {
+        await scheduleAppointmentReminders(supabase, {
+          clinicId: clinic.id,
+          appointmentId: booking.appointment_id,
+          patientId: booking.patient_id,
+          startTime: booking.start_time,
+          status: booking.status,
+        });
+      } catch {
+        // Reminder scheduling is best-effort and must not block booking confirmation.
+      }
+    }
 
     return NextResponse.json({
       data: {

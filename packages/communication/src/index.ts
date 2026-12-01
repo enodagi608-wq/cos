@@ -4,7 +4,7 @@ export type { ISmsProvider } from './providers/sms/interface';
 export type { CommunicationProvider, Channel, SendOptions, SendResult, ProviderConfig, DispatchResult } from './types';
 export { MetaWhatsAppProvider } from './providers/whatsapp/meta';
 export { ResendEmailProvider } from './providers/email/resend';
-export { TwilioSmsProvider } from './providers/sms/twilio';
+export { TwilioSmsProvider, normalizePhoneNumber } from './providers/sms/twilio';
 export { ConsoleProvider } from './providers/console';
 export {
   createProvider,

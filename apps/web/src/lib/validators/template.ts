@@ -20,9 +20,11 @@ export const templateUpdateSchema = templateSchema.partial().extend({
 });
 
 export const whatsappConfigSchema = z.object({
-  phone_number_id: z.string().min(1).max(64).optional().nullable(),
-  business_account_id: z.string().min(1).max(64).optional().nullable(),
+  whatsapp_number: z.string().trim().min(6, 'Enter a valid WhatsApp phone number').max(32).optional().nullable(),
+  phone_number_id: z.string().trim().min(1).max(64).optional().nullable(),
+  business_account_id: z.string().trim().min(1).max(64).optional().nullable(),
   api_key: z.string().min(1).max(512).optional().nullable(),
   webhook_secret: z.string().min(1).max(128).optional().nullable(),
   is_active: z.boolean().optional().default(false),
+  auto_notify_whatsapp: z.boolean().optional().default(true),
 });

@@ -106,7 +106,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
           ) : (
             <div
               className="mx-auto flex h-32 w-32 items-center justify-center rounded-full text-4xl font-bold text-white shadow-sm"
-              style={{ backgroundColor: profile.color || '#2563EB' }}
+              style={{ backgroundColor: profile.color || '#0E7A8B' }}
               aria-hidden="true"
             >
               {profile.name.charAt(0)}
@@ -129,7 +129,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
               </p>
               <div className="mt-2 flex flex-wrap justify-center gap-1.5">
                 {profile.languages.map(lang => (
-                  <span key={lang} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  <span key={lang} className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {lang}
                   </span>
                 ))}
@@ -139,7 +139,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
 
           <Link
             href={bookHref}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0B5E6B]"
           >
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
             {t('bookAppointment')}
@@ -163,7 +163,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('schedule')}>
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-              <Clock className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('schedule')}
+              <Clock className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('schedule')}
             </h2>
             <div className="mt-3">
               <WorkingHoursList hours={profile.working_hours} />
@@ -173,7 +173,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
           {profile.services.length > 0 && (
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900" aria-label={t('services')}>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" /> {t('services')}
+                <Briefcase className="h-4 w-4 text-[#0E7A8B] dark:text-[#3FA7B6]" aria-hidden="true" /> {t('services')}
               </h2>
               <ul className="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
                 {profile.services.map(service => (
@@ -186,7 +186,7 @@ export default async function DoctorPage({ params }: DoctorPageProps) {
                     </div>
                     <Link
                       href={`/clinic/${slug}/book?doctor=${encodeURIComponent(doctorId)}&service=${encodeURIComponent(service.id)}`}
-                      className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-blue-600 transition-colors hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-blue-950/40"
+                      className="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-[#0E7A8B] transition-colors hover:bg-[#0E7A8B]/8 dark:border-slate-700 dark:text-[#3FA7B6] dark:hover:bg-[#0E7A8B]/15"
                     >
                       {t('bookThisService')}
                     </Link>

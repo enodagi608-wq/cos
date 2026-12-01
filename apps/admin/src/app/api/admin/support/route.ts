@@ -1,9 +1,9 @@
-export const runtime = 'nodejs';
-
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAdmin } from '@/lib/admin/auth';
+import { assertAdminJsonRequest, assertAdminOrigin, requireAdmin } from '@/lib/admin/auth';
 import { ticketStatusSchema, ticketReplySchema } from '@/lib/admin/validators';
 import { fromZodError, badRequest } from '@/lib/admin/errors';
+
+export const runtime = 'nodejs';
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,8 +11,8 @@ export async function GET(request: NextRequest) {
 
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
-    const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1'));
-    const pageSize = Math.min(50, Math.max(10, parseInt(url.searchParams.get('page_size') ?? '20')));
+    const page = Math.max(1, parseInt(url.searchParams.get('page') ?? '1', 10) || 1);
+    const pageSize = Math.min(50, Math.max(10, parseInt(url.searchParams.get('page_size') ?? '20', 10) || 20));
 
     const { data, error } = await supabase.rpc('list_platform_support_ticket_metadata', {
       p_status: status || null,
@@ -20,7 +20,10 @@ export async function GET(request: NextRequest) {
       p_limit: pageSize,
     });
     if (error || !data) return badRequest('Unable to load support ticket metadata');
-    return NextResponse.json({ ...data, page, page_size: pageSize }, { headers: { 'Cache-Control': 'no-store, private' } });
+    return NextResponse.json(
+      { ...data, page, page_size: pageSize },
+      { headers: { 'Cache-Control': 'no-store, private' } },
+    );
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
@@ -29,7 +32,10 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    assertAdminOrigin(request);
+    assertAdminJsonRequest(request);
     const { supabase } = await requireAdmin();
+
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 
@@ -46,8 +52,12 @@ export async function PATCH(request: NextRequest) {
       .update({ status: parsed.data.status, updated_at: new Date().toISOString() })
       .eq('id', parsed.data.ticketId);
 
-    if (error) return badRequest(error.message);
-    return NextResponse.json({ id: parsed.data.ticketId, status: parsed.data.status, updated_at: new Date().toISOString() });
+    if (error) return badRequest('Unable to update ticket status');
+    return NextResponse.json({
+      id: parsed.data.ticketId,
+      status: parsed.data.status,
+      updated_at: new Date().toISOString(),
+    });
   } catch (error: unknown) {
     if (error instanceof NextResponse) return error;
     return NextResponse.json({ code: 'INTERNAL_ERROR', message: 'Internal server error' }, { status: 500 });
@@ -56,7 +66,10 @@ export async function PATCH(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    assertAdminOrigin(request);
+    assertAdminJsonRequest(request);
     const { supabase, internalUserId } = await requireAdmin();
+
     const body = await request.json().catch(() => null);
     if (!body) return badRequest('Invalid JSON body');
 
@@ -79,7 +92,7 @@ export async function POST(request: NextRequest) {
       .select('id, ticket_id, sender_type, sender_id, created_at')
       .single();
 
-    if (error) return badRequest(error.message);
+    if (error) return badRequest('Unable to post reply');
 
     if (ticket.status !== 'open' && ticket.status !== 'pending') {
       await supabase

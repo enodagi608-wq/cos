@@ -1,14 +1,14 @@
-import type { SubscriptionPlan, UsageCounterType } from '@cos/shared';
+import type { UsageCounterType } from '@cos/shared';
 import { getServiceClient } from '@/lib/supabase/service';
 import { ensureSubscription } from './subscriptions';
-import { planQuotaFor, checkQuota } from './quota';
+import { planQuotaFor, checkQuota, resolvePlanLimitValue, type PlanLimitRow } from './quota';
 import { incrementUsageService, getMonthlyUsage } from './usage';
 
 /**
  * Hard quota enforcement on write paths.
- * - doctors / receptionists / patients: ground-truth row counts.
- * - everything else: monthly usage counters.
- * Throws QuotaExceededError when the clinic has no headroom.
+ * - Reads active `clinic_subscriptions` + `plans` + `plan_limits` (00043+ schema) first
+ *   and falls back seamlessly to legacy `subscriptions` + `subscription_plans`.
+ * - Throws QuotaExceededError when the clinic subscription is inactive or headroom is exhausted.
  */
 
 export class QuotaExceededError extends Error {
@@ -22,7 +22,10 @@ export class QuotaExceededError extends Error {
   }
 }
 
-async function countRows(counterType: 'doctors' | 'receptionists' | 'patients', clinicId: string): Promise<number> {
+async function countRows(
+  counterType: 'doctors' | 'receptionists' | 'staff_users' | 'patients' | 'branches',
+  clinicId: string,
+): Promise<number> {
   const service = getServiceClient();
   switch (counterType) {
     case 'doctors': {
@@ -43,6 +46,21 @@ async function countRows(counterType: 'doctors' | 'receptionists' | 'patients', 
         .eq('status', 'active');
       return count ?? 0;
     }
+    case 'staff_users': {
+      const [{ count: activeUsers }, { count: pendingInvites }] = await Promise.all([
+        service
+          .from('clinic_users')
+          .select('id', { count: 'exact', head: true })
+          .eq('clinic_id', clinicId)
+          .eq('status', 'active'),
+        service
+          .from('clinic_invitations')
+          .select('id', { count: 'exact', head: true })
+          .eq('clinic_id', clinicId)
+          .eq('status', 'pending'),
+      ]);
+      return (activeUsers ?? 0) + (pendingInvites ?? 0);
+    }
     case 'patients': {
       const { count } = await service
         .from('patients')
@@ -52,19 +70,121 @@ async function countRows(counterType: 'doctors' | 'receptionists' | 'patients', 
         .is('deleted_at', null);
       return count ?? 0;
     }
+    case 'branches': {
+      const { count } = await service
+        .from('branches')
+        .select('id', { count: 'exact', head: true })
+        .eq('clinic_id', clinicId)
+        .is('deleted_at', null);
+      return count ?? 1;
+    }
   }
 }
 
-/** Enforce the clinic's plan quota; throws QuotaExceededError when full. */
+async function countMonthlyAppointments(clinicId: string): Promise<number> {
+  const service = getServiceClient();
+  const periodStart = new Date();
+  periodStart.setUTCDate(1);
+  periodStart.setUTCHours(0, 0, 0, 0);
+
+  const { count } = await service
+    .from('appointments')
+    .select('id', { count: 'exact', head: true })
+    .eq('clinic_id', clinicId)
+    .is('deleted_at', null)
+    .gte('created_at', periodStart.toISOString());
+
+  return count ?? 0;
+}
+
+async function resolveUsedCount(
+  clinicId: string,
+  counterType: UsageCounterType,
+  matchedLimitKey: string | null,
+): Promise<number> {
+  if (
+    counterType === 'doctors' ||
+    counterType === 'receptionists' ||
+    counterType === 'staff_users' ||
+    counterType === 'patients' ||
+    counterType === 'branches'
+  ) {
+    return countRows(counterType, clinicId);
+  }
+
+  const service = getServiceClient();
+  const usage = await getMonthlyUsage(clinicId, service as never);
+
+  if (counterType === 'appointments' || counterType === 'appointments_per_month') {
+    const monthlyCounter = Math.max(
+      usage.appointments ?? 0,
+      usage.appointments_per_month ?? 0,
+    );
+    const dbCount = await countMonthlyAppointments(clinicId).catch(() => 0);
+    return Math.max(monthlyCounter, dbCount);
+  }
+
+  if (matchedLimitKey === 'notifications_per_month') {
+    return (
+      (usage.whatsapp_messages ?? 0) +
+      (usage.sms_messages ?? 0) +
+      (usage.emails ?? 0)
+    );
+  }
+
+  return usage[counterType] ?? 0;
+}
+
+interface ModernPlanSubscriptionRow {
+  id: string;
+  status: string;
+  plan_id: string;
+  plan?: {
+    id: string;
+    slug: string;
+    name: string;
+    plan_limits?: PlanLimitRow[];
+  } | null;
+}
+
+/** Enforce the clinic's plan quota; throws QuotaExceededError when full or suspended. */
 export async function enforceQuota(
   clinicId: string,
   counterType: UsageCounterType,
   requested = 1,
 ): Promise<{ limit: number | null; used: number }> {
+  const service = getServiceClient();
+
+  const { data: modernSub } = await service
+    .from('clinic_subscriptions')
+    .select('id, status, plan_id, plan:plans(id, slug, name, plan_limits(resource_key, limit_value))')
+    .eq('clinic_id', clinicId)
+    .maybeSingle();
+
+  const typedModernSub = modernSub as unknown as ModernPlanSubscriptionRow | null;
+  if (typedModernSub && typedModernSub.plan) {
+    const inactiveStatuses = new Set(['canceled', 'cancelled', 'expired', 'suspended']);
+    if (inactiveStatuses.has(typedModernSub.status)) {
+      throw new QuotaExceededError(counterType, 0, requested);
+    }
+
+    const { limit, matchedKey } = resolvePlanLimitValue(
+      typedModernSub.plan.plan_limits,
+      typedModernSub.plan.slug,
+      counterType,
+    );
+    const used = await resolveUsedCount(clinicId, counterType, matchedKey);
+    const check = checkQuota(limit, used, requested);
+    if (!check.allowed) {
+      throw new QuotaExceededError(counterType, limit, used);
+    }
+    return { limit, used };
+  }
+
+  // Fallback to legacy subscription_plans / subscriptions tables
   const subscription = await ensureSubscription(clinicId);
   if (!subscription) throw new QuotaExceededError(counterType, 0, requested);
 
-  const service = getServiceClient();
   const { data: plan } = await service
     .from('subscription_plans')
     .select('*')
@@ -72,16 +192,8 @@ export async function enforceQuota(
     .maybeSingle();
   if (!plan) throw new QuotaExceededError(counterType, null, 0);
 
-  const planRow = plan as unknown as SubscriptionPlan;
-
-  let used: number;
-  if (counterType === 'doctors' || counterType === 'receptionists' || counterType === 'patients') {
-    used = await countRows(counterType, clinicId);
-  } else {
-    const usage = await getMonthlyUsage(clinicId, service as never);
-    used = usage[counterType] ?? 0;
-  }
-
+  const planRow = plan as any;
+  const used = await resolveUsedCount(clinicId, counterType, null);
   const limit = planQuotaFor(planRow, counterType);
   const check = checkQuota(limit, used, requested);
   if (!check.allowed) {

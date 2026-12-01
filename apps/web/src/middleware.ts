@@ -1,7 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const publicPaths = ['login', 'register', 'forgot-password', 'reset-password', 'auth', 'clinic', 'book', 'booking', 'patient', 'search'];
+const publicPaths = [
+  'login',
+  'register',
+  'forgot-password',
+  'reset-password',
+  'auth',
+  'clinic',
+  'book',
+  'booking',
+  'patient',
+  'search',
+  'pricing',
+  'privacy',
+  'terms',
+];
 
 const PLAN_REQUIRED_PATHS_EXCLUDED = ['/select-plan', '/api/plans', '/api/auth', '/api/logout', '/auth'];
 
@@ -13,6 +27,7 @@ export function isPublicPath(pathname: string): boolean {
   return publicPaths.includes(basePath || '') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
+    pathname === '/manifest.webmanifest' ||
     pathname === '/favicon.ico';
 }
 
@@ -43,8 +58,12 @@ export async function middleware(request: NextRequest) {
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseAnonKey) {
-      console.error('[web-middleware] Supabase URL or anon key is not configured; denying access to a protected route.');
-      return NextResponse.json({ error: 'Authentication is not configured.' }, { status: 503 });
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('setup', 'pending');
+      if (pathname !== '/') {
+        loginUrl.searchParams.set('redirect', pathname);
+      }
+      return NextResponse.redirect(loginUrl);
     }
 
     const supabase = createServerClient(
@@ -101,7 +120,7 @@ export async function middleware(request: NextRequest) {
           return redirectResponse;
         }
       }
-    } catch {
+    } catch (e) {
       // Don't block on middleware errors
     }
   }

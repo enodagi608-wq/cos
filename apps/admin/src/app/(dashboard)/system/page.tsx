@@ -104,12 +104,12 @@ export default function SystemPage() {
         ) : (
           <ul className="space-y-3">
             {data.components.map((component) => (
-              <li key={component.id} className="flex items-center justify-between rounded-lg border border-[#1E293B] bg-[#0B1526] p-3">
-                <div>
+              <li key={component.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E293B] bg-[#0B1526] p-3">
+                <div className="min-w-0">
                   <p className="font-mono text-sm text-[#F1F5F9]">{component.component}</p>
                   {component.message && <p className="text-xs text-[#94A3B8]">{component.message}</p>}
                   {component.ends_at && (
-                    <p className="text-xs text-[#64748B]">Expected resolution: {formatDate(component.ends_at)}</p>
+                    <p className="text-xs tabular-nums text-[#64748B]">Expected resolution: {formatDate(component.ends_at)}</p>
                   )}
                 </div>
                 <Badge variant={STATUS_VARIANT[component.status] ?? 'default'}>{component.status}</Badge>

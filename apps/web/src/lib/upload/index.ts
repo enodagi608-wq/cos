@@ -68,6 +68,49 @@ export function validateFile(file: File, bucket: string): string | null {
   return null;
 }
 
+function matchesBytes(bytes: Uint8Array, expected: number[], offset = 0): boolean {
+  if (bytes.length < offset + expected.length) return false;
+  return expected.every((b, idx) => bytes[offset + idx] === b);
+}
+
+/**
+ * Verifies the actual binary magic signature of an uploaded file matches its declared MIME type.
+ */
+export async function validateFileSignature(file: File, bucket: string): Promise<string | null> {
+  const basicError = validateFile(file, bucket);
+  if (basicError) return basicError;
+
+  if (typeof file.slice !== 'function') {
+    return null;
+  }
+
+  const headerBuffer = await file.slice(0, 16).arrayBuffer();
+  const bytes = new Uint8Array(headerBuffer);
+
+  switch (file.type) {
+    case 'image/jpeg':
+      return matchesBytes(bytes, [0xff, 0xd8, 0xff]) ? null : 'File content does not match JPEG signature';
+    case 'image/png':
+      return matchesBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+        ? null
+        : 'File content does not match PNG signature';
+    case 'image/gif':
+      return matchesBytes(bytes, [0x47, 0x49, 0x46, 0x38]) ? null : 'File content does not match GIF signature';
+    case 'image/webp':
+      return matchesBytes(bytes, [0x52, 0x49, 0x46, 0x46]) && matchesBytes(bytes, [0x57, 0x45, 0x42, 0x50], 8)
+        ? null
+        : 'File content does not match WebP signature';
+    case 'application/pdf':
+      return matchesBytes(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d]) ? null : 'File content does not match PDF signature';
+    case 'application/msword':
+      return matchesBytes(bytes, [0xd0, 0xcf, 0x11, 0xe0]) ? null : 'File content does not match DOC signature';
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+      return matchesBytes(bytes, [0x50, 0x4b, 0x03, 0x04]) ? null : 'File content does not match DOCX signature';
+    default:
+      return 'Unsupported file type';
+  }
+}
+
 export function buildStoragePath(
   bucket: string,
   clinicId: string,

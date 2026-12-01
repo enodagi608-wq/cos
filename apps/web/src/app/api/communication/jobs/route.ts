@@ -11,8 +11,10 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
     const type = url.searchParams.get('type');
-    const page = parseInt(url.searchParams.get('page') || '1');
-    const pageSize = parseInt(url.searchParams.get('page_size') || '20');
+    const rawPage = parseInt(url.searchParams.get('page') || '1', 10);
+    const rawPageSize = parseInt(url.searchParams.get('page_size') || '20', 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const pageSize = Number.isFinite(rawPageSize) ? Math.min(100, Math.max(1, rawPageSize)) : 20;
 
     let query = supabase
       .from('jobs')

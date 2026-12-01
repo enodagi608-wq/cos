@@ -1,20 +1,27 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: 'Cairo';
-  src: url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #2563EB;
-  --color-primary-light: #3B82F6;
-  --color-primary-dark: #1D4ED8;
+  --color-primary: #0E7A8B;
+  --color-primary-light: #1291A5;
+  --color-primary-dark: #095B69;
   --color-text: #0F172A;
-  --color-text-muted: #64748B;
+  --color-text-muted: #475569;
   --color-border: #E2E8F0;
-  --color-bg: #F8FAFC;
+  --color-bg: #FAFCFC;
+  --font-sans: var(--font-plus-jakarta), var(--font-cairo), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-[dir="rtl"] {
-  font-family: 'Cairo', system-ui, sans-serif;
+body {
+  font-family: var(--font-plus-jakarta), var(--font-cairo), system-ui, sans-serif;
+}
+
+[dir="rtl"] body {
+  font-family: var(--font-cairo), var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

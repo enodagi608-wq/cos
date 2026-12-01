@@ -4,28 +4,39 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { getDirection } from '@/lib/i18n/rtl';
+import { getPlatformSettings } from '@/lib/platform-settings';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
 import PwaInit from '@/components/pwa/PwaInit';
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'COS — Clinic Operating System',
-  description: 'Smart appointment scheduling and clinic management platform',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'COS',
-  },
-  icons: {
-    icon: '/icon.svg',
-    apple: '/icon.svg',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPlatformSettings();
+  return {
+    title: `${settings.platform_name} — ${settings.tagline_en}`,
+    description: 'Smart appointment scheduling and clinic management platform',
+    manifest: '/manifest.webmanifest',
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: settings.short_name || settings.platform_name,
+    },
+    icons: {
+      icon: [
+        { url: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+        { url: '/icon.svg', type: 'image/svg+xml' },
+      ],
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  };
+}
 
-export const viewport: Viewport = {
-  themeColor: '#0f172a',
-};
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getPlatformSettings();
+  return {
+    themeColor: settings.theme_color || '#0E7A8B',
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -64,9 +75,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
-        <PwaInit />
         <ThemeProvider>
           <NextIntlClientProvider messages={messages}>
+            <PwaInit />
             <QueryProvider>
               <AuthProvider>{children}</AuthProvider>
             </QueryProvider>

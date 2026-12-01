@@ -1,12 +1,18 @@
 import { z } from 'zod';
 
-export const sendNotificationSchema = z.object({
-  patient_id: z.string().uuid(),
-  appointment_id: z.string().uuid().optional().nullable(),
-  channel: z.enum(['email', 'sms', 'whatsapp']),
-  template_id: z.string().uuid(),
-  variables: z.record(z.string(), z.string()).optional().default({}),
-});
+export const sendNotificationSchema = z
+  .object({
+    patient_id: z.string().uuid(),
+    appointment_id: z.string().uuid().optional().nullable(),
+    channel: z.enum(['email', 'sms', 'whatsapp']),
+    template_id: z.string().uuid().optional().nullable(),
+    title: z.string().min(1).max(200).optional(),
+    body: z.string().min(1).max(4000).optional(),
+    variables: z.record(z.string(), z.string()).optional().default({}),
+  })
+  .refine((data) => Boolean(data.template_id || (data.body && data.body.trim().length > 0)), {
+    message: 'Either template_id or message body is required',
+  });
 
 export const reminderSettingsSchema = z.object({
   reminder_enabled: z.boolean().optional(),
@@ -19,6 +25,8 @@ export const reminderSettingsSchema = z.object({
   send_confirmation: z.boolean().optional(),
   send_cancellation: z.boolean().optional(),
   send_reschedule: z.boolean().optional(),
+  send_status_sms: z.boolean().optional(),
+  send_status_whatsapp: z.boolean().optional(),
 });
 
 export const scheduleRemindersSchema = z.object({

@@ -6,5 +6,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = await getAdminUser();
   if (!session) redirect('/login');
 
-  return <AdminShell email={session.user.email ?? 'platform staff'}>{children}</AdminShell>;
+  return (
+    <AdminShell email={session.user.email ?? 'platform staff'} role={session.role}>
+      {children}
+    </AdminShell>
+  );
 }

@@ -1,21 +1,28 @@
 'use client';
 
 import { useEffect } from 'react';
+import { OfflineIndicator } from '@/components/pwa/OfflineIndicator';
 
 export default function PwaInit() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-    }
-    if ('Notification' in window && Notification.permission === 'default') {
-      const t = setTimeout(() => {
-        Notification.requestPermission().finally(() => {
-          localStorage.setItem('cos_notif_asked', '1');
-        });
-      }, 3000);
-      return () => clearTimeout(t);
+
+    const isTopLevel = (() => {
+      try {
+        return window.self === window.top;
+      } catch {
+        return false;
+      }
+    })();
+
+    if (
+      process.env.NODE_ENV === 'production' &&
+      isTopLevel &&
+      'serviceWorker' in navigator
+    ) {
+      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
     }
   }, []);
-  return null;
-} 
+
+  return <OfflineIndicator />;
+}

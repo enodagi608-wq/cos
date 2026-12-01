@@ -6,6 +6,8 @@ import { fromZodError, unauthorized, badRequest, notFound, forbidden, internalEr
 import { rateLimitOrThrow } from '@/lib/api/rate-limit';
 import { assertJsonRequest, assertSameOrigin } from '@/lib/api/security';
 import { notifyWaitlistForCancellation } from '@/lib/public/waitlist';
+import { notifyPatientOnAppointmentStatusChange } from '@/lib/communication/status-notifications';
+import { cancelPendingAppointmentReminders } from '@/lib/communication/schedule-reminders';
 
 export const runtime = 'nodejs';
 
@@ -71,9 +73,28 @@ export async function POST(
 
     if (updateError) return internalError(updateError.message);
 
+    const serviceClient = getServiceClient();
+
+    try {
+      await cancelPendingAppointmentReminders(serviceClient, appointment.clinic_id, appointmentId, 'Cancelled by patient');
+      await notifyPatientOnAppointmentStatusChange(serviceClient, {
+        clinicId: appointment.clinic_id,
+        appointmentId,
+        fromStatus: appointment.status,
+        toStatus: 'cancelled',
+        startTime: appointment.start_time,
+        patientId: appointment.patient_id,
+        doctorId: appointment.doctor_id,
+        serviceId: appointment.service_id,
+        appointmentNumber: appointment.appointment_number ?? null,
+        cancellationReason: parsed.data.reason,
+      });
+    } catch {
+      // Non-fatal.
+    }
+
     // Notify waitlisted patients when the slot opens up.
     try {
-      const serviceClient = getServiceClient();
       await notifyWaitlistForCancellation(serviceClient, {
         id: appointmentId,
         clinic_id: appointment.clinic_id,

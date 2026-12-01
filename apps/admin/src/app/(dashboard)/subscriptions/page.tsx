@@ -94,7 +94,7 @@ export default function SubscriptionsPage() {
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="w-48">
+          <div className="w-full sm:w-48">
             <Field label="Status">
               <Select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
                 <option value="">All statuses</option>
@@ -104,7 +104,7 @@ export default function SubscriptionsPage() {
               </Select>
             </Field>
           </div>
-          <div className="w-64">
+          <div className="w-full sm:w-64">
             <Field label="Search">
               <Input
                 value={search}
@@ -113,7 +113,7 @@ export default function SubscriptionsPage() {
               />
             </Field>
           </div>
-          <span className="ml-auto text-xs text-[#64748B]">{data?.total ?? 0} subscriptions</span>
+          <span className="ms-auto text-xs tabular-nums text-[#64748B]">{data?.total ?? 0} subscriptions</span>
         </div>
       </Card>
 
@@ -125,69 +125,71 @@ export default function SubscriptionsPage() {
         ) : data.data.length === 0 ? (
           <p className="text-sm text-[#64748B]">No subscriptions match.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
-                <th className="pb-2 pr-4">Clinic</th>
-                <th className="pb-2 pr-4">Plan</th>
-                <th className="pb-2 pr-4">Status</th>
-                <th className="pb-2 pr-4">Interval</th>
-                <th className="pb-2 pr-4">Period end</th>
-                <th className="pb-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.data.map((row) => (
-                <tr key={row.id} className="border-b border-[#1E293B]/50 last:border-0">
-                  <td className="py-2.5 pr-4">
-                    <p className="text-[#F1F5F9]">{row.clinics?.name ?? '—'}</p>
-                    <p className="text-xs text-[#64748B]">{row.clinics?.id ?? ''}</p>
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <p className="text-[#E2E8F0]">{row.plans?.name ?? '—'}</p>
-                    <p className="text-xs text-[#64748B]">
-                      {formatCurrency(row.plans?.price_monthly ?? 0)}/mo
-                    </p>
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <Badge variant={STATUS_VARIANT[row.status] ?? 'default'}>{row.status}</Badge>
-                    {row.cancel_reason && (
-                      <p className="mt-1 text-xs text-[#64748B]">{row.cancel_reason}</p>
-                    )}
-                  </td>
-                  <td className="py-2.5 pr-4 text-[#94A3B8]">{row.billing_interval}</td>
-                  <td className="py-2.5 pr-4 text-xs text-[#94A3B8]">
-                    {formatDate(row.next_payment_at ?? row.current_period_end ?? row.trial_ends_at)}
-                  </td>
-                  <td className="py-2.5">
-                    <div className="flex gap-2">
-                      {row.status === 'active' && (
-                        <>
-                          <Button size="sm" variant="secondary" onClick={() => setActiveAction({ type: 'pause', row, reason: '', resumeAt: '' })}>
-                            Pause
-                          </Button>
-                          <Button size="sm" variant="danger" onClick={() => setActiveAction({ type: 'cancel', row, reason: 'other' })}>
-                            Cancel
-                          </Button>
-                        </>
-                      )}
-                      {(row.status === 'paused' || row.status === 'cancelled' || row.status === 'past_due' || row.status === 'suspended' || row.status === 'expired') && (
-                        <Button size="sm" onClick={() => setActiveAction({ type: 'resume', row })}>
-                          Reactivate
-                        </Button>
-                      )}
-                      <Button size="sm" variant="outline" onClick={() => setActiveAction({ type: 'change_plan', row, planId: row.plan_id, interval: row.billing_interval === 'yearly' ? 'yearly' : 'monthly' })}>
-                        Change plan
-                      </Button>
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[740px] text-start text-sm">
+              <thead>
+                <tr className="border-b border-[#1E293B] text-xs uppercase tracking-wide text-[#64748B]">
+                  <th className="pb-2 pe-4">Clinic</th>
+                  <th className="pb-2 pe-4">Plan</th>
+                  <th className="pb-2 pe-4">Status</th>
+                  <th className="pb-2 pe-4">Interval</th>
+                  <th className="pb-2 pe-4">Period end</th>
+                  <th className="pb-2 text-end">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.data.map((row) => (
+                  <tr key={row.id} className="border-b border-[#1E293B]/50 last:border-0">
+                    <td className="py-2.5 pe-4">
+                      <p className="text-[#F1F5F9]">{row.clinics?.name ?? '—'}</p>
+                      <p className="font-mono text-xs text-[#64748B]">{row.clinics?.id ?? ''}</p>
+                    </td>
+                    <td className="py-2.5 pe-4">
+                      <p className="text-[#E2E8F0]">{row.plans?.name ?? '—'}</p>
+                      <p className="text-xs tabular-nums text-[#64748B]">
+                        {formatCurrency(row.plans?.price_monthly ?? 0)}/mo
+                      </p>
+                    </td>
+                    <td className="py-2.5 pe-4">
+                      <Badge variant={STATUS_VARIANT[row.status] ?? 'default'}>{row.status}</Badge>
+                      {row.cancel_reason && (
+                        <p className="mt-1 text-xs text-[#64748B]">{row.cancel_reason}</p>
+                      )}
+                    </td>
+                    <td className="py-2.5 pe-4 text-[#94A3B8]">{row.billing_interval}</td>
+                    <td className="py-2.5 pe-4 text-xs tabular-nums text-[#94A3B8]">
+                      {formatDate(row.next_payment_at ?? row.current_period_end ?? row.trial_ends_at)}
+                    </td>
+                    <td className="py-2.5 text-end">
+                      <div className="inline-flex flex-wrap justify-end gap-2">
+                        {row.status === 'active' && (
+                          <>
+                            <Button size="sm" variant="secondary" onClick={() => setActiveAction({ type: 'pause', row, reason: '', resumeAt: '' })}>
+                              Pause
+                            </Button>
+                            <Button size="sm" variant="danger" onClick={() => setActiveAction({ type: 'cancel', row, reason: 'other' })}>
+                              Cancel
+                            </Button>
+                          </>
+                        )}
+                        {(row.status === 'paused' || row.status === 'cancelled' || row.status === 'past_due' || row.status === 'suspended' || row.status === 'expired') && (
+                          <Button size="sm" onClick={() => setActiveAction({ type: 'resume', row })}>
+                            Reactivate
+                          </Button>
+                        )}
+                        <Button size="sm" variant="outline" onClick={() => setActiveAction({ type: 'change_plan', row, planId: row.plan_id, interval: row.billing_interval === 'yearly' ? 'yearly' : 'monthly' })}>
+                          Change plan
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-xs text-[#64748B]">Page {page} of {totalPages}</span>
+          <span className="text-xs tabular-nums text-[#64748B]">Page {page} of {totalPages}</span>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               Previous

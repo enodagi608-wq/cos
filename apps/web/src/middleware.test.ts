@@ -20,6 +20,8 @@ describe('web route access', () => {
   it.each([
     '/',
     '/search',
+    '/pricing',
+    '/manifest.webmanifest',
     '/clinic/example-clinic',
     '/clinic/example-clinic/book',
     '/booking/confirmed',

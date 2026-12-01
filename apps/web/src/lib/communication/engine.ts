@@ -52,10 +52,37 @@ export interface DispatchContext {
 
 /**
  * Sends a notification through the provider chain and updates the DB row.
+ * Resolves per-clinic WhatsApp configuration from whatsapp_config when dispatching WhatsApp.
  * Always returns a result — never throws.
  */
 export async function dispatchAndRecord(ctx: DispatchContext, to: string, title: string, body: string): Promise<DispatchResult> {
   const configs = providerConfigsFromEnv();
+
+  if (ctx.channel === 'whatsapp') {
+    const { data: waConfig } = await ctx.supabase
+      .from('whatsapp_config')
+      .select('is_active, phone_number_id, api_key')
+      .eq('clinic_id', ctx.clinicId)
+      .maybeSingle();
+
+    const row = waConfig as {
+      is_active?: boolean | null;
+      phone_number_id?: string | null;
+      api_key?: string | null;
+    } | null;
+
+    if (row) {
+      if (row.is_active === false) {
+        configs.meta = {};
+      } else {
+        const envMeta = (configs.meta ?? {}) as { accessToken?: string; phoneNumberId?: string };
+        configs.meta = {
+          accessToken: row.api_key?.trim() || envMeta.accessToken,
+          phoneNumberId: row.phone_number_id?.trim() || envMeta.phoneNumberId,
+        };
+      }
+    }
+  }
 
   const result = await sendViaChannel(ctx.channel, { to, subject: title, body }, configs);
 

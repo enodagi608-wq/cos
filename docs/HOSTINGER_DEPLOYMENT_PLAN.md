@@ -1,10 +1,10 @@
 # COS – HOSTINGER DEPLOYMENT PLAN
 
-> **Historical plan — paths below are outdated.** For the current Hostinger Node.js deployment procedure use [HOSTINGER_GO_LIVE_GUIDE.md](HOSTINGER_GO_LIVE_GUIDE.md). Standalone servers are now emitted at `apps/<app>/.next/standalone/apps/<app>/server.js`.
+> **Active Production Deployment Target.** COS runs as Next.js 15 `standalone` Node.js applications managed by PM2 (`/ecosystem.config.js`), backed by Supabase Cloud (PostgreSQL + Auth + Storage + Realtime) and optional Cloudflare DNS/SSL.
 
-**Target**: Hostinger Node.js Hosting  
-**Deployment Date**: 2025-09-10  
+**Target**: Hostinger Node.js / VPS Hosting (`ecosystem.config.js` + `npm run prepare:hostinger`)  
 **Primary Domain**: cos.nilelink.app  
+**Health Endpoints**: `/api/health` on ports `3000` (web), `3001` (admin), `3002` (marketing)
 
 ---
 

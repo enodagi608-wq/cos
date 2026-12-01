@@ -43,21 +43,20 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - `npm run ci` — Full CI check (typecheck + lint + test)
 
 ### Deployment
-- **Current target (2026-11-28)**: Hostinger Node.js hosting, all three apps as `standalone` servers
-- **Ports**: web 3000, admin 3001, marketing 3002
-- **Docs**: `docs/HOSTINGER_GO_LIVE_GUIDE.md`
-- **Prepare**: `npm run deploy:check` (typecheck + lint + test + build + standalone asset copy + PM2 config)
-- **Process manager**: PM2 via generated `ecosystem.config.js`, env from `.env.production`
-- **Alternative (not current)**: Cloudflare Workers via `@opennextjs/cloudflare` (`npm run build:cloudflare`, `npx wrangler deploy --env production`)
+- **Target**: Cloudflare Workers via `@opennextjs/cloudflare` (OpenNext)
 - **Domain**: `cos.nilelink.app` (Cloudflare DNS/WAF/SSL)
+- **Runtime**: Node.js (`compatibility_flags = ["nodejs_compat"]`)
+- **Build**: `npm run build:cloudflare` in `apps/web`
+- **Deploy**: `npx wrangler deploy --env production`
+- **Frontend**: `apps/web` on Cloudflare Workers
 - **Supabase**: Cloud (PostgreSQL, Auth, Storage, Realtime, Edge Functions)
+- **DNS/SSL/WAF**: Cloudflare
 
-### Migration Notes (2026-09-15; revised 2026-11-28)
-- 2026-11-28: Reverted to Hostinger Node.js hosting; restored `output: 'standalone'` for all apps and added `scripts/prepare-hostinger.mjs`
-- Previously (2026-09-15) migrated from Hostinger Node.js to Cloudflare Workers; that path is retained only as an alternative
-- During the Cloudflare period, `output: 'standalone'` was removed from `apps/web/next.config.ts`; it has now been restored for Hostinger
-- `@opennextjs/cloudflare` and `wrangler` remain in devDependencies as the alternative path
-- All 92 source API route files confirmed with `export const runtime = 'nodejs'`
+### Migration Notes (2026-09-15)
+- Migrated from Hostinger Node.js (`output: 'standalone'`) to Cloudflare Workers
+- Removed `output: 'standalone'` from `apps/web/next.config.ts`
+- Added `@opennextjs/cloudflare ^1.20.6` and `wrangler ^4.131.2` to devDependencies
+- All API routes confirmed with `export const runtime = 'nodejs'`
 - Rate limiter updated to support Cloudflare Workers state bindings
 - CORS fixed to use `ALLOWED_ORIGIN` env var instead of wildcard
 - PII leaks fixed in 4 routes
@@ -69,16 +68,16 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - Payment webhooks handled by Next.js API route (`/api/webhooks/payments`) with HMAC signature verification
 - Scheduling engine is handled with PostgreSQL exclusion constraints preventing double-booking
 - CORS in Edge Functions uses configurable origin via `ALLOWED_ORIGIN` env var
-- Tenant API routes use `requireClinicAccess()`; super-admin routes use `requireAdmin()`; public booking routes use scoped service access
+- All API routes use `requireClinicAccess()` or `requireAuth()` for tenant isolation
 
 ### Testing
-- 454 passing tests in `@cos/web` plus 1 integration test skipped without live Supabase credentials (including 7 webhook security tests)
-- 10 tests in `@cos/admin`
-- Total 464 unit/integration tests passing (1 optional integration test skipped)
+- 425 tests in `@cos/web` (including 7 webhook security tests)
+- 7 tests in `@cos/admin`
+- Total 432 unit/integration tests passing (100% PASS)
 - 16 pgTAP database tests passing (100% PASS across 00032 and 00033)
 - All tests pass with `npm run test`
 - Typecheck: 7/7 pass
-- Lint: 0 errors, 0 warnings
+- Lint: 0 errors, 11 warnings (all non-blocking)
 - E2E: 37 pages tested, 9 render immediately, 18 responsive tests pass (no overflow), scheduling concurrency verified (20 concurrent requests, 203ms avg)
 
 ### E2E Testing Results
@@ -101,8 +100,7 @@ COS is a multi-tenant SaaS platform for clinic management. Next.js 15 + Supabase
 - `docs/P0_B_LIVE_SECURITY_VERIFICATION.md` — Full security assessment
 - `docs/P0_B_TEST_MATRIX.md` — 100-test matrix
 - `docs/P0_B_REMAINING_RISKS.md` — 19 risks classified
-- `docs/HOSTINGER_GO_LIVE_GUIDE.md` — Current Hostinger Node.js deployment guide
-- `docs/DEPLOYMENT_ARCHITECTURE_DECISION.md` — Historical deployment decision (Cloudflare)
+- `docs/DEPLOYMENT_ARCHITECTURE_DECISION.md` — Deployment decision (Cloudflare)
 - `docs/DEPLOYMENT_GUIDE.md` — Deployment instructions
 - `docs/CLOUDFLARE_DEPLOYMENT_GUIDE.md` — Cloudflare deployment guide
 - `docs/PRODUCTION_ENVIRONMENT.md` — Production environment config

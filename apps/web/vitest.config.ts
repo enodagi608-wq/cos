@@ -12,7 +12,9 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, './src'),
       '@cos/shared': path.resolve(__dirname, '../../packages/shared/src'),
+      '@cos/communication': path.resolve(__dirname, '../../packages/communication/src'),
       '@cos/payments': path.resolve(__dirname, '../../packages/payments/src'),
+      '@cos/ai': path.resolve(__dirname, '../../packages/ai/src'),
     },
   },
 });

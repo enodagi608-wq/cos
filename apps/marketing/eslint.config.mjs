@@ -1,19 +1,30 @@
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { FlatCompat } from '@eslint/eslintrc';
+import { createRequire } from 'node:module';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const appRequire = createRequire(import.meta.url);
+const nextRequire = createRequire(appRequire.resolve('eslint-config-next/package.json'));
 
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+const nextPlugin = nextRequire('@next/eslint-plugin-next');
+const reactPlugin = nextRequire('eslint-plugin-react');
+const reactHooksPlugin = nextRequire('eslint-plugin-react-hooks');
+const tsPlugin = nextRequire('@typescript-eslint/eslint-plugin');
 
 const eslintConfig = [
   { ignores: ['.next/**', 'next-env.d.ts'] },
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...tsPlugin.configs['flat/recommended'],
+  nextPlugin.flatConfig.recommended,
+  nextPlugin.flatConfig.coreWebVitals,
   {
+    plugins: {
+      react: reactPlugin,
+      'react-hooks': reactHooksPlugin,
+    },
+    settings: {
+      react: {
+        version: 'detect',
+      },
+    },
     rules: {
+      ...reactHooksPlugin.configs.recommended.rules,
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/triple-slash-reference': 'off',

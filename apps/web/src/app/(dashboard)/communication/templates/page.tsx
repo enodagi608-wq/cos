@@ -32,10 +32,10 @@ interface ListResponse {
 }
 
 const CHANNEL_META: Record<string, { icon: typeof Mail; color: string; label: string }> = {
-  email: { icon: Mail, color: 'text-[#2563EB]', label: 'email' },
-  sms: { icon: Smartphone, color: 'text-[#16A34A]', label: 'sms' },
-  whatsapp: { icon: MessageCircle, color: 'text-[#16A34A]', label: 'whatsapp' },
-  push: { icon: Eye, color: 'text-[#8B5CF6]', label: 'push' },
+  email: { icon: Mail, color: 'text-[#0E7A8B] dark:text-[#3FA7B6]', label: 'email' },
+  sms: { icon: Smartphone, color: 'text-emerald-600 dark:text-emerald-400', label: 'sms' },
+  whatsapp: { icon: MessageCircle, color: 'text-emerald-600 dark:text-emerald-400', label: 'whatsapp' },
+  push: { icon: Eye, color: 'text-violet-600 dark:text-violet-400', label: 'push' },
 };
 
 export default function TemplatesPage() {
@@ -80,14 +80,14 @@ export default function TemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A]">{t('communication.templates.title')}</h1>
-          <p className="mt-1 text-sm text-[#64748B]">{t('communication.templates.subtitle')}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('communication.templates.title')}</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t('communication.templates.subtitle')}</p>
         </div>
         {canManage && (
           <Button onClick={() => router.push('/communication/templates/new')}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             {t('communication.templates.new')}
           </Button>
         )}
@@ -96,15 +96,15 @@ export default function TemplatesPage() {
       <Card>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('communication.templates.search')}
-              className="h-10 w-full rounded-xl border border-[#E2E8F0] bg-white pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white ps-10 pe-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:ring-[#3FA7B6]"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {['', 'email', 'sms', 'whatsapp'].map((ch) => (
               <Button
                 key={ch || 'all'}
@@ -131,26 +131,26 @@ export default function TemplatesPage() {
               return (
                 <div
                   key={template.id}
-                  className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3">
-                    <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white ${meta.color}`}>
+                    <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white shadow-xs dark:bg-slate-900 ${meta.color}`}>
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-sm font-semibold text-[#0F172A]">{template.code}</span>
+                        <span className="font-mono text-sm font-semibold text-slate-900 dark:text-white">{template.code}</span>
                         <Badge variant={template.is_active ? 'success' : 'default'}>
                           {template.is_active ? t('common.active') : t('common.inactive')}
                         </Badge>
                         {template.clinic_id === null && <Badge variant="primary">{t('communication.templates.system')}</Badge>}
                       </div>
-                      {template.subject && <p className="mt-1 text-sm text-[#64748B]">{template.subject}</p>}
-                      <p className="mt-1 line-clamp-1 text-xs text-[#94A3B8]">{template.body}</p>
+                      {template.subject && <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{template.subject}</p>}
+                      <p className="mt-1 line-clamp-1 text-xs text-slate-500 dark:text-slate-400">{template.body}</p>
                       {variables.length > 0 && (
                         <div className="mt-2 flex flex-wrap gap-1">
                           {variables.map((v) => (
-                            <span key={v} className="rounded bg-[#E2E8F0] px-1.5 py-0.5 font-mono text-[10px] text-[#64748B]">
+                            <span key={v} className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-slate-700 dark:text-slate-300">
                               {'{{'}{v}{'}}'}
                             </span>
                           ))}
@@ -160,21 +160,21 @@ export default function TemplatesPage() {
                   </div>
                   {canManage && template.clinic_id !== null && (
                     <Button size="sm" variant="outline" onClick={() => router.push(`/communication/templates/${template.id}/edit`)}>
-                      <Pencil className="mr-1 h-3.5 w-3.5" />
+                      <Pencil className="me-1 h-3.5 w-3.5" />
                       {t('common.edit')}
                     </Button>
                   )}
                 </div>
               );
             })}
-            <p className="pt-2 text-xs text-[#94A3B8]">
+            <p className="pt-2 text-xs text-slate-500 tabular-nums dark:text-slate-400">
               {t('communication.templates.count').replace('{count}', String(total))}
             </p>
           </div>
         )}
       </Card>
 
-      <Link href="/communication" className="text-sm text-[#2563EB] hover:underline">
+      <Link href="/communication" className="inline-flex items-center gap-1 text-sm font-medium text-[#0E7A8B] hover:underline dark:text-[#3FA7B6]">
         ← {t('common.back')}
       </Link>
 
