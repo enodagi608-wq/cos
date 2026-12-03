@@ -1,5 +1,7 @@
-const STATIC_CACHE = 'cos-static-v1';
+const STATIC_CACHE = 'cos-static-v2';
+const OFFLINE_URL = '/offline';
 const PRECACHE_ASSETS = [
+  OFFLINE_URL,
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
@@ -39,13 +41,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache API calls, Next dynamic data, auth routes, or service worker
+  // Never cache API calls, Next dynamic data, auth routes, or the service worker script
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/auth/') ||
     url.pathname.startsWith('/_next/data/') ||
     url.pathname === '/sw.js'
   ) {
+    return;
+  }
+
+  // Network-first for HTML page navigations with /offline fallback so installed PWAs degrade gracefully offline
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cachedOffline = await caches.match(OFFLINE_URL);
+        return cachedOffline || Response.error();
+      }),
+    );
     return;
   }
 

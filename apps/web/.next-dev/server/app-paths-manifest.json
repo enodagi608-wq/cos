@@ -1,0 +1,5 @@
+{
+  "/api/public/platform-settings/route": "app/api/public/platform-settings/route.js",
+  "/api/public/auth/me/route": "app/api/public/auth/me/route.js",
+  "/(public)/search/page": "app/(public)/search/page.js"
+}

@@ -1,0 +1,8 @@
+{
+  "components/public/PublicHeader.tsx -> @/components/public/MobileMenu": {
+    "id": "components/public/PublicHeader.tsx -> @/components/public/MobileMenu",
+    "files": [
+      "static/chunks/_app-pages-browser_src_components_public_MobileMenu_tsx.js"
+    ]
+  }
+}

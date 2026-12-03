@@ -71,16 +71,20 @@ export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: nu
               className="grid gap-4 items-center"
               style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
             >
-              {Array.from({ length: cols }).map((_, j) => (
-                <Skeleton
-                  key={j}
-                  className="h-3.5"
-                  style={{
-                    width: j === 0 ? `${55 + Math.random() * 30}%` : `${40 + Math.random() * 40}%`,
-                    animationDelay: `${(i * cols + j) * 50}ms`,
-                  }}
-                />
-              ))}
+              {Array.from({ length: cols }).map((_, j) => {
+                const deterministicWidth =
+                  j === 0 ? `${60 + ((i * 7) % 25)}%` : `${45 + (((i + j) * 11) % 35)}%`;
+                return (
+                  <Skeleton
+                    key={j}
+                    className="h-3.5"
+                    style={{
+                      width: deterministicWidth,
+                      animationDelay: `${(i * cols + j) * 50}ms`,
+                    }}
+                  />
+                );
+              })}
             </div>
           </div>
         ))}

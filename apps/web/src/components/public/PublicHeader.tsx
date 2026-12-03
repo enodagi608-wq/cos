@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Menu, Search, LogIn, Globe, Moon, Sun, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -17,13 +17,18 @@ export function PublicHeader() {
   const t = useTranslations('public');
   const locale = useLocale();
   const [open, setOpen] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const { resolved, toggle } = useTheme();
   const platform = usePlatformSettings();
   const isDark = resolved === 'dark';
 
+  useEffect(() => {
+    setLogoError(false);
+  }, [platform.logo_url]);
+
   const other = locale === 'ar' ? 'en' : 'ar';
   const brandLabel = platform.platform_name || t('brand') || 'COS';
-  const showCustomLogo = Boolean(platform.logo_url && platform.logo_url !== '/icon.svg');
+  const showCustomLogo = Boolean(!logoError && platform.logo_url && platform.logo_url !== '/icon.svg');
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/90">
@@ -34,6 +39,7 @@ export function PublicHeader() {
             <img
               src={platform.logo_url}
               alt={brandLabel}
+              onError={() => setLogoError(true)}
               className="h-9 w-9 rounded-xl object-cover shadow-xs transition-transform group-hover:scale-105"
             />
           ) : (

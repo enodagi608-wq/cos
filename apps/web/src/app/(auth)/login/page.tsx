@@ -8,7 +8,13 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
 import { Link } from '@/lib/i18n/config';
+import { EXAMPLE_TEST_ACCOUNTS } from '@cos/shared';
 import { Stethoscope, AlertCircle, Eye, EyeOff } from 'lucide-react';
+
+const IS_DEMO_MODE = process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === 'true';
+const STAFF_AND_PLATFORM_ACCOUNTS = EXAMPLE_TEST_ACCOUNTS.filter(
+  (account) => account.role !== 'patient',
+);
 
 function LoginForm() {
   const t = useTranslations();
@@ -211,6 +217,36 @@ function LoginForm() {
           {t('auth.continueWithGoogle')}
         </Button>
       </Card>
+
+      {IS_DEMO_MODE && (
+        <Card className="border border-slate-200 bg-slate-50/70 p-4 shadow-none dark:border-slate-800 dark:bg-slate-900/70">
+          <div className="mb-2.5">
+            <h2 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              {t('auth.demoAccountsTitle')}
+            </h2>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              {t('auth.demoAccountsHint')}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {STAFF_AND_PLATFORM_ACCOUNTS.map((account) => (
+              <button
+                key={account.role}
+                type="button"
+                onClick={() => setEmail(account.email)}
+                className="flex flex-col items-start rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-start text-xs transition-colors hover:border-[#0E7A8B] hover:bg-teal-50/40 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-[#3FA7B6]"
+              >
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  {t(`roles.${account.role}`)}
+                </span>
+                <span className="mt-0.5 truncate font-mono text-[11px] text-slate-500 dark:text-slate-400" dir="ltr">
+                  {account.email}
+                </span>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="space-y-1.5 text-center text-sm text-slate-500 dark:text-slate-400">
         <p>

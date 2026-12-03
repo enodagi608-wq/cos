@@ -23,10 +23,12 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,json,css,md}\"",
     "db:migrate": "cd supabase && supabase db push",
     "db:seed": "cd supabase && supabase db seed",
+    "db:seed:examples": "node scripts/seed-example-accounts.mjs",
     "ci": "npm run typecheck && npm run lint && npm run test"
   },
   "workspaces": ["apps/*", "packages/*"],
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "prettier": "^3.2.0",
     "prettier-plugin-tailwindcss": "^0.6.0",
     "supabase": "^2.118.0",

@@ -7,6 +7,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { PatientAvatar } from '@/components/ui/PatientAvatar';
+import { QR_SCAN_DEBOUNCE_MS, shouldAcceptQrScan } from '@/lib/appointments/qr-debounce';
 import {
   Camera,
   CameraOff,
@@ -17,6 +18,7 @@ import {
   Loader2,
   Stethoscope,
   Clock,
+  RotateCcw,
 } from 'lucide-react';
 
 export interface CheckedInAppointment {
@@ -35,7 +37,21 @@ interface QrScannerModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCheckedIn: (appointment: CheckedInAppointment, alreadyCheckedIn: boolean) => void;
-  onStatusUpdate?: (appointmentId: string, newStatus: 'waiting' | 'in_progress') => Promise<void>;
+  onStatusUpdate?: (appointmentId: string, newStatus: 'waiting' | 'in_progress') => Promise<boolean | void>;
+}
+
+interface NativeBarcodeDetector {
+  detect(source: ImageBitmapSource): Promise<Array<{ rawValue?: string }>>;
+}
+
+type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => NativeBarcodeDetector;
+
+interface RecentScanEntry {
+  id: string;
+  appointmentNumber: string;
+  patientName: string;
+  status: string;
+  alreadyCheckedIn: boolean;
 }
 
 export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate }: QrScannerModalProps) {
@@ -48,15 +64,21 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const lastDecodedRef = useRef<string>('');
+  const lastDecodedRef = useRef<{ value: string; at: number }>({ value: '', at: 0 });
+  const lastProcessedScanAtRef = useRef<number>(0);
+  const lastFrameScanRef = useRef<number>(0);
   const submittingRef = useRef(false);
+  const wasCameraActiveRef = useRef(false);
+  const detectorRef = useRef<NativeBarcodeDetector | null>(null);
 
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string>('');
   const [manualCode, setManualCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [pendingCode, setPendingCode] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState('');
   const [updatingNextStatus, setUpdatingNextStatus] = useState<'waiting' | 'in_progress' | null>(null);
+  const [recentScans, setRecentScans] = useState<RecentScanEntry[]>([]);
   const [scanResult, setScanResult] = useState<{
     appointment: CheckedInAppointment;
     alreadyCheckedIn: boolean;
@@ -80,9 +102,14 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
   const submitQrPayload = useCallback(
     async (rawPayload: string) => {
       const trimmed = rawPayload.trim();
+      const nowMs = Date.now();
       if (!trimmed || submittingRef.current) return;
+      if (nowMs - lastProcessedScanAtRef.current < QR_SCAN_DEBOUNCE_MS) return;
+
+      lastProcessedScanAtRef.current = nowMs;
       submittingRef.current = true;
       setSubmitting(true);
+      setPendingCode(trimmed);
       setErrorMessage('');
 
       try {
@@ -97,22 +124,36 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
           message?: string;
         };
         if (!res.ok || !json.appointment) {
+          // Allow immediate retry with a different valid code while still debouncing repeated identical invalid scans in scanFrame
+          lastProcessedScanAtRef.current = 0;
           setErrorMessage(json.message ?? t('reception.qrInvalid'));
-          lastDecodedRef.current = '';
           return;
         }
 
+        // Start 2-second cooldown from completion of a valid scan to prevent accidental double check-ins
+        lastProcessedScanAtRef.current = Date.now();
         const already = Boolean(json.already_checked_in);
         setScanResult({ appointment: json.appointment, alreadyCheckedIn: already });
+        setRecentScans((prev) => {
+          const entry: RecentScanEntry = {
+            id: json.appointment!.id,
+            appointmentNumber: json.appointment!.appointment_number,
+            patientName: json.appointment!.patients?.name || json.appointment!.appointment_number,
+            status: json.appointment!.status,
+            alreadyCheckedIn: already,
+          };
+          return [entry, ...prev.filter((item) => item.id !== entry.id)].slice(0, 3);
+        });
         setManualCode('');
         stopCamera();
         onCheckedIn(json.appointment, already);
       } catch {
+        lastProcessedScanAtRef.current = 0;
         setErrorMessage(t('common.error'));
-        lastDecodedRef.current = '';
       } finally {
         submittingRef.current = false;
         setSubmitting(false);
+        setPendingCode('');
       }
     },
     [onCheckedIn, stopCamera, t],
@@ -121,11 +162,22 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
   const startCamera = useCallback(async () => {
     setCameraError('');
     setErrorMessage('');
-    lastDecodedRef.current = '';
+    lastDecodedRef.current = { value: '', at: 0 };
 
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
       setCameraError(t('reception.qrCameraUnavailable'));
       return;
+    }
+
+    if (!detectorRef.current && typeof window !== 'undefined' && 'BarcodeDetector' in window) {
+      try {
+        const Ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector;
+        if (Ctor) {
+          detectorRef.current = new Ctor({ formats: ['qr_code'] });
+        }
+      } catch {
+        detectorRef.current = null;
+      }
     }
 
     try {
@@ -134,6 +186,7 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
         audio: false,
       });
       streamRef.current = stream;
+      wasCameraActiveRef.current = true;
       setCameraActive(true);
 
       const videoEl = videoRef.current;
@@ -142,33 +195,76 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
         await videoEl.play().catch(() => {});
       }
 
-      const scanFrame = () => {
+      const scanFrame = async () => {
         const video = videoRef.current;
         const canvas = canvasRef.current;
         if (!video || !canvas || !streamRef.current) return;
 
-        if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && video.videoHeight > 0) {
-          if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
-          if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          if (ctx) {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height, {
-              inversionAttempts: 'dontInvert',
+        const now = performance.now();
+        if (
+          !submittingRef.current &&
+          now - lastFrameScanRef.current >= 80 &&
+          video.readyState === video.HAVE_ENOUGH_DATA &&
+          video.videoWidth > 0 &&
+          video.videoHeight > 0
+        ) {
+          lastFrameScanRef.current = now;
+          let decoded: string | null = null;
+
+          if (detectorRef.current) {
+            try {
+              const detected = await detectorRef.current.detect(video);
+              decoded = detected[0]?.rawValue?.trim() || null;
+            } catch {
+              detectorRef.current = null;
+            }
+          }
+
+          if (!decoded) {
+            if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
+            if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (ctx) {
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+              const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: 'dontInvert',
+              });
+              decoded = code?.data?.trim() || null;
+            }
+          }
+
+          if (decoded) {
+            const nowMs = Date.now();
+            const canAccept = shouldAcceptQrScan({
+              nowMs,
+              decoded,
+              lastDecodedValue: lastDecodedRef.current.value,
+              lastDecodedAtMs: lastDecodedRef.current.at,
+              lastValidScanAtMs: lastProcessedScanAtRef.current,
+              inFlight: submittingRef.current,
+              debounceMs: QR_SCAN_DEBOUNCE_MS,
             });
-            if (code?.data && code.data !== lastDecodedRef.current) {
-              lastDecodedRef.current = code.data;
-              void submitQrPayload(code.data);
+            if (canAccept) {
+              lastDecodedRef.current = { value: decoded, at: nowMs };
+              void submitQrPayload(decoded);
               return;
             }
           }
         }
-        rafRef.current = window.requestAnimationFrame(scanFrame);
+
+        if (streamRef.current) {
+          rafRef.current = window.requestAnimationFrame(() => {
+            void scanFrame();
+          });
+        }
       };
 
-      rafRef.current = window.requestAnimationFrame(scanFrame);
+      rafRef.current = window.requestAnimationFrame(() => {
+        void scanFrame();
+      });
     } catch {
+      wasCameraActiveRef.current = false;
       setCameraError(t('reception.qrCameraDenied'));
       stopCamera();
     }
@@ -180,7 +276,9 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
       setScanResult(null);
       setErrorMessage('');
       setCameraError('');
-      lastDecodedRef.current = '';
+      setPendingCode('');
+      wasCameraActiveRef.current = false;
+      lastDecodedRef.current = { value: '', at: 0 };
     }
     return () => {
       stopCamera();
@@ -237,9 +335,14 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
 
   const handleAdvanceStatus = async (nextStatus: 'waiting' | 'in_progress') => {
     if (!scanResult || !onStatusUpdate) return;
+    setErrorMessage('');
     setUpdatingNextStatus(nextStatus);
     try {
-      await onStatusUpdate(scanResult.appointment.id, nextStatus);
+      const ok = await onStatusUpdate(scanResult.appointment.id, nextStatus);
+      if (ok === false) {
+        setErrorMessage(t('common.error'));
+        return;
+      }
       setScanResult((prev) =>
         prev
           ? {
@@ -248,8 +351,24 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
             }
           : null,
       );
+      setRecentScans((prev) =>
+        prev.map((item) =>
+          item.id === scanResult.appointment.id ? { ...item, status: nextStatus } : item,
+        ),
+      );
+    } catch {
+      setErrorMessage(t('common.error'));
     } finally {
       setUpdatingNextStatus(null);
+    }
+  };
+
+  const handleScanAnother = () => {
+    setScanResult(null);
+    setErrorMessage('');
+    lastDecodedRef.current = { value: '', at: 0 };
+    if (wasCameraActiveRef.current) {
+      void startCamera();
     }
   };
 
@@ -263,6 +382,46 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
     >
       <div className="space-y-4">
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+
+        {/* Instant Live Feedback Loop Banner */}
+        <div aria-live="polite" className="space-y-2">
+          {submitting && (
+            <div
+              role="status"
+              className="flex items-center gap-2.5 rounded-xl border border-[#0E7A8B]/30 bg-[#0E7A8B]/8 px-3.5 py-2.5 text-xs font-medium text-[#0E7A8B] dark:border-[#3FA7B6]/40 dark:bg-[#0E7A8B]/15 dark:text-[#3FA7B6]"
+            >
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+              <span className="truncate">
+                {t('reception.qrCheckingIn')}
+                {pendingCode ? ` (${pendingCode.slice(0, 24)})` : ''}
+              </span>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+            >
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+              {!scanResult && !cameraActive && wasCameraActiveRef.current && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void startCamera()}
+                  className="shrink-0"
+                >
+                  <RotateCcw className="me-1 h-3.5 w-3.5" />
+                  {t('reception.qrResumeCamera')}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
 
         {scanResult ? (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/25">
@@ -354,16 +513,7 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
                   )}
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    setScanResult(null);
-                    setErrorMessage('');
-                    lastDecodedRef.current = '';
-                  }}
-                >
+                <Button type="button" variant="secondary" size="sm" onClick={handleScanAnother}>
                   <QrCode className="me-1.5 h-3.5 w-3.5" />
                   {t('reception.scanAnother')}
                 </Button>
@@ -403,7 +553,15 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
             {/* Camera / Upload Controls */}
             <div className="flex flex-wrap items-center gap-2">
               {cameraActive ? (
-                <Button type="button" variant="secondary" size="sm" onClick={stopCamera}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    wasCameraActiveRef.current = false;
+                    stopCamera();
+                  }}
+                >
                   <CameraOff className="me-1.5 h-4 w-4" />
                   {t('reception.stopCamera')}
                 </Button>
@@ -445,7 +603,10 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
                   id="qr-manual-input"
                   type="text"
                   value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value)}
+                  onChange={(e) => {
+                    setManualCode(e.target.value);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   placeholder={t('reception.qrManualPlaceholder')}
                   className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
                 />
@@ -455,14 +616,32 @@ export function QrScannerModal({ open, onOpenChange, onCheckedIn, onStatusUpdate
                 </Button>
               </div>
             </form>
-
-            {errorMessage && (
-              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
           </>
+        )}
+
+        {/* Session Recent Scans */}
+        {recentScans.length > 0 && (
+          <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+              {t('reception.qrRecentScans')}
+            </p>
+            <ul className="space-y-1.5">
+              {recentScans.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-900/60"
+                >
+                  <span className="truncate font-medium text-slate-800 dark:text-slate-200">
+                    {entry.patientName}{' '}
+                    <span className="font-mono text-[11px] text-slate-400">· {entry.appointmentNumber}</span>
+                  </span>
+                  <Badge variant="success" size="sm">
+                    {t(`appointment.status.${entry.status}`)}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </Modal>

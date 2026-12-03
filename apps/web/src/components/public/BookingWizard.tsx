@@ -297,10 +297,10 @@ export function BookingWizard({
       : '';
 
   const inputClass = (hasError: boolean) =>
-    `w-full rounded-xl border ${hasError ? 'border-red-400 dark:border-red-700' : 'border-slate-200 dark:border-slate-700'} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500`;
+    `min-h-[44px] w-full rounded-xl border ${hasError ? 'border-red-400 dark:border-red-700' : 'border-slate-200 dark:border-slate-700'} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0E7A8B] focus:outline-none focus:ring-2 focus:ring-[#0E7A8B]/20 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500`;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 pb-16">
+    <div className="mx-auto max-w-2xl px-3 pb-20 sm:px-4 sm:pb-16">
       {/* Progress */}
       <ol className="mt-6 flex items-center gap-1" aria-label={t('progress')}>
         {STEPS.map((s, i) => (
@@ -341,7 +341,7 @@ export function BookingWizard({
         </div>
       )}
 
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:mt-6 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         {/* STEP: Specialty */}
         {step === 'specialty' && (
           <section aria-label={t('stepSpecialty')}>
@@ -349,13 +349,13 @@ export function BookingWizard({
             {specialties.length === 0 ? (
               <p className="mt-3 text-sm text-slate-400 dark:text-slate-500">{t('noSpecialties')}</p>
             ) : (
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {specialties.map(s => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => { setSpecialtyId(s.id); setDoctorId(null); setServiceId(null); goNext(); }}
-                    className="rounded-xl border border-slate-200 px-4 py-3 text-start text-sm font-medium text-slate-900 transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-100 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
+                    className="min-h-[48px] touch-manipulation rounded-xl border border-slate-200 px-4 py-3 text-start text-sm font-medium text-slate-900 transition-all hover:border-[#0E7A8B]/50 hover:bg-slate-50 active:scale-[0.99] dark:border-slate-800 dark:text-slate-100 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                   >
                     {s.name}
                   </button>
@@ -363,7 +363,7 @@ export function BookingWizard({
                 <button
                   type="button"
                   onClick={goNext}
-                  className="rounded-xl border border-dashed border-slate-300 px-4 py-3 text-start text-sm font-medium text-slate-500 transition-colors hover:border-[#0E7A8B]/40 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-400 dark:hover:border-[#3FA7B6]/40 dark:hover:bg-slate-800"
+                  className="min-h-[48px] touch-manipulation rounded-xl border border-dashed border-slate-300 px-4 py-3 text-start text-sm font-medium text-slate-500 transition-all hover:border-[#0E7A8B]/40 hover:bg-slate-50 active:scale-[0.99] dark:border-slate-700 dark:text-slate-400 dark:hover:border-[#3FA7B6]/40 dark:hover:bg-slate-800"
                 >
                   {t('allDoctors')}
                 </button>
@@ -383,7 +383,7 @@ export function BookingWizard({
                   key={d.id}
                   type="button"
                   onClick={() => { setDoctorId(d.id); setServiceId(null); goNext(); }}
-                  className="flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
+                  className="flex min-h-[60px] w-full touch-manipulation items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-all hover:border-[#0E7A8B]/50 hover:bg-slate-50 active:scale-[0.99] dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                 >
                   {d.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -408,14 +408,14 @@ export function BookingWizard({
           <section aria-label={t('stepService')}>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepService')}</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{selectedDoctor?.name}</p>
-            <div className="mt-4 space-y-2">
+            <div className="mt-4 space-y-2.5">
               {doctorServices.length === 0 && <p className="text-sm text-slate-400 dark:text-slate-500">{t('noServices')}</p>}
               {doctorServices.map(s => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => { setServiceId(s.id); goNext(); }}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-colors hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
+                  className="flex min-h-[56px] w-full touch-manipulation items-center justify-between gap-3 rounded-xl border border-slate-200 px-4 py-3 text-start transition-all hover:border-[#0E7A8B]/50 hover:bg-slate-50 active:scale-[0.99] dark:border-slate-800 dark:hover:border-[#3FA7B6]/50 dark:hover:bg-slate-800"
                 >
                   <span>
                     <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">{s.name}</span>
@@ -432,7 +432,11 @@ export function BookingWizard({
         {step === 'date' && (
           <section aria-label={t('stepDate')}>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">{t('stepDate')}</h2>
-            <div className="mt-4 flex gap-2 overflow-x-auto pb-2" role="radiogroup" aria-label={t('stepDate')}>
+            <div
+              className="mt-4 -mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2.5 snap-x snap-mandatory touch-pan-x"
+              role="radiogroup"
+              aria-label={t('stepDate')}
+            >
               {days.map(day => {
                 const iso = format(day, 'yyyy-MM-dd');
                 const selected = date === iso;
@@ -442,16 +446,16 @@ export function BookingWizard({
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    onClick={() => { setDate(iso); setSlots([]); setSelectedSlot(null); goNext(); }}
-                    className={`flex shrink-0 flex-col items-center rounded-xl border px-4 py-2.5 transition-colors ${
+                    onClick={() => { setDate(iso); setSlots([]); setSelectedSlot(null); }}
+                    className={`flex min-h-[74px] min-w-[68px] shrink-0 snap-start touch-manipulation flex-col items-center justify-center gap-0.5 rounded-xl border px-3.5 py-2.5 transition-all active:scale-95 ${
                       selected
-                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/10 text-[#0E7A8B] dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]'
+                        ? 'border-[#0E7A8B] bg-[#0E7A8B]/12 text-[#0E7A8B] ring-1 ring-[#0E7A8B]/30 dark:border-[#3FA7B6] dark:bg-[#0E7A8B]/20 dark:text-[#3FA7B6]'
                         : 'border-slate-200 text-slate-600 hover:border-[#0E7A8B]/40 dark:border-slate-700 dark:text-slate-400 dark:hover:border-[#3FA7B6]/40'
                     }`}
                   >
-                    <span className="text-[11px] opacity-70">{format(day, 'EEE')}</span>
-                    <span className="text-sm font-bold tabular-nums">{format(day, 'd')}</span>
-                    <span className="text-[10px] opacity-70">{format(day, 'MMM')}</span>
+                    <span className="text-[11px] font-medium opacity-75">{format(day, 'EEE')}</span>
+                    <span className="text-base font-bold tabular-nums leading-tight">{format(day, 'd')}</span>
+                    <span className="text-[11px] font-medium opacity-75">{format(day, 'MMM')}</span>
                   </button>
                 );
               })}
@@ -472,7 +476,7 @@ export function BookingWizard({
               <p className="text-sm text-slate-500 dark:text-slate-400">{t('noSlots')}</p>
             )}
             {!loadingSlots && slots.length > 0 && (
-              <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 gap-2" role="radiogroup" aria-label={t('stepSlots')}>
+              <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 gap-2.5" role="radiogroup" aria-label={t('stepSlots')}>
                 {slots.map(slot => {
                   const time = slot.start_time.slice(11, 16);
                   const selected = selectedSlot === slot.start_time;
@@ -483,7 +487,7 @@ export function BookingWizard({
                       role="radio"
                       aria-checked={selected}
                       onClick={() => setSelectedSlot(slot.start_time)}
-                      className={`rounded-xl border px-3 py-2.5 text-sm font-semibold tabular-nums transition-colors ${
+                      className={`min-h-[46px] touch-manipulation rounded-xl border px-3 py-2.5 text-sm font-semibold tabular-nums transition-all active:scale-95 ${
                         selected
                           ? 'border-[#0E7A8B] bg-[#0E7A8B] text-white shadow-xs'
                           : 'border-slate-200 text-slate-800 hover:border-[#0E7A8B]/50 hover:bg-slate-50 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -584,24 +588,24 @@ export function BookingWizard({
                 />
               </div>
 
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/50">
-                <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
+              <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/50">
+                <label className="flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-3 py-1 text-sm text-slate-900 dark:text-slate-100">
                   <input
                     type="checkbox"
                     checked={form.consent_for_treatment}
                     onChange={e => setForm(f => ({ ...f, consent_for_treatment: e.target.checked }))}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
+                    className="h-5 w-5 shrink-0 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
                   />
                   <span>{t('consentTreatment')}</span>
                 </label>
                 {formErrors.consent_for_treatment && <p className="text-xs text-red-600 dark:text-red-400">{formErrors.consent_for_treatment}</p>}
 
-                <label className="flex items-start gap-3 text-sm text-slate-900 dark:text-slate-100">
+                <label className="flex min-h-[44px] cursor-pointer touch-manipulation items-center gap-3 py-1 text-sm text-slate-900 dark:text-slate-100">
                   <input
                     type="checkbox"
                     checked={form.consent_for_data_processing}
                     onChange={e => setForm(f => ({ ...f, consent_for_data_processing: e.target.checked }))}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
+                    className="h-5 w-5 shrink-0 rounded border-slate-300 text-[#0E7A8B] focus:ring-[#0E7A8B] dark:border-slate-700 dark:bg-slate-800"
                   />
                   <span>{t('consentDataProcessing')}</span>
                 </label>
@@ -648,7 +652,7 @@ export function BookingWizard({
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 flex min-h-[48px] w-full touch-manipulation items-center justify-center gap-2 rounded-xl bg-[#0E7A8B] px-5 py-3.5 text-sm font-semibold text-white transition-all hover:bg-[#0B5E6B] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
               {submitting ? t('submitting') : t('confirmBooking')}
@@ -658,12 +662,14 @@ export function BookingWizard({
 
         {/* Step navigation */}
         {step !== 'review' && step !== 'patient' && (
-          <div className="mt-6 flex items-center justify-between">
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => setStepIndex(i => Math.max(0, i - 1))}
               disabled={stepIndex === 0}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 disabled:invisible dark:text-slate-400 dark:hover:bg-slate-800"
+              className={`flex min-h-[46px] touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 sm:border-transparent dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 ${
+                stepIndex === 0 ? 'hidden sm:invisible sm:flex' : ''
+              }`}
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('back')}
             </button>
@@ -671,7 +677,7 @@ export function BookingWizard({
               type="button"
               onClick={goNext}
               disabled={!canAdvance}
-              className="flex items-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex min-h-[46px] w-full touch-manipulation items-center justify-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#0B5E6B] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
             >
               {t('continue')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
@@ -679,18 +685,18 @@ export function BookingWizard({
         )}
 
         {step === 'patient' && (
-          <div className="mt-6 flex items-center justify-between">
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => setStepIndex(i => Math.max(0, i - 1))}
-              className="flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+              className="flex min-h-[46px] w-full touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 sm:w-auto sm:border-transparent dark:border-slate-800 dark:text-slate-400 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /> {t('back')}
             </button>
             <button
               type="button"
               onClick={() => { if (validatePatient()) goNext(); }}
-              className="flex items-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B5E6B]"
+              className="flex min-h-[46px] w-full touch-manipulation items-center justify-center gap-1.5 rounded-xl bg-[#0E7A8B] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#0B5E6B] active:scale-[0.99] sm:w-auto"
             >
               {t('reviewBooking')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>

@@ -5,6 +5,12 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Card } from '@/components/ui/Card';
+import { EXAMPLE_TEST_ACCOUNTS } from '@cos/shared';
+
+const IS_DEMO_MODE = process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === 'true';
+const PLATFORM_TEST_ACCOUNTS = EXAMPLE_TEST_ACCOUNTS.filter(
+  (account) => account.scope === 'platform',
+);
 
 export default function LoginPage() {
   const router = useRouter();
@@ -68,6 +74,24 @@ export default function LoginPage() {
             Sign in
           </Button>
         </form>
+        {IS_DEMO_MODE && PLATFORM_TEST_ACCOUNTS.length > 0 && (
+          <div className="mt-4 space-y-2 border-t border-slate-800 pt-3">
+            <p className="text-xs font-medium text-slate-300">Example platform accounts</p>
+            <div className="grid grid-cols-1 gap-1.5">
+              {PLATFORM_TEST_ACCOUNTS.map((account) => (
+                <button
+                  key={account.role}
+                  type="button"
+                  onClick={() => setEmail(account.email)}
+                  className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900/70 px-2.5 py-1.5 text-left text-xs text-slate-200 hover:border-teal-500"
+                >
+                  <span className="font-semibold">{account.role}</span>
+                  <span className="font-mono text-[11px] text-slate-400">{account.email}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </Card>
     </div>
   );

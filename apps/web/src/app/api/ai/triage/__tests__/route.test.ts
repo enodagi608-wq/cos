@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({
   requireClinicAccess: vi.fn(),
   writeAuditLog: vi.fn(),
   generateContent: vi.fn(),
+  enforceQuota: vi.fn(),
+  trackUsage: vi.fn(),
 }));
 
 vi.mock('@/lib/api/utils', async (importOriginal) => {
@@ -18,6 +20,15 @@ vi.mock('@/lib/api/utils', async (importOriginal) => {
 vi.mock('@/lib/audit', () => ({
   writeAuditLog: mocks.writeAuditLog,
 }));
+
+vi.mock('@/lib/billing/enforce', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/billing/enforce')>();
+  return {
+    ...actual,
+    enforceQuota: mocks.enforceQuota,
+    trackUsage: mocks.trackUsage,
+  };
+});
 
 vi.mock('@google/genai', () => ({
   GoogleGenAI: class MockGoogleGenAI {
@@ -68,6 +79,8 @@ describe('POST /api/ai/triage', () => {
       role: 'receptionist',
     });
     mocks.writeAuditLog.mockResolvedValue(undefined);
+    mocks.enforceQuota.mockResolvedValue({ limit: 100, used: 0 });
+    mocks.trackUsage.mockResolvedValue(undefined);
   });
 
   it('rejects cross-site CSRF requests', async () => {

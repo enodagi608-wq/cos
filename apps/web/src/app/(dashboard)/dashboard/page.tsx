@@ -186,18 +186,28 @@ export default function DashboardPage() {
   const s = summary ?? EMPTY_SUMMARY;
   const clinicName = profile?.clinic_name || s.clinic.name;
 
-  const hour = new Date().getHours();
-  const greeting = isAr
-    ? hour < 12
-      ? 'صباح الخير'
-      : hour < 17
-        ? 'طاب يومك'
-        : 'مساء الخير'
-    : hour < 12
-      ? 'Good morning'
-      : hour < 17
-        ? 'Good afternoon'
-        : 'Good evening';
+  const [hour, setHour] = useState<number | null>(null);
+
+  useEffect(() => {
+    setHour(new Date().getHours());
+  }, []);
+
+  const greeting =
+    hour === null
+      ? isAr
+        ? 'مرحباً'
+        : 'Welcome'
+      : isAr
+        ? hour < 12
+          ? 'صباح الخير'
+          : hour < 17
+            ? 'طاب يومك'
+            : 'مساء الخير'
+        : hour < 12
+          ? 'Good morning'
+          : hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
 
   return (
     <div className="space-y-7">

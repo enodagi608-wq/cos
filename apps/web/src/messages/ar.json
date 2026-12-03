@@ -70,7 +70,10 @@
       "number": "رقم واحد على الأقل (0-9)"
     },
     "patientPortalLink": "هل تبحث عن مواعيدك كمريض؟",
-    "goToPatientPortal": "بوابة المريض"
+    "goToPatientPortal": "بوابة المريض",
+    "demoAccountsTitle": "حسابات تجريبية لجميع الأدوار (مركز الأرز الطبي)",
+    "demoAccountsHint": "اختر الدور لتعبئة البريد الإلكتروني التجريبي ثم أدخل كلمة المرور SEED_TEST_PASSWORD.",
+    "fillEmail": "تعبئة البريد"
   },
   "common": {
     "save": "حفظ",
@@ -319,6 +322,9 @@
     "qrInvalid": "تعذّر التحقق من رمز QR أو الموعد.",
     "qrCheckedInSuccess": "تم تسجيل حضور المريض",
     "qrAlreadyCheckedIn": "تم تسجيل الحضور مسبقاً",
+    "qrCheckingIn": "جارٍ تسجيل حضور المريض...",
+    "qrResumeCamera": "استئناف الكاميرا",
+    "qrRecentScans": "آخر عمليات تسجيل الحضور (هذه الجلسة)",
     "scanAnother": "مسح رمز آخر",
     "queueTab": "قائمة اليوم",
     "nearbyMapTab": "خريطة العيادات القريبة",
@@ -704,6 +710,9 @@
       "consentDataProcessing": "أوافق على معالجة بياناتي الشخصية لأغراض الحجز والتنسيق العلاجي.",
       "backToSearch": "العودة إلى البحث",
       "staffLoginLink": "دخول العيادة / الطبيب",
+      "demoAccountTitle": "حساب مريض تجريبي (مركز الأرز الطبي)",
+      "demoAccountHint": "اضغط لتعبئة بريد المريض التجريبي ثم أدخل كلمة المرور SEED_TEST_PASSWORD.",
+      "fillEmail": "تعبئة البريد",
       "myAppointments": "مواعيدي",
       "settings": "الإعدادات",
       "settingsTitle": "إعدادات الحساب",

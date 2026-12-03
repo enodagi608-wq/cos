@@ -12,6 +12,8 @@ import {
   patientPreferencesSchema,
   patientRescheduleSchema,
   patientCancelSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
 } from '../public-booking';
 
 const UUID = '550e8400-e29b-41d4-a716-446655440000';
@@ -338,3 +340,42 @@ describe('patientCancelSchema', () => {
     expect(patientCancelSchema.safeParse({ reason: 'a' }).success).toBe(false);
   });
 });
+
+describe('patientPreferencesSchema Lebanon geography & strictness', () => {
+  it('accepts optional governorate, area, and city fields', () => {
+    const result = patientPreferencesSchema.safeParse({
+      communication_preferences: { email: true, sms: true, whatsapp: true },
+      consent_for_contact: true,
+      governorate: 'Mount Lebanon',
+      area: 'Metn',
+      city: 'Dbayeh',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects unknown extra fields', () => {
+    const result = patientPreferencesSchema.safeParse({
+      communication_preferences: { email: true, sms: true, whatsapp: true },
+      consent_for_contact: true,
+      role: 'admin',
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('forgotPasswordSchema & resetPasswordSchema', () => {
+  it('validates forgotPasswordSchema email and strictness', () => {
+    expect(forgotPasswordSchema.safeParse({ email: 'patient@clinic.lb' }).success).toBe(true);
+    expect(forgotPasswordSchema.safeParse({ email: 'bad' }).success).toBe(false);
+    expect(forgotPasswordSchema.safeParse({ email: 'patient@clinic.lb', extra: 1 }).success).toBe(false);
+  });
+
+  it('validates resetPasswordSchema min length and token_hash', () => {
+    expect(
+      resetPasswordSchema.safeParse({ password: 'newpassword123', token_hash: 'hash-abc' }).success,
+    ).toBe(true);
+    expect(resetPasswordSchema.safeParse({ password: 'short', token_hash: 'hash-abc' }).success).toBe(false);
+    expect(resetPasswordSchema.safeParse({ password: 'newpassword123', token_hash: '' }).success).toBe(false);
+  });
+});
+

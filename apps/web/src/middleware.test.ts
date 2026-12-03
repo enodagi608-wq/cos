@@ -22,6 +22,8 @@ describe('web route access', () => {
     '/search',
     '/pricing',
     '/manifest.webmanifest',
+    '/sw.js',
+    '/offline',
     '/clinic/example-clinic',
     '/clinic/example-clinic/book',
     '/booking/confirmed',

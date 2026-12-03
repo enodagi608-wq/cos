@@ -8,6 +8,7 @@ import { writeAuditLog } from '@/lib/audit';
 
 const VIEW_ALLOWED_ROLES = new Set([
   'doctor',
+  'receptionist',
   'owner',
   'manager',
   'nurse',
@@ -16,6 +17,7 @@ const VIEW_ALLOWED_ROLES = new Set([
 
 const EDIT_ALLOWED_ROLES = new Set([
   'doctor',
+  'receptionist',
   'super_admin',
 ]);
 
@@ -46,6 +48,37 @@ function normalizeMedicalList(items: string[]): string[] {
   return result;
 }
 
+async function verifyClinicPatientExists(
+  supabase: Awaited<ReturnType<typeof requireClinicAccess>>['supabase'],
+  clinicId: string,
+  patientId: string,
+  role: string,
+): Promise<boolean> {
+  if (role === 'receptionist') {
+    const { data, error } = await supabase.rpc('list_reception_patient_directory', {
+      p_clinic_id: clinicId,
+      p_search: null,
+      p_status: 'all',
+      p_offset: 0,
+      p_limit: 1,
+      p_patient_ids: [patientId],
+    });
+    if (error) return false;
+    const row = (data as { data?: Array<{ id?: string }> } | null)?.data?.[0];
+    return Boolean(row?.id === patientId);
+  }
+
+  const { data: patient, error: patientError } = await supabase
+    .from('patients')
+    .select('id')
+    .eq('id', patientId)
+    .eq('clinic_id', clinicId)
+    .is('deleted_at', null)
+    .maybeSingle();
+
+  return !patientError && Boolean(patient);
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ patientId: string }> },
@@ -59,15 +92,8 @@ export async function GET(
       return await forbidden('You do not have permission to view patient medical history');
     }
 
-    const { data: patient, error: patientError } = await supabase
-      .from('patients')
-      .select('id')
-      .eq('id', patientId)
-      .eq('clinic_id', clinicId)
-      .is('deleted_at', null)
-      .maybeSingle();
-
-    if (patientError || !patient) {
+    const exists = await verifyClinicPatientExists(supabase, clinicId, patientId, role);
+    if (!exists) {
       return notFound('Patient not found');
     }
 
@@ -106,22 +132,15 @@ export async function PUT(
 
     const { supabase, clinicId, role } = await requireClinicAccess();
     if (!EDIT_ALLOWED_ROLES.has(role)) {
-      return await forbidden('Only doctors can add or edit patient medical history');
+      return await forbidden('Only doctors and receptionists can add or edit patient medical history');
     }
 
     const body = await parseBody<Record<string, unknown>>(request);
     const parsed = medicalHistorySchema.safeParse(body);
     if (!parsed.success) return fromZodError(parsed.error);
 
-    const { data: patient, error: patientError } = await supabase
-      .from('patients')
-      .select('id')
-      .eq('id', patientId)
-      .eq('clinic_id', clinicId)
-      .is('deleted_at', null)
-      .maybeSingle();
-
-    if (patientError || !patient) {
+    const exists = await verifyClinicPatientExists(supabase, clinicId, patientId, role);
+    if (!exists) {
       return notFound('Patient not found');
     }
 

@@ -16,10 +16,13 @@ vi.mock('@/lib/admin/auth', async (importOriginal) => {
 });
 
 import {
-  DEFAULT_PLATFORM_SETTINGS,
   GET as getSettings,
   PUT as putSettings,
 } from '@/app/api/admin/platform-settings/route';
+import {
+  DEFAULT_PLATFORM_SETTINGS,
+  DEFAULT_PLATFORM_SETTINGS_INPUT,
+} from '@/lib/admin/platform-settings';
 import {
   DELETE as deletePlan,
   PATCH as patchPlan,
@@ -63,7 +66,7 @@ function makePlansSupabaseMock({
     let insertedOrUpdated: Record<string, unknown> | null = null;
     let isHeadCount = false;
 
-    const builder: Record<string, any> = {
+    const builder: Record<string, unknown> = {
       select: vi.fn((_cols?: string, opts?: { count?: string; head?: boolean }) => {
         if (opts?.head) {
           isHeadCount = true;
@@ -170,7 +173,7 @@ describe('Admin Platform CMS & Plans API', () => {
         }),
       }),
     );
-    expect(badShortcutRes.status).toBe(400);
+    expect(badShortcutRes.status).toBe(422);
 
     const badLogoRes = await putSettings(
       new NextRequest('http://localhost:3001/api/admin/platform-settings', {
@@ -185,7 +188,7 @@ describe('Admin Platform CMS & Plans API', () => {
         }),
       }),
     );
-    expect(badLogoRes.status).toBe(400);
+    expect(badLogoRes.status).toBe(422);
   });
 
   it('saves valid platform CMS logo, rules, FAQs, services, and PWA shortcuts and records audit event', async () => {
@@ -196,7 +199,6 @@ describe('Admin Platform CMS & Plans API', () => {
       user: { id: 'auth-admin-1' },
     });
 
-    const { id: _omitted, ...validInput } = DEFAULT_PLATFORM_SETTINGS;
     const res = await putSettings(
       new NextRequest('http://localhost:3001/api/admin/platform-settings', {
         method: 'PUT',
@@ -205,7 +207,7 @@ describe('Admin Platform CMS & Plans API', () => {
           origin: 'http://localhost:3001',
         },
         body: JSON.stringify({
-          ...validInput,
+          ...DEFAULT_PLATFORM_SETTINGS_INPUT,
           platform_name: 'MedCOS Lebanon',
           logo_url: 'https://cdn.cos.nilelink.app/logo.png',
           rules_en: 'Updated clinic platform rules',
@@ -224,7 +226,6 @@ describe('Admin Platform CMS & Plans API', () => {
     mocks.requireSuperAdmin.mockRejectedValue(
       NextResponse.json({ code: 'FORBIDDEN' }, { status: 403 }),
     );
-    const { id: _omitted, ...validInput } = DEFAULT_PLATFORM_SETTINGS;
 
     const res = await putSettings(
       new NextRequest('http://localhost:3001/api/admin/platform-settings', {
@@ -233,7 +234,7 @@ describe('Admin Platform CMS & Plans API', () => {
           'content-type': 'application/json',
           origin: 'http://localhost:3001',
         },
-        body: JSON.stringify(validInput),
+        body: JSON.stringify(DEFAULT_PLATFORM_SETTINGS_INPUT),
       }),
     );
     expect(res.status).toBe(403);

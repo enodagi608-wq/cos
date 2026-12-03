@@ -30,7 +30,34 @@ function isLoopbackOrigin(origin: string): boolean {
   }
 }
 
-function isTrustedOrigin(origin: string, requestOrigin?: string): boolean {
+function getCandidateServerOrigins(request: NextRequest): string[] {
+  const candidates = new Set<string>();
+  const proto =
+    request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() ||
+    request.nextUrl?.protocol?.replace(/:$/, '') ||
+    'http';
+
+  const addHost = (rawHost: string | null) => {
+    const host = rawHost?.split(',')[0]?.trim();
+    if (!host || !/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host)) return;
+    try {
+      const origin = new URL(`${proto}://${host}`).origin;
+      candidates.add(origin);
+    } catch {
+      // Ignore malformed host header
+    }
+  };
+
+  if (request.nextUrl?.origin) {
+    candidates.add(request.nextUrl.origin);
+  }
+  addHost(request.headers.get('x-forwarded-host'));
+  addHost(request.headers.get('host'));
+
+  return Array.from(candidates);
+}
+
+function isTrustedOrigin(origin: string, serverOrigins: string[]): boolean {
   let parsedOrigin: string;
   try {
     parsedOrigin = new URL(origin).origin;
@@ -38,7 +65,7 @@ function isTrustedOrigin(origin: string, requestOrigin?: string): boolean {
     throw forbidden('Invalid Origin header');
   }
 
-  if (requestOrigin && parsedOrigin === requestOrigin) {
+  if (serverOrigins.includes(parsedOrigin)) {
     return true;
   }
 
@@ -71,10 +98,10 @@ export function assertSameOrigin(request: NextRequest): void {
     throw forbidden('Cross-origin request rejected');
   }
 
-  const requestOrigin = request.nextUrl?.origin;
+  const serverOrigins = getCandidateServerOrigins(request);
   const origin = request.headers.get('origin');
   if (origin) {
-    if (!isTrustedOrigin(origin, requestOrigin)) {
+    if (!isTrustedOrigin(origin, serverOrigins)) {
       throw forbidden('Cross-origin request rejected');
     }
     return;
@@ -82,7 +109,7 @@ export function assertSameOrigin(request: NextRequest): void {
 
   const referer = request.headers.get('referer');
   if (referer) {
-    if (!isTrustedOrigin(referer, requestOrigin)) {
+    if (!isTrustedOrigin(referer, serverOrigins)) {
       throw forbidden('Cross-origin request rejected');
     }
   }

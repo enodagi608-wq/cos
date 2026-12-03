@@ -70,7 +70,10 @@
       "number": "At least one number (0-9)"
     },
     "patientPortalLink": "Looking for your patient appointments?",
-    "goToPatientPortal": "Patient Portal"
+    "goToPatientPortal": "Patient Portal",
+    "demoAccountsTitle": "Example test accounts (Cedars Care Clinic)",
+    "demoAccountsHint": "Click a role to fill its test email, then enter your SEED_TEST_PASSWORD.",
+    "fillEmail": "Fill email"
   },
   "common": {
     "save": "Save",
@@ -319,6 +322,9 @@
     "qrInvalid": "Could not verify this QR code or appointment.",
     "qrCheckedInSuccess": "Patient Checked In",
     "qrAlreadyCheckedIn": "Patient Already Checked In",
+    "qrCheckingIn": "Checking in patient...",
+    "qrResumeCamera": "Resume Camera",
+    "qrRecentScans": "Recent Check-Ins (This Session)",
     "scanAnother": "Scan Another",
     "queueTab": "Today's Queue",
     "nearbyMapTab": "Nearby Clinics Map",
@@ -704,6 +710,9 @@
       "consentDataProcessing": "I consent to the processing of my personal data for booking and care coordination.",
       "backToSearch": "Back to search",
       "staffLoginLink": "Clinic / Doctor Login",
+      "demoAccountTitle": "Example patient account (Cedars Care Clinic)",
+      "demoAccountHint": "Click to fill the test patient email, then enter your SEED_TEST_PASSWORD.",
+      "fillEmail": "Fill email",
       "myAppointments": "My appointments",
       "settings": "Settings",
       "settingsTitle": "Account settings",

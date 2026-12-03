@@ -6,6 +6,40 @@ interface PatientPageProps {
   params: Promise<{ patientId: string }>;
 }
 
+async function loadInitialMedicalHistory(
+  supabase: Awaited<ReturnType<typeof requireClinicAccess>>['supabase'],
+  patientId: string,
+) {
+  let initialMedicalHistory: {
+    chronic_conditions: string[];
+    allergies: string[];
+    updated_at: string | null;
+  } = {
+    chronic_conditions: [],
+    allergies: [],
+    updated_at: null,
+  };
+
+  try {
+    const { data: profileRow } = await supabase
+      .from('patient_profiles')
+      .select('chronic_conditions, allergies, updated_at')
+      .eq('patient_id', patientId)
+      .maybeSingle();
+    if (profileRow) {
+      initialMedicalHistory = {
+        chronic_conditions: Array.isArray(profileRow.chronic_conditions) ? profileRow.chronic_conditions : [],
+        allergies: Array.isArray(profileRow.allergies) ? profileRow.allergies : [],
+        updated_at: profileRow.updated_at ?? null,
+      };
+    }
+  } catch {
+    // Gracefully fall back if patient_profiles row does not exist yet.
+  }
+
+  return initialMedicalHistory;
+}
+
 export default async function PatientPage({ params }: PatientPageProps) {
   const { patientId } = await params;
   const { supabase, clinicId, role } = await requireClinicAccess();
@@ -39,11 +73,15 @@ export default async function PatientPage({ params }: PatientPageProps) {
     const patient = data?.data?.[0];
     if (error || !patient) return notFound();
 
+    const initialMedicalHistory = await loadInitialMedicalHistory(supabase, patientId);
+
     return (
       <PatientProfile
         limited
+        userRole={role}
         initialNotes={initialNotes}
         initialNotesUpdatedAt={initialNotesUpdatedAt}
+        initialMedicalHistory={initialMedicalHistory}
         patient={{
           id: patient.id,
           name: patient.name,
@@ -67,32 +105,7 @@ export default async function PatientPage({ params }: PatientPageProps) {
 
   if (error || !patient) return notFound();
 
-  let initialMedicalHistory: {
-    chronic_conditions: string[];
-    allergies: string[];
-    updated_at: string | null;
-  } = {
-    chronic_conditions: [],
-    allergies: [],
-    updated_at: null,
-  };
-
-  try {
-    const { data: profileRow } = await supabase
-      .from('patient_profiles')
-      .select('chronic_conditions, allergies, updated_at')
-      .eq('patient_id', patientId)
-      .maybeSingle();
-    if (profileRow) {
-      initialMedicalHistory = {
-        chronic_conditions: Array.isArray(profileRow.chronic_conditions) ? profileRow.chronic_conditions : [],
-        allergies: Array.isArray(profileRow.allergies) ? profileRow.allergies : [],
-        updated_at: profileRow.updated_at ?? null,
-      };
-    }
-  } catch {
-    // Gracefully fall back if patient_profiles row does not exist yet.
-  }
+  const initialMedicalHistory = await loadInitialMedicalHistory(supabase, patientId);
 
   return (
     <PatientProfile

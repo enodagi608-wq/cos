@@ -19,6 +19,7 @@ function getSupabaseOrigins(): string[] {
 
 const connectSrc = [
   "'self'",
+  ...(process.env.NODE_ENV === 'development' ? ['ws:', 'wss:'] : []),
   'https://*.supabase.co',
   'wss://*.supabase.co',
   ...getSupabaseOrigins(),
@@ -44,7 +45,7 @@ const config: NextConfig = {
         { key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=(self), payment=()' },
         {
           key: 'Content-Security-Policy',
-          value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src ${connectSrc}; base-uri 'self'; form-action 'self'`,
+          value: `default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src ${connectSrc}; base-uri 'self'; form-action 'self'`,
         },
       ],
     },

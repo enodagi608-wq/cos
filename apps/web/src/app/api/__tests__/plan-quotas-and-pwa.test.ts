@@ -210,7 +210,11 @@ describe('Plan quota enforcement, onboarding plan API & PWA manifest', () => {
     const generated = await manifest();
     expect(generated.name).toContain('COS Lebanon');
     expect(generated.theme_color).toBe('#0F766E');
+    expect(generated.background_color).toBe('#0F172A');
     expect(generated.display).toBe('standalone');
+    expect(generated.start_url).toBe('/?source=pwa');
+    expect(generated.prefer_related_applications).toBe(false);
+    expect(generated.icons?.some((i) => i.src === '/apple-touch-icon.png' && i.sizes === '180x180')).toBe(true);
     expect(generated.icons?.some((i) => i.src === '/pwa-192x192.png' && i.type === 'image/png')).toBe(true);
     expect(generated.icons?.some((i) => i.src === '/pwa-maskable-512x512.png' && i.purpose === 'maskable')).toBe(true);
     expect(generated.shortcuts).toHaveLength(1);

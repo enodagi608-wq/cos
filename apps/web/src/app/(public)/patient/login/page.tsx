@@ -5,6 +5,10 @@ import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, Stethoscope, Eye, EyeOff } from 'lucide-react';
 import { Link } from '@/lib/i18n/config';
+import { EXAMPLE_TEST_ACCOUNTS } from '@cos/shared';
+
+const IS_DEMO_MODE = process.env.NEXT_PUBLIC_ENABLE_DEMO_MODE === 'true';
+const DEMO_PATIENT_ACCOUNT = EXAMPLE_TEST_ACCOUNTS.find((account) => account.role === 'patient');
 
 function LoginInner() {
   const t = useTranslations('public.patient');
@@ -230,6 +234,29 @@ function LoginInner() {
             {mode === 'login' ? t('signIn') : t('createAccount')}
           </button>
         </form>
+
+        {IS_DEMO_MODE && mode === 'login' && DEMO_PATIENT_ACCOUNT && (
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
+            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              {t('demoAccountTitle')}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+              {t('demoAccountHint')}
+            </p>
+            <button
+              type="button"
+              onClick={() => setEmail(DEMO_PATIENT_ACCOUNT.email)}
+              className="mt-2 flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs transition-colors hover:border-[#0E7A8B] dark:border-slate-700 dark:bg-slate-900 dark:hover:border-[#3FA7B6]"
+            >
+              <span className="font-mono text-slate-700 dark:text-slate-200" dir="ltr">
+                {DEMO_PATIENT_ACCOUNT.email}
+              </span>
+              <span className="font-semibold text-[#0E7A8B] dark:text-[#3FA7B6]">
+                {t('fillEmail')}
+              </span>
+            </button>
+          </div>
+        )}
 
         <p className="mt-4 text-center text-xs text-slate-400 dark:text-slate-500">{t('privacyNote')}</p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-4 text-sm">

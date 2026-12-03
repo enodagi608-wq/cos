@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "middleware": {
+    "/": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/middleware.js"
+      ],
+      "name": "middleware",
+      "page": "/",
+      "matchers": [
+        {
+          "regexp": "^/.*$",
+          "originalSource": "/:path*"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "tq9ivAKWhngaaxzKOjOkav3/xR3ne/oxWK1Y1sHrthQ=",
+        "__NEXT_PREVIEW_MODE_ID": "7804d80bae4d412d8966e32cdef9aa24",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "8b0b2c1477ba690a42c9e1296e23c83c3251cb81dfa1e499ad172e3ef9217b44",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "d884038277a304895af75d3893dc62057b0cec53953f715c7d07805478759688"
+      }
+    }
+  },
+  "functions": {},
+  "sortedMiddleware": [
+    "/"
+  ]
+}

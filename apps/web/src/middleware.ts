@@ -15,6 +15,7 @@ const publicPaths = [
   'pricing',
   'privacy',
   'terms',
+  'offline',
 ];
 
 const PLAN_REQUIRED_PATHS_EXCLUDED = ['/select-plan', '/api/plans', '/api/auth', '/api/logout', '/auth'];
@@ -28,6 +29,10 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api') ||
     pathname === '/manifest.webmanifest' ||
+    pathname === '/sw.js' ||
+    pathname === '/icon.svg' ||
+    pathname === '/apple-touch-icon.png' ||
+    pathname.startsWith('/pwa-') ||
     pathname === '/favicon.ico';
 }
 

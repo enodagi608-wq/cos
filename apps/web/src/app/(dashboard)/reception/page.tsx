@@ -124,6 +124,18 @@ export default function ReceptionDashboardPage() {
 
   // AI Triage state (assistive only — requires human confirmation before updating DB)
   const [aiTriageEnabled, setAiTriageEnabled] = useState(false);
+  const [todayDateLabel, setTodayDateLabel] = useState('');
+
+  useEffect(() => {
+    setTodayDateLabel(
+      new Date().toLocaleDateString(locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      }),
+    );
+  }, [locale]);
   const [triageServiceId, setTriageServiceId] = useState('');
   const [triageSymptoms, setTriageSymptoms] = useState('');
   const [triageLoading, setTriageLoading] = useState(false);
@@ -345,7 +357,7 @@ export default function ReceptionDashboardPage() {
     void loadTodayAppointments(true);
   });
 
-  const handleQuickAction = async (appointmentId: string, newStatus: AppointmentStatus) => {
+  const handleQuickAction = async (appointmentId: string, newStatus: AppointmentStatus): Promise<boolean> => {
     try {
       const res = await fetch(`/api/appointments/${appointmentId}`, {
         method: 'PUT',
@@ -363,6 +375,7 @@ export default function ReceptionDashboardPage() {
       setAppointments((prev) => prev.map((a) => (a.id === appointmentId ? { ...a, status: newStatus } : a)));
       emitLocalRealtimeEvent('appointments', { appointmentId, status: newStatus });
       setToast({ open: true, title: t(`appointment.status.${newStatus}`), variant: 'success' });
+      return true;
     } catch (err: unknown) {
       setToast({
         open: true,
@@ -370,6 +383,7 @@ export default function ReceptionDashboardPage() {
         description: err instanceof Error ? err.message : undefined,
         variant: 'error',
       });
+      return false;
     }
   };
 
@@ -592,8 +606,8 @@ export default function ReceptionDashboardPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">{t('reception.title')}</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {new Date().toLocaleDateString(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          <p className="min-h-5 text-sm text-slate-500 dark:text-slate-400" suppressHydrationWarning>
+            {todayDateLabel}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

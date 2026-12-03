@@ -55,6 +55,18 @@ export default async function RootLayout({
             __html: `
               (function() {
                 try {
+                  window.addEventListener('unhandledrejection', function(ev) {
+                    var r = ev && ev.reason;
+                    if (!r || typeof r !== 'object' || r instanceof Error) return;
+                    if ((typeof Event !== 'undefined' && r instanceof Event) || r.isTrusted === true) {
+                      ev.preventDefault();
+                      if (typeof ev.stopImmediatePropagation === 'function') {
+                        ev.stopImmediatePropagation();
+                      }
+                    }
+                  }, true);
+                } catch (e) {}
+                try {
                   var theme = localStorage.getItem('cos-theme') || 'system';
                   var resolved = theme;
                   if (theme === 'system') {
